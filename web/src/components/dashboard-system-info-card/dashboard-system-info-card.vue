@@ -3,7 +3,7 @@ defineOptions({ name: "DashboardSystemInfoCard" });
 
 import { computed } from "vue";
 import { clipboard } from "@cat-kit/fe";
-import { message } from "@veltra/desktop";
+import { message, UCard, UCardContent, UCardHeader, UIcon } from "@veltra/desktop";
 import { Copy, Internet, Server, Time, Variable } from "@veltra/icons/normal";
 
 import type { SystemInfo } from "@/api/types";

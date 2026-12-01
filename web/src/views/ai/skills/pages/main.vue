@@ -4,7 +4,17 @@ defineOptions({ name: "AiSkills" });
 import { reactive, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import { o } from "@cat-kit/core";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UFilePicker,
+  UFormItem,
+  UInput,
+  USelect,
+  UTag,
+} from "@veltra/desktop";
 
 import { deleteSkill, overwriteSkill, skillPackageURL, uploadSkill } from "@/api/ai";
 import type { SkillPackage } from "@/api/types";

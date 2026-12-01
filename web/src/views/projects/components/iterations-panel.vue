@@ -2,7 +2,7 @@
 defineOptions({ name: "ProjectIterationsPanel" });
 
 import { computed, onMounted, reactive, ref } from "vue";
-import { message } from "@veltra/desktop";
+import { message, UAction, UButton, UInput, UTag, UTextarea } from "@veltra/desktop";
 
 import {
   createProjectIteration,

@@ -2,7 +2,7 @@
 defineOptions({ name: "CicdPipelineRunDetail" });
 
 import type { Edge, Node } from "@vue-flow/core";
-import { defineTableColumns, message } from "@veltra/desktop";
+import { defineTableColumns, message, UAction, UButton, UTable, UTag } from "@veltra/desktop";
 import { computed, onMounted, onUnmounted, provide, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 

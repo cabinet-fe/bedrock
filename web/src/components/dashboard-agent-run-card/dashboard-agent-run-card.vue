@@ -2,6 +2,7 @@
 defineOptions({ name: "DashboardAgentRunCard" });
 
 import { ArrowRight, Books, CircleCheck, Queue, Refresh } from "@veltra/icons/normal";
+import { UCard, UCardContent, UCardHeader, UIcon, UTag } from "@veltra/desktop";
 
 import type { AgentRunSummary, DashboardRecentAgentRun } from "@/api/types";
 import { formatDateTime } from "@/lib/datetime";

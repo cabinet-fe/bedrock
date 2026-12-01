@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { Delete, Edit, Hide, Message, Plus } from "@veltra/icons/normal";
+import { UButton, UIcon, UPopConfirm, UScroll } from "@veltra/desktop";
 
 import type { ChatSession } from "@/api/types";
 import { useAiChatStore } from "@/stores/ai-chat";

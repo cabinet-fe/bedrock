@@ -2,7 +2,7 @@
 defineOptions({ name: "AiSkillDetail" });
 
 import { useRoute } from "vue-router";
-import { message } from "@veltra/desktop";
+import { message, UEmpty } from "@veltra/desktop";
 
 import type { SkillPackage } from "@/api/types";
 import { useTabsStore } from "@/stores/tabs";

@@ -2,7 +2,7 @@
 defineOptions({ name: "CicdPipelineEditor" });
 
 import type { Edge, Node } from "@vue-flow/core";
-import { message } from "@veltra/desktop";
+import { message, UButton } from "@veltra/desktop";
 import { computed, onMounted, provide, ref } from "vue";
 import { useRoute } from "vue-router";
 

@@ -3,7 +3,18 @@ defineOptions({ name: "CicdPipelines" });
 
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UDialog,
+  UForm,
+  UInput,
+  USwitch,
+  UTag,
+  UTextarea,
+} from "@veltra/desktop";
 
 import {
   createBuildPipeline,

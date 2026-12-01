@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, useTemplateRef, watch } from "vue";
+import { UAction, UButton, UDialog, UTag } from "@veltra/desktop";
 
 import type { RouteTarget } from "@/components/dashboard-route-dialog";
 import ProTable, { defineProTableColumns } from "@/components/pro-table";

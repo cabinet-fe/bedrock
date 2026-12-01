@@ -2,6 +2,7 @@
 import { Handle, Position } from "@vue-flow/core";
 import { Agent, Build, CaretRight, Flag, Terminal } from "@veltra/icons/normal";
 import { computed, inject, type Component } from "vue";
+import { UIcon } from "@veltra/desktop";
 
 import { NODE_TYPE_LABEL, PIPELINE_TARGET_NAMES, type PipelineNodeData } from "../graph";
 

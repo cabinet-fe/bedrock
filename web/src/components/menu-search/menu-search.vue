@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
 import { Search } from "@veltra/icons/normal";
+import { UIcon } from "@veltra/desktop";
 
 import { shortcutLabel } from "./helper";
 import MenuSearchModal from "./menu-search-modal.vue";

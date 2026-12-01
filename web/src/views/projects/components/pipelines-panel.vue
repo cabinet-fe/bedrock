@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import { Layers, Link, Time } from "@veltra/icons/normal";
+import { UEmpty, UIcon, UTag } from "@veltra/desktop";
 
 import {
   enqueuePipelineRun,

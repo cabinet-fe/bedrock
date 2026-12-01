@@ -1,7 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import { o } from "@cat-kit/core";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UDialog,
+  UEmpty,
+  UFilePicker,
+  UInput,
+  UNumberInput,
+  URadioGroup,
+  USelect,
+  UTag,
+  UTextarea,
+} from "@veltra/desktop";
 
 import {
   createRequirement,

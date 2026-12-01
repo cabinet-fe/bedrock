@@ -3,7 +3,24 @@ defineOptions({ name: "SiteLinks" });
 
 import { o } from "@cat-kit/core";
 import { clipboard } from "@cat-kit/fe";
-import { defineTableColumns, message, messageConfirm, type ContextMenuItem } from "@veltra/desktop";
+import {
+  defineTableColumns,
+  message,
+  messageConfirm,
+  UButton,
+  UContextmenu,
+  UDialog,
+  UEmpty,
+  UFilePicker,
+  UFormItem,
+  UGroupInput,
+  UIcon,
+  UInput,
+  USwitch,
+  UTable,
+  UTag,
+  type ContextMenuItem,
+} from "@veltra/desktop";
 import { Copy, Delete, Edit, Key, PictureRounded, Plus } from "@veltra/icons/normal";
 import { computed, onMounted, reactive, ref, shallowRef } from "vue";
 

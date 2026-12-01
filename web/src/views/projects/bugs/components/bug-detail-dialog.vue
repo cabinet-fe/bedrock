@@ -2,7 +2,17 @@
 defineOptions({ name: "BugDetailDialog" });
 
 import { computed, ref, watch } from "vue";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UButton,
+  UDialog,
+  UEmpty,
+  UFilePicker,
+  UTabs,
+  UTag,
+  UTextarea,
+} from "@veltra/desktop";
 
 import {
   deleteProjectBugAttachment,

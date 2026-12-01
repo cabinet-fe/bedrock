@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { UAction, UInput, USelect, UTag } from "@veltra/desktop";
 
 import type { ProductProject } from "@/api/types";
 import ProTable, { defineProTableColumns } from "@/components/pro-table";

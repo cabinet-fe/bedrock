@@ -2,6 +2,7 @@
 defineOptions({ name: "HelpHandbook" });
 
 import { ref } from "vue";
+import { UTabs } from "@veltra/desktop";
 
 import { MarkdownScrollPane } from "@/components/markdown-viewer";
 import { handbookSections } from "@/content/handbook/manifest";

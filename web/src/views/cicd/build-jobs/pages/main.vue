@@ -5,7 +5,24 @@ import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } f
 import { useRoute, useRouter } from "vue-router";
 import { o } from "@cat-kit/core";
 import { clipboard } from "@cat-kit/fe";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UCheckbox,
+  UCodeEditor,
+  UDialog,
+  UFormItem,
+  UGroupInput,
+  UInput,
+  UMultiSelect,
+  UNumberInput,
+  UPasswordInput,
+  USelect,
+  USwitch,
+  UTag,
+} from "@veltra/desktop";
 import type { CodeEditorLang } from "@veltra/desktop";
 
 import { listAgents } from "@/api/ai";

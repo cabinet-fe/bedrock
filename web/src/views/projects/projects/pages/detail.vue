@@ -2,7 +2,7 @@
 defineOptions({ name: "ProjectDetail" });
 
 import { computed, onMounted, ref, watch } from "vue";
-import { message } from "@veltra/desktop";
+import { message, UEmpty, UTabs } from "@veltra/desktop";
 import { useRoute, useRouter } from "vue-router";
 
 import { getProject } from "@/api/projects";

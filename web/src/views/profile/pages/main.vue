@@ -2,7 +2,16 @@
 defineOptions({ name: "Profile" });
 
 import { reactive, ref, useTemplateRef } from "vue";
-import { message, type FormExposed } from "@veltra/desktop";
+import {
+  message,
+  UButton,
+  UCard,
+  UCardContent,
+  UForm,
+  UInput,
+  UPasswordInput,
+  type FormExposed,
+} from "@veltra/desktop";
 
 import { updateMyEmail, updateMyPassword } from "@/api/system";
 import { useAuthStore } from "@/stores/auth";

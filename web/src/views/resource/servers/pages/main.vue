@@ -3,7 +3,17 @@ defineOptions({ name: "ResourceServers" });
 
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { o } from "@cat-kit/core";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UInput,
+  UNumberInput,
+  UPasswordInput,
+  USelect,
+  UTag,
+} from "@veltra/desktop";
 
 import {
   createServer,

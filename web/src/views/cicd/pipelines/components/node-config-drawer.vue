@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Node } from "@vue-flow/core";
-import { message } from "@veltra/desktop";
+import { message, UButton, UDrawer, UForm, UInput, UNumberInput, USelect } from "@veltra/desktop";
 import { computed, reactive, ref, watch } from "vue";
 
 import { getBuildJob, getScriptJob, listBuildJobs, listScriptJobs } from "@/api/cicd";

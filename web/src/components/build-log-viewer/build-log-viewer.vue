@@ -23,6 +23,7 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
+import { UButton, UIcon, UTag } from "@veltra/desktop";
 
 import { buildRunLogsWSURL, getBuildRunLog } from "@/api/cicd";
 import { getAccessToken } from "@/api/http";

@@ -2,7 +2,7 @@
 defineOptions({ name: "SystemOperationLogs" });
 
 import { reactive, ref } from "vue";
-import { message } from "@veltra/desktop";
+import { message, UButton, UDialog, UInput, UTag } from "@veltra/desktop";
 import { Delete } from "@veltra/icons/normal";
 
 import { clearOperationLogs } from "@/api/system";

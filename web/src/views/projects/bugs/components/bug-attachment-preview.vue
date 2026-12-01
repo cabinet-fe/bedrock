@@ -2,6 +2,7 @@
 defineOptions({ name: "BugAttachmentPreview" });
 
 import { computed, onScopeDispose, ref } from "vue";
+import { UAction, UFileViewer } from "@veltra/desktop";
 
 import { http } from "@/api/http";
 import type { BugAttachment } from "@/api/types";

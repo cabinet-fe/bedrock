@@ -11,7 +11,14 @@ import {
   type NodeMouseEvent,
   type NodeTypesObject,
 } from "@vue-flow/core";
-import { message, type ContextMenuItem } from "@veltra/desktop";
+import {
+  message,
+  UButton,
+  UContextmenu,
+  UDialog,
+  URadioGroup,
+  type ContextMenuItem,
+} from "@veltra/desktop";
 import { Agent, Build, Delete, Edit, Flag, Terminal } from "@veltra/icons/normal";
 import { markRaw, reactive, ref, shallowRef, useId, useTemplateRef } from "vue";
 

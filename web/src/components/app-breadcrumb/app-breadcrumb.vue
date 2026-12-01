@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { UBreadcrumb } from "@veltra/desktop";
+
 import { useBreadcrumb } from "@/composables/use-breadcrumb";
 
 const { items, onClick } = useBreadcrumb();

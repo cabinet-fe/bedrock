@@ -3,6 +3,7 @@ defineOptions({ name: "DashboardRouteDialog" });
 
 import { computed } from "vue";
 import { useRouter } from "vue-router";
+import { UDialog } from "@veltra/desktop";
 
 import type { RouteTarget } from "./index";
 

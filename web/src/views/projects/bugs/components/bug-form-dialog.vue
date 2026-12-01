@@ -2,7 +2,17 @@
 defineOptions({ name: "BugFormDialog" });
 
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
-import { message, type FormExposed } from "@veltra/desktop";
+import {
+  message,
+  UButton,
+  UDialog,
+  UForm,
+  UFormItem,
+  UInput,
+  URichTextEditor,
+  USelect,
+  type FormExposed,
+} from "@veltra/desktop";
 
 import {
   createProjectBug,

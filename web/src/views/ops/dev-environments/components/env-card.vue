@@ -1,6 +1,8 @@
 <script setup lang="ts">
 defineOptions({ name: "DevEnvCard" });
 
+import { UAction, UActionGroup, UCard, UCardContent, UTag } from "@veltra/desktop";
+
 import type { DevEnvJob, DevEnvironment } from "@/api/types";
 import defaultIcon from "@/assets/dev-env/default.svg";
 import goIcon from "@/assets/dev-env/go.svg";

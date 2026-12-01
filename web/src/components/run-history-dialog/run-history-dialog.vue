@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, useTemplateRef, watch } from "vue";
 import { useRouter } from "vue-router";
+import { UAction, UButton, UDialog, UTag } from "@veltra/desktop";
 
 import ProTable, { defineProTableColumns } from "@/components/pro-table";
 import type { BuildRun, PipelineRun, ScriptRun } from "@/api/types";

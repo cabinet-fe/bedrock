@@ -3,9 +3,6 @@ import { createPinia } from "pinia";
 import { vLoading } from "@veltra/desktop";
 import "@veltra/styles/normalize";
 import "@veltra/styles/transitions";
-import "@veltra/desktop/components/message/style.js";
-import "@veltra/desktop/components/message-confirm/style.js";
-import "@veltra/desktop/components/loading/style.js";
 
 import App from "./App.vue";
 import router from "./router";
@@ -23,7 +20,7 @@ const pinia = createPinia();
 app.use(pinia);
 app.use(router);
 
-// Resolver covers U* components only; directives must be registered manually.
+// Directives are not components; register v-loading on the app.
 app.directive("loading", vLoading);
 
 setOnAuthExpired(() => {

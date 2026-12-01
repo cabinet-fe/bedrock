@@ -2,7 +2,7 @@
 defineOptions({ name: "AiProviders" });
 
 import { ref, useTemplateRef } from "vue";
-import { message } from "@veltra/desktop";
+import { message, UAction, UActionGroup, UButton, UDrawer, UTag } from "@veltra/desktop";
 
 import { deleteModel, deleteProvider } from "@/api/ai";
 import type { AiModel, AiProvider } from "@/api/types";

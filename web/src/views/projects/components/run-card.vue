@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { CaretRight, History } from "@veltra/icons/normal";
+import { UButton, UCard, UCardContent, UTag } from "@veltra/desktop";
+
 import { jobStatusLabel } from "@/lib/tag";
 
 const props = defineProps<{

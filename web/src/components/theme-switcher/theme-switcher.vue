@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { Check, Setting } from "@veltra/icons/normal";
-// USegment is not in @veltra/vite's component table (components.gen.ts was generated for the legacy desktop), so import it explicitly with styles
-import { USegment } from "@veltra/desktop";
-import "@veltra/desktop/components/segment/style.js";
+import { USegment, UButton, UDrawer, UIcon } from "@veltra/desktop";
 
 import {
   THEME_OPTIONS,

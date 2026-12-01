@@ -2,6 +2,7 @@
 defineOptions({ name: "SystemResources" });
 
 import { ref } from "vue";
+import { UTabs } from "@veltra/desktop";
 
 import MenuGroupsPanel from "../components/menu-groups-panel.vue";
 import ResourcesPanel from "../components/resources-panel.vue";

@@ -2,6 +2,7 @@
 defineOptions({ name: "VersionPickDialog" });
 
 import { reactive, ref, shallowRef, watch } from "vue";
+import { USelect } from "@veltra/desktop";
 
 import type { VersionCatalog } from "@/api/types";
 import FormDialog from "@/components/form-dialog";

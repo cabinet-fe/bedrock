@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Agent, Build, Books, Layers, Terminal } from "@veltra/icons/normal";
+import { UEmpty, UIcon, UTag } from "@veltra/desktop";
 
 import { listRuns } from "@/api/ai";
 import {

@@ -3,6 +3,7 @@ defineOptions({ name: "AiAgentRunHistoryDialog" });
 
 import { nextTick, reactive, useTemplateRef, watch } from "vue";
 import { useRouter } from "vue-router";
+import { UAction, UButton, UDialog, UTag } from "@veltra/desktop";
 
 import type { AgentRun, AiAgent } from "@/api/types";
 import ProTable, { defineProTableColumns } from "@/components/pro-table";

@@ -2,7 +2,16 @@
 defineOptions({ name: "SystemBackup" });
 
 import { computed, reactive, ref, useTemplateRef } from "vue";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UCheckbox,
+  UDialog,
+  UInput,
+  UTag,
+} from "@veltra/desktop";
 import { CirclePlus, Download, Upload } from "@veltra/icons/normal";
 
 import {

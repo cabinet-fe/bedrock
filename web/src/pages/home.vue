@@ -2,7 +2,7 @@
 defineOptions({ name: "HomePage" });
 
 import { computed, ref } from "vue";
-import { message } from "@veltra/desktop";
+import { message, UButton, UDialog, UEmpty, UIcon, UScroll, USwitch } from "@veltra/desktop";
 import { Edit, Setting } from "@veltra/icons/normal";
 
 import {

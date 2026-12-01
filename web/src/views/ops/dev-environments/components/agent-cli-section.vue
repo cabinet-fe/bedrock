@@ -3,7 +3,20 @@ defineOptions({ name: "AgentCliSection" });
 
 import { computed, onMounted, reactive, ref } from "vue";
 import { o } from "@cat-kit/core";
-import { message, messageConfirm } from "@veltra/desktop";
+import {
+  message,
+  messageConfirm,
+  UAction,
+  UActionGroup,
+  UButton,
+  UCard,
+  UCardContent,
+  UDialog,
+  UInput,
+  UScroll,
+  USelect,
+  UTag,
+} from "@veltra/desktop";
 
 import {
   checkCLIUpdate,

@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, watch } from "vue";
 import type { Component } from "vue";
 import { useRouter } from "vue-router";
 import { Agent, Bell, Build } from "@veltra/icons/normal";
+import { UBadge, UButton, UDropdown, UEmpty, UIcon, UScroll } from "@veltra/desktop";
 
 import { getAccessToken } from "@/api/http";
 import { notificationWsUrl } from "@/api/system";

@@ -2,7 +2,19 @@
 defineOptions({ name: "ModelFormDialog" });
 
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
-import { message, type FormExposed } from "@veltra/desktop";
+import {
+  message,
+  UButton,
+  UDialog,
+  UForm,
+  UFormItem,
+  UGroupInput,
+  UInput,
+  UNumberInput,
+  USwitch,
+  UTextarea,
+  type FormExposed,
+} from "@veltra/desktop";
 
 import { createModel, updateModel } from "@/api/ai";
 import type { AiModel, AiModelInput, ReasoningEffortOption } from "@/api/types";

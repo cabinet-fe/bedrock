@@ -4,6 +4,7 @@ defineOptions({ name: "DashboardSystemStatusCard" });
 import { computed } from "vue";
 import type { ColorType } from "@veltra/utils";
 import { Folder, Monitor } from "@veltra/icons/normal";
+import { UCard, UCardContent, UCardHeader, UIcon, UProgress, UTag } from "@veltra/desktop";
 
 import type { SystemStatus } from "@/api/types";
 import { formatDateTime } from "@/lib/datetime";

@@ -3,7 +3,7 @@ defineOptions({ name: "CicdScriptRunDetail" });
 
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "@veltra/desktop";
+import { message, UButton, UEmpty, UScroll, UTag } from "@veltra/desktop";
 
 import {
   cancelScriptRun,

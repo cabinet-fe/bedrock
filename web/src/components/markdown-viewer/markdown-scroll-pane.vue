@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from "vue";
+import { UButton, UScroll } from "@veltra/desktop";
 import type { ScrollExposed } from "@veltra/desktop";
 import { Backtop, Down } from "@veltra/icons/normal";
 

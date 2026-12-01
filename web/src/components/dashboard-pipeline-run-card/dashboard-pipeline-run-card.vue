@@ -2,6 +2,7 @@
 defineOptions({ name: "DashboardPipelineRunCard" });
 
 import { ArrowRight, CircleCheck, Layers, Queue, Refresh } from "@veltra/icons/normal";
+import { UCard, UCardContent, UCardHeader, UIcon, UTag } from "@veltra/desktop";
 
 import type { DashboardRecentPipelineRun, PipelineRunSummary } from "@/api/types";
 import { formatDateTime } from "@/lib/datetime";

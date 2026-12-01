@@ -2,6 +2,7 @@
 defineOptions({ name: "DashboardScriptRunCard" });
 
 import { ArrowRight, CircleCheck, Queue, Refresh, Terminal } from "@veltra/icons/normal";
+import { UCard, UCardContent, UCardHeader, UIcon, UTag } from "@veltra/desktop";
 
 import type { DashboardRecentScriptRun, ScriptRunSummary } from "@/api/types";
 import { formatDateTime } from "@/lib/datetime";

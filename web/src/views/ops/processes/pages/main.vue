@@ -2,7 +2,7 @@
 defineOptions({ name: "OpsProcesses" });
 
 import { reactive, useTemplateRef } from "vue";
-import { message } from "@veltra/desktop";
+import { message, UAction, UInput, UTag } from "@veltra/desktop";
 
 import { killProcess } from "@/api/ops";
 import type { ProcessInfo } from "@/api/types";

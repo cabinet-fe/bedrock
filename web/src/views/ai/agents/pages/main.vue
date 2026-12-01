@@ -4,7 +4,21 @@ defineOptions({ name: "AiAgents" });
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import { useRoute } from "vue-router";
 import { o } from "@cat-kit/core";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UGroupInput,
+  UInput,
+  UMultiSelect,
+  UNumberInput,
+  UPasswordInput,
+  USelect,
+  USwitch,
+  UTag,
+  UTextarea,
+} from "@veltra/desktop";
 
 import {
   createAgent,

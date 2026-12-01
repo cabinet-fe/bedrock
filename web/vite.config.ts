@@ -2,14 +2,9 @@ import { fileURLToPath, URL } from "node:url";
 
 import { defineConfig } from "vite-plus";
 import vue from "@vitejs/plugin-vue";
-import Components from "unplugin-vue-components/vite";
-import { VeltraUIResolver } from "@veltra/vite";
 import { NodePackageImporter } from "sass-embedded";
 
 export default defineConfig({
-  fmt: {
-    ignorePatterns: ["components.d.ts"],
-  },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
@@ -20,13 +15,7 @@ export default defineConfig({
       typeCheck: true,
     },
   },
-  plugins: [
-    vue(),
-
-    Components({
-      resolvers: [VeltraUIResolver()],
-    }),
-  ] as any,
+  plugins: [vue()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

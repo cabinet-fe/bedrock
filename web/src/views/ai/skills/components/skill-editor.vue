@@ -1,7 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue";
 import type { CodeEditorLang } from "@veltra/desktop";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UButton,
+  UCodeEditor,
+  UEmpty,
+  UIcon,
+  UInput,
+  UScroll,
+  UTag,
+  UTree,
+} from "@veltra/desktop";
 import { Books, Delete, Edit, FileAdd, FolderAdd, FolderOpened } from "@veltra/icons/normal";
 
 import {

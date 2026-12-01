@@ -2,6 +2,7 @@
 defineOptions({ name: "DashboardBuildCard" });
 
 import { ArrowRight, CircleCheck, Layers, Queue, Refresh } from "@veltra/icons/normal";
+import { UCard, UCardContent, UCardHeader, UIcon, UTag } from "@veltra/desktop";
 
 import type { BuildSummary, DashboardRecentBuildRun } from "@/api/types";
 import { formatDateTime } from "@/lib/datetime";

@@ -3,7 +3,15 @@ defineOptions({ name: "SystemDictionaries" });
 
 import { reactive, ref, useTemplateRef } from "vue";
 import { o } from "@cat-kit/core";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UGroupInput,
+  UInput,
+  USwitch,
+} from "@veltra/desktop";
 
 import { createDictionary, deleteDictionary, updateDictionary } from "@/api/system";
 import type { DictItem, Dictionary } from "@/api/types";

@@ -3,7 +3,20 @@ defineOptions({ name: "ResourceTokens" });
 
 import { date, type Dater } from "@cat-kit/core";
 import { clipboard } from "@cat-kit/fe";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UCheckbox,
+  UDatePicker,
+  UFormItem,
+  UInput,
+  URadioGroup,
+  USelect,
+  USwitch,
+  UTag,
+} from "@veltra/desktop";
 import { computed, reactive, ref, useTemplateRef } from "vue";
 
 import { createToken, deleteToken, revealToken, updateToken } from "@/api/resource";

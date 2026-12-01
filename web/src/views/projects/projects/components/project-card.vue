@@ -2,6 +2,7 @@
 defineOptions({ name: "ProjectCard" });
 
 import { computed } from "vue";
+import { UAction, UActionGroup, UCard, UCardContent, UTag } from "@veltra/desktop";
 
 import type { ProductProject, ProjectRole } from "@/api/types";
 import { formatDateTime } from "@/lib/datetime";

@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { reactive, ref, useTemplateRef } from "vue";
 import { o } from "@cat-kit/core";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UInput,
+  UNumberInput,
+  USwitch,
+  UTag,
+} from "@veltra/desktop";
 
 import { createMenuGroup, deleteMenuGroup, updateMenuGroup } from "@/api/system";
 import type { MenuGroup } from "@/api/types";

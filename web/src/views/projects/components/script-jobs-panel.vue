@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import { Folder, Link, Time } from "@veltra/icons/normal";
+import { UEmpty, UIcon, UTag } from "@veltra/desktop";
 
 import { enqueueScriptRun, getScriptRun, listScriptJobs, listScriptRuns } from "@/api/cicd";
 import type { ProductProject, ScriptJob } from "@/api/types";

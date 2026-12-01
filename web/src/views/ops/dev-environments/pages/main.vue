@@ -3,7 +3,18 @@ defineOptions({ name: "OpsDevEnvironments" });
 
 import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
 import { o } from "@cat-kit/core";
-import { message, messageConfirm } from "@veltra/desktop";
+import {
+  message,
+  messageConfirm,
+  UAction,
+  UActionGroup,
+  UButton,
+  UDialog,
+  UInput,
+  UScroll,
+  USelect,
+  UTextarea,
+} from "@veltra/desktop";
 
 import {
   createDevEnvSource,

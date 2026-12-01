@@ -2,6 +2,7 @@
 defineOptions({ name: "DashboardTaskOverviewCard" });
 
 import { Build, Layers, Terminal } from "@veltra/icons/normal";
+import { UCard, UCardContent, UCardHeader, UIcon } from "@veltra/desktop";
 
 import type { TaskOverview } from "@/api/types";
 

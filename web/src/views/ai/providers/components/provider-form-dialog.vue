@@ -2,7 +2,17 @@
 defineOptions({ name: "ProviderFormDialog" });
 
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
-import { message, type FormExposed } from "@veltra/desktop";
+import {
+  message,
+  UButton,
+  UDialog,
+  UForm,
+  UInput,
+  UPasswordInput,
+  USwitch,
+  UTextarea,
+  type FormExposed,
+} from "@veltra/desktop";
 
 import { createProvider, updateProvider } from "@/api/ai";
 import type { AiProvider, AiProviderInput } from "@/api/types";

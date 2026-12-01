@@ -2,7 +2,17 @@
 defineOptions({ name: "SystemMailSettings" });
 
 import { computed, onMounted, reactive, ref, useTemplateRef } from "vue";
-import { message, type FormExposed } from "@veltra/desktop";
+import {
+  message,
+  UButton,
+  UCard,
+  UCardContent,
+  UForm,
+  UInput,
+  UNumberInput,
+  UPasswordInput,
+  type FormExposed,
+} from "@veltra/desktop";
 
 import { getMailSMTPConfig, saveMailSMTPConfig, sendMailSMTPTest } from "@/api/system";
 import type { MailSMTPConfig } from "@/api/types";

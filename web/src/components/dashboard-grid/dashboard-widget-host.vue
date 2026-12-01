@@ -3,6 +3,7 @@ defineOptions({ name: "DashboardWidgetHost" });
 
 import { inject } from "vue";
 import { Move } from "@veltra/icons/normal";
+import { UIcon } from "@veltra/desktop";
 
 import type { DashboardCardID } from "@/api/types";
 import DashboardAgentRunCard from "@/components/dashboard-agent-run-card";

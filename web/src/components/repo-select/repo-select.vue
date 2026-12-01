@@ -2,6 +2,7 @@
 defineOptions({ name: "RepoSelect", inheritAttrs: false });
 
 import { onMounted, ref } from "vue";
+import { USelect, UTag } from "@veltra/desktop";
 
 import { loadDictOptions } from "@/lib/dict";
 import { repoTagType, splitCommaTags } from "@/lib/tag";

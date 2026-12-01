@@ -1,6 +1,8 @@
 <script setup lang="ts">
 defineOptions({ name: "BugPendingFiles" });
 
+import { UFilePicker } from "@veltra/desktop";
+
 const files = defineModel<File[]>({ required: true });
 
 function handlePick(picked: File[]) {

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 defineOptions({ name: "ProjectSelect", inheritAttrs: false });
 
+import { USelect } from "@veltra/desktop";
+
 import { http } from "@/api/http";
 import type { PageResult, ProductProject } from "@/api/types";
 

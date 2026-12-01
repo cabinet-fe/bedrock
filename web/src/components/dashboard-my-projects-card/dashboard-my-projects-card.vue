@@ -2,6 +2,7 @@
 defineOptions({ name: "DashboardMyProjectsCard" });
 
 import { ArrowRight, CirclePlus, Folder } from "@veltra/icons/normal";
+import { UCard, UCardContent, UCardHeader, UIcon, UTag } from "@veltra/desktop";
 
 import type { MyProject, ProjectRole } from "@/api/types";
 import { type TagType } from "@/lib/tag";

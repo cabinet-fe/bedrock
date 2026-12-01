@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, toRaw, useTemplateRef, watch } from "vue";
+import { UButton, UDialog, UForm } from "@veltra/desktop";
 import type { FormExposed } from "@veltra/desktop";
 
 /** Grouped form config: when set, the default slot is disabled; use the `group:${key}` named slots instead */

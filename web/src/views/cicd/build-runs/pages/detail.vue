@@ -3,7 +3,7 @@ defineOptions({ name: "CicdBuildRunDetail" });
 
 import { computed, onMounted, ref, shallowRef, useTemplateRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "@veltra/desktop";
+import { message, UButton, UEmpty, UScroll, USteps, UTag } from "@veltra/desktop";
 import type { ColorType } from "@veltra/utils";
 
 import {

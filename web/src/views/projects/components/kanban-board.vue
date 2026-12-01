@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { UKanban } from "@veltra/desktop";
-import "@veltra/desktop/components/kanban/style.js";
+import { UKanban, UIcon, UTag } from "@veltra/desktop";
 import type { KanbanColumnItem } from "@veltra/desktop";
 
 import { Plus } from "@veltra/icons/normal";

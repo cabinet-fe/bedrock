@@ -3,7 +3,17 @@ defineOptions({ name: "Projects" });
 
 import { onMounted, reactive, ref, watch } from "vue";
 import { o } from "@cat-kit/core";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UButton,
+  UDialog,
+  UEmpty,
+  UInput,
+  UPaginator,
+  USelect,
+  USwitch,
+  UTextarea,
+} from "@veltra/desktop";
 import { useRouter } from "vue-router";
 
 import { archiveProject, createProject, deleteProject, updateProject } from "@/api/projects";

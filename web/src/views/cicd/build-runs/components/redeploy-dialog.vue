@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { UButton, UCheckbox, UDialog, UTag } from "@veltra/desktop";
 
 import { JOB_STATUS_TAG, jobStatusLabel, tagType } from "@/lib/tag";
 

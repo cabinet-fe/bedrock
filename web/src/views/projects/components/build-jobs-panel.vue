@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import { Folder, GitBranch, Link, Terminal, Time } from "@veltra/icons/normal";
+import { UEmpty, UIcon, UTag } from "@veltra/desktop";
 
 import { enqueueBuildRun, getBuildRun, listBuildJobs, listBuildRuns } from "@/api/cicd";
 import type { BuildJob, ProductProject } from "@/api/types";

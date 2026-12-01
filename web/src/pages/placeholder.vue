@@ -9,9 +9,7 @@ const route = useRoute();
 <template>
   <div class="placeholder">
     <h2>功能即将就绪</h2>
-    <p>
-      路径 <code>{{ route.path }}</code> 将在后续阶段实现。
-    </p>
+    <p>路径 <code>{{ route.path }}</code> 将在后续阶段实现。</p>
   </div>
 </template>
 

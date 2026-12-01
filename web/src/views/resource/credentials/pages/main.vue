@@ -3,7 +3,16 @@ defineOptions({ name: "ResourceCredentials" });
 
 import { reactive, ref, useTemplateRef } from "vue";
 import { o } from "@cat-kit/core";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UInput,
+  UPasswordInput,
+  USelect,
+  UTag,
+} from "@veltra/desktop";
 
 import { createCredential, deleteCredential, updateCredential } from "@/api/resource";
 import type { Credential } from "@/api/types";

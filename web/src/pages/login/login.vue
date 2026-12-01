@@ -255,7 +255,11 @@ async function handleSubmit() {
   padding: 32px clamp(20px, 4vw, 56px);
   box-sizing: border-box;
   background:
-    radial-gradient(ellipse 70% 42% at 50% 0%, var(--u-color-primary-light-9), transparent 75%),
+    radial-gradient(
+      ellipse 70% 42% at 50% 0%,
+      rgba(var(--u-color-primary-rgb), 0.12),
+      transparent 75%
+    ),
     // Paper texture
     repeating-linear-gradient(95deg, transparent 0 6px, rgb(64 54 32 / 1.1%) 6px 7px),
     var(--u-bg-color-bottom);

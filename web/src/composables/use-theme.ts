@@ -2,12 +2,11 @@ import { ref, watch } from "vue";
 import { useConfig } from "@veltra/compositions";
 import type { ComponentSize } from "@veltra/utils";
 import {
-  glassTheme,
+  auroraTheme,
+  celadonTheme,
+  irisTheme,
   loadTheme,
   midnightTheme,
-  navSidebarTokens,
-  oceanTheme,
-  sakuraTheme,
   type UITheme,
 } from "@veltra/styles/theme";
 
@@ -28,7 +27,12 @@ export interface ThemeOption {
  */
 function withLightSidebar(theme: UITheme): UITheme {
   return theme.new({
-    nav: { variant: "light", "bg-color": theme.theme.bg.color.bottom },
+    nav: {
+      variant: "light",
+      variants: {
+        light: { "bg-color": theme.theme.bg.color.bottom },
+      },
+    },
   });
 }
 
@@ -36,10 +40,10 @@ function withLightSidebar(theme: UITheme): UITheme {
 export const THEME_OPTIONS: ThemeOption[] = [
   { id: "bedrock", name: "磐石", desc: "宣纸古风 · 亮", theme: bedrockTheme },
   { id: "bedrock-dark", name: "黛夜", desc: "墨池古风 · 暗", theme: bedrockDarkTheme },
-  { id: "glass", name: "玻璃", desc: "拟态通透 · 暗", theme: glassTheme },
+  { id: "aurora", name: "极光", desc: "冰晶通透 · 暗", theme: auroraTheme },
   { id: "midnight", name: "午夜", desc: "深空靛蓝 · 暗", theme: midnightTheme },
-  { id: "sakura", name: "樱花", desc: "春雪柔粉 · 亮", theme: withLightSidebar(sakuraTheme) },
-  { id: "ocean", name: "海盐", desc: "青瓷冷白 · 亮", theme: withLightSidebar(oceanTheme) },
+  { id: "iris", name: "鸢尾", desc: "云雾柔紫 · 亮", theme: withLightSidebar(irisTheme) },
+  { id: "celadon", name: "天青", desc: "汝窑青釉 · 亮", theme: withLightSidebar(celadonTheme) },
 ];
 
 export const DEFAULT_THEME_ID = THEME_OPTIONS[0]!.id;
@@ -100,15 +104,7 @@ export function buildEffectiveTheme(): UITheme {
   }
 
   if (currentNavVariant.value !== "follow") {
-    // Force the sidebar variant: expand the whole variant token set to override preset sidebar personality (e.g. cherry dark wine bg),
-    // keeping foreground / bg + sidebar base (layout uses --u-nav-bg-color) consistent.
-    const nav: Record<string, string> = { variant: currentNavVariant.value };
-    for (const [name, value] of Object.entries(
-      navSidebarTokens(base.series, currentNavVariant.value),
-    )) {
-      nav[name.replace(/^--u-nav-/, "")] = value;
-    }
-    base = base.new({ nav });
+    base = base.withNavVariant(currentNavVariant.value);
   }
   return base;
 }

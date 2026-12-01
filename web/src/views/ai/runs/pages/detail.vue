@@ -3,7 +3,7 @@ defineOptions({ name: "AiRunDetail" });
 
 import { computed, onMounted, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { useRoute } from "vue-router";
-import { message } from "@veltra/desktop";
+import { message, UButton, UEmpty, UScroll, UTag } from "@veltra/desktop";
 import { Maximum, ZoomOut } from "@veltra/icons/normal";
 import { createServerTransport, UAiChat, type ChatSessionTransport } from "@veltra/ai";
 import "@veltra/ai/style";

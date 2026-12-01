@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UContextmenu, UIcon, UTabsHorizontal } from "@veltra/desktop";
 import type { ContextmenuItem, TabItem } from "@veltra/desktop";
 import { useRouter } from "vue-router";
 import { ref, shallowRef } from "vue";
@@ -142,7 +143,7 @@ function onContextMenu(e: MouseEvent) {
   background: transparent;
 
   :deep(.u-tabs-horizontal) {
-    --u-tabs-header-bg: transparent;
+    --u-tabs-bar-bg: transparent;
   }
 }
 

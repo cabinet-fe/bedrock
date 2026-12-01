@@ -3,7 +3,16 @@ defineOptions({ name: "ProjectBugsWorkbench" });
 
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import { useRouter } from "vue-router";
-import { message } from "@veltra/desktop";
+import {
+  message,
+  UAction,
+  UActionGroup,
+  UButton,
+  UInput,
+  URadioGroup,
+  USelect,
+  UTag,
+} from "@veltra/desktop";
 
 import { getCrossProjectKanban, listProjects, transitionProjectIssueStatus } from "@/api/projects";
 import type { KanbanBoard, ProductProject, ProjectBug, ProjectIssue } from "@/api/types";

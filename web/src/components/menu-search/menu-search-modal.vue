@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { UIcon, UScroll } from "@veltra/desktop";
 import type { ScrollExposed } from "@veltra/desktop";
 import { Clear, Enter, Search } from "@veltra/icons/normal";
 

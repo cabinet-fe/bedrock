@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { UButton, UGroupNav, UIcon } from "@veltra/desktop";
 import type { NavItem } from "@veltra/desktop";
 import { AiChat, ArrowLeft, Logout } from "@veltra/icons/normal";
 

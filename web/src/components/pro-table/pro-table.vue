@@ -4,6 +4,8 @@ import { computed, h, onMounted, onScopeDispose, ref, shallowRef, useSlots, watc
 import {
   message,
   UButton,
+  UPaginator,
+  UTable,
   type TableColumn,
   type TableColumnNode,
   vLoading,
