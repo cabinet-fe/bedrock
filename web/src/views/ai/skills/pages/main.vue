@@ -205,7 +205,7 @@ const remove = bind(async (row: SkillPackage) => {
 .upload-tip {
   margin: 0 0 4px;
   font-size: 13px;
-  color: var(--u-color-text-secondary, #666);
+  color: var(--u-text-color-second);
   line-height: 1.5;
 }
 .zip-field {
@@ -215,7 +215,7 @@ const remove = bind(async (row: SkillPackage) => {
 }
 .zip-name {
   font-size: 13px;
-  color: var(--u-color-text-secondary, #666);
+  color: var(--u-text-color-second);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

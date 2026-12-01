@@ -393,7 +393,7 @@ onUnmounted(() => {
 .notif-item__time {
   margin-top: 1px;
   font-size: fn.use-var(font-size-assist, small);
-  color: fn.use-var(text-color, tip);
+  color: fn.use-var(text-color, assist);
 }
 
 .notif-item__dot {

@@ -331,7 +331,7 @@ onMounted(() => {
 .slug-tip {
   margin: 0 0 4px;
   font-size: 13px;
-  color: var(--u-color-text-secondary, #666);
+  color: var(--u-text-color-second);
   line-height: 1.5;
 }
 </style>

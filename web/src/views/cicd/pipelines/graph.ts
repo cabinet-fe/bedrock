@@ -42,14 +42,14 @@ export function applyEdgeVisual(edge: Edge): Edge {
           style: { stroke: "var(--u-color-danger, #ef4444)", strokeDasharray: "6 4" },
           label: "失败",
           labelStyle: { fill: "var(--u-color-danger, #ef4444)", fontSize: 11 },
-          labelBgStyle: { fill: "var(--u-bg-color, #fff)" },
+          labelBgStyle: { fill: "var(--u-bg-color-top)" },
         }
       : condition === "always"
         ? {
-            style: { stroke: "var(--u-text-color-secondary, #999)" },
+            style: { stroke: "var(--u-text-color-second)" },
             label: "总是",
-            labelStyle: { fill: "var(--u-text-color-secondary, #999)", fontSize: 11 },
-            labelBgStyle: { fill: "var(--u-bg-color, #fff)" },
+            labelStyle: { fill: "var(--u-text-color-second)", fontSize: 11 },
+            labelBgStyle: { fill: "var(--u-bg-color-top)" },
           }
         : {
             style: { stroke: "var(--u-color-success, #22c55e)" },

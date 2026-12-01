@@ -101,7 +101,7 @@ const statusClass = computed(() => {
 .run-card {
   min-width: 0;
   height: 100%;
-  border-left: 3px solid fn.use-var(border, muted);
+  border-left: 3px solid fn.use-var(border, muted-color);
   transition:
     box-shadow 0.15s ease,
     border-color 0.15s ease;
@@ -181,14 +181,14 @@ const statusClass = computed(() => {
   justify-content: center;
 
   &--history {
-    color: fn.use-var(text-color, regular);
-    border: 1px solid fn.use-var(border, muted);
+    color: fn.use-var(text-color, main);
+    border: 1px solid fn.use-var(border, muted-color);
     background-color: transparent;
 
     &:hover {
-      color: fn.use-var(text-color, main);
-      border-color: fn.use-var(border);
-      background-color: fn.use-var(fill-color, light);
+      color: fn.use-var(text-color, title);
+      border-color: fn.use-var(border, color);
+      background-color: fn.use-var(bg-color, hover);
     }
   }
 
@@ -212,7 +212,7 @@ const statusClass = computed(() => {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -260,7 +260,7 @@ const statusClass = computed(() => {
   gap: 8px;
   margin-top: auto;
   padding-top: 8px;
-  border-top: 1px dashed fn.use-var(border, light);
+  border-top: 1px dashed fn.use-var(border, color);
   font-size: 11px;
   color: fn.use-var(text-color, disabled);
 
@@ -353,7 +353,7 @@ const statusClass = computed(() => {
   font-size: 12px;
   line-height: 1.4;
   color: fn.use-var(color, danger);
-  background-color: fn.use-var(color, danger, light-9);
+  background-color: rgba(var(--u-color-danger-rgb), var(--u-alpha-subtle));
   padding: 4px 8px;
   border-radius: 4px;
 }

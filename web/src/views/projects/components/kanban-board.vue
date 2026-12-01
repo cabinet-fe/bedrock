@@ -177,7 +177,7 @@ function cardTags(tags: string): string | undefined {
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
 }
 
 // Each column scrolls independently; column headers stay visible
@@ -203,7 +203,7 @@ function cardTags(tags: string): string | undefined {
   margin-left: 4px;
   font-size: 11px;
   font-weight: 400;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .kanban-column-count {
@@ -211,8 +211,8 @@ function cardTags(tags: string): string | undefined {
   min-width: 20px;
   text-align: center;
   border-radius: 10px;
-  background: fn.use-var(color, fill);
-  color: fn.use-var(color, text-secondary);
+  background: fn.use-var(bg-color, bottom);
+  color: fn.use-var(text-color, second);
   font-size: 12px;
   padding: 0 6px;
 }
@@ -228,12 +228,12 @@ function cardTags(tags: string): string | undefined {
   border: none;
   border-radius: fn.use-var(radius, default);
   background: transparent;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
   cursor: pointer;
 
   &:hover {
     background: fn.use-var(color, primary);
-    color: fn.use-var(color, white);
+    color: fn.use-var(text-color, white);
   }
 }
 
@@ -254,22 +254,22 @@ function cardTags(tags: string): string | undefined {
 .kanban-card-meta {
   display: flex;
   align-items: center;
-  gap: fn.use-var(spacing, 1);
-  margin-top: fn.use-var(spacing, 2);
+  gap: fn.use-var(gap, small);
+  margin-top: fn.use-var(gap, default);
 }
 
 .kanban-card-comments {
   font-size: 12px;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .kanban-card-footer {
   display: flex;
   align-items: center;
-  gap: fn.use-var(spacing, 2);
-  margin-top: fn.use-var(spacing, 2);
+  gap: fn.use-var(gap, default);
+  margin-top: fn.use-var(gap, default);
   font-size: 12px;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .kanban-card-project {

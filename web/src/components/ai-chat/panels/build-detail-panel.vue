@@ -404,7 +404,7 @@ function openDetail() {
 
 .build-detail-panel__notice {
   padding: 12px 14px;
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
   border: 1px solid transparent;
 
   &.is-warning {
@@ -440,7 +440,7 @@ function openDetail() {
 .build-detail-panel__card {
   background: fn.use-var(bg-color, top);
   border: 1px solid fn.use-var(border, muted-color);
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -490,7 +490,7 @@ function openDetail() {
 
   .label {
     font-size: 11px;
-    color: fn.use-var(text-color, description);
+    color: fn.use-var(text-color, second);
   }
 
   .value {
@@ -517,7 +517,7 @@ function openDetail() {
 }
 
 .build-detail-panel__logs-wrapper {
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
   overflow: hidden;
   border: 1px solid fn.use-var(border, muted-color);
 }
@@ -562,7 +562,7 @@ function openDetail() {
   align-items: center;
   gap: 12px;
   font-size: 11px;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
 }
 
 .build-detail-panel__stage-error {

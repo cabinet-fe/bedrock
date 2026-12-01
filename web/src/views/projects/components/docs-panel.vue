@@ -21,24 +21,30 @@ import {
   type TreeExposed,
 } from "@veltra/desktop";
 import {
-  ArrowLeft,
-  ArrowRight,
-  Books,
-  Checklist,
-  Delete,
-  FileAdd,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Download,
+  FilePlus,
+  FileText,
   Folder,
-  FolderAdd,
-  Move,
+  FolderInput,
+  FolderOpen,
+  FolderPlus,
+  ListChecks,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
+  Trash2,
   Upload,
-} from "@veltra/icons/normal";
+} from "lucide-vue-next";
 
 import {
   createDevDocNode,
   createDocNode,
   deleteDevDocNode,
   deleteDocNode,
+  exportDevDocsZIP,
+  exportDocsZIP,
   getDevDocNode,
   getDocNode,
   importDevDocsZIP,
@@ -91,6 +97,7 @@ const selected = ref<ProjectDocNode | null>(null);
 const content = ref("");
 const docPane = ref("preview");
 const treeCollapsed = ref(false);
+const exporting = ref(false);
 const nodeDialogOpen = ref(false);
 const moveDialogOpen = ref(false);
 const creatingKind = ref<"dir" | "doc">("doc");
@@ -440,12 +447,12 @@ function onNodeContextMenu(e: MouseEvent, node: TreeNode) {
     const parentID = data.kind === "dir" ? data.id : (data.parent_id ?? null);
     items.push({
       label: data.kind === "dir" ? "新建文档" : "新建同级文档",
-      icon: FileAdd,
+      icon: FilePlus,
       callback: () => openCreate("doc", parentID),
     });
   }
   if (canUpdate.value) {
-    items.push({ label: "移动", icon: Move, callback: () => openMove(data) });
+    items.push({ label: "移动", icon: FolderInput, callback: () => openMove(data) });
   }
   if (canDelete.value) {
     const target = { id: data.id, name: data.name };
@@ -453,7 +460,7 @@ function onNodeContextMenu(e: MouseEvent, node: TreeNode) {
       checked.value.includes(data.id) && checked.value.length > 1 ? checkedNodes() : [target];
     items.push({
       label: batch.length > 1 ? `删除选中项 (${batch.length})` : "删除",
-      icon: Delete,
+      icon: Trash2,
       callback: () => {
         menuOpen.value = false;
         window.setTimeout(() => {
@@ -472,8 +479,8 @@ function onTreeBlankContextMenu(e: MouseEvent) {
   if (!canCreate.value) return;
   e.preventDefault();
   openMenu(e, [
-    { label: "新建文档", icon: FileAdd, callback: () => openCreate("doc", null) },
-    { label: "新建目录", icon: Folder, callback: () => openCreate("dir", null) },
+    { label: "新建文档", icon: FilePlus, callback: () => openCreate("doc", null) },
+    { label: "新建目录", icon: FolderPlus, callback: () => openCreate("dir", null) },
   ]);
 }
 
@@ -535,6 +542,19 @@ async function importFile(files: File[]) {
   else await uploadMarkdownFile(files);
 }
 
+async function exportAllZIP() {
+  if (exporting.value || !tree.value.length) return;
+  exporting.value = true;
+  try {
+    if (isDev.value) await exportDevDocsZIP(props.project.id);
+    else await exportDocsZIP(props.project.id);
+  } catch (error) {
+    message.error(error instanceof Error ? error.message : "导出 ZIP 失败");
+  } finally {
+    exporting.value = false;
+  }
+}
+
 watch(
   () => [props.project.id, props.docKind] as const,
   () => {
@@ -566,73 +586,80 @@ watch(canUpdate, (ok) => {
               v-if="canCreate"
               plain
               size="small"
+              :icon="FilePlus"
+              :icon-size="15"
               aria-label="新建文档"
               title="新建文档"
               @click="openCreate('doc', null)"
-            >
-              <u-icon :size="14"><FileAdd /></u-icon>
-            </u-button>
+            />
             <u-button
               v-if="canCreate"
               plain
               size="small"
+              :icon="FolderPlus"
+              :icon-size="15"
               aria-label="新建目录"
               title="新建目录"
               @click="openCreate('dir')"
-            >
-              <u-icon :size="14"><FolderAdd /></u-icon>
-            </u-button>
+            />
             <u-button
               plain
               size="small"
+              :icon="allExpanded ? ChevronsDownUp : ChevronsUpDown"
+              :icon-size="15"
               :aria-label="allExpanded ? '收起全部' : '展开全部'"
               :title="allExpanded ? '收起全部' : '展开全部'"
               @click="toggleExpandAll"
-            >
-              <u-icon :size="14"><ArrowRight /></u-icon>
-            </u-button>
+            />
             <u-button
               v-if="canDelete"
               plain
               :type="batchMode ? 'primary' : undefined"
               size="small"
-              aria-label="批量操作"
-              title="批量操作"
+              :icon="ListChecks"
+              :icon-size="15"
+              :aria-label="batchMode ? '退出批量操作' : '批量操作'"
+              :title="batchMode ? '退出批量操作' : '批量操作'"
               @click="toggleBatchMode"
-            >
-              <u-icon :size="14"><Checklist /></u-icon>
-            </u-button>
+            />
             <u-button
               v-if="batchMode && checked.length"
               plain
               type="danger"
               size="small"
-              aria-label="删除选中项"
-              title="删除选中项"
+              :icon="Trash2"
+              :icon-size="15"
+              :aria-label="`删除选中项 (${checked.length})`"
+              :title="`删除选中项 (${checked.length})`"
               @click="confirmRemoveChecked"
-            >
-              <u-icon :size="14"><Delete /></u-icon>
-            </u-button>
+            />
           </div>
           <u-button
             plain
             size="small"
+            :icon="PanelLeftClose"
+            :icon-size="15"
             aria-label="收窄文档树"
             title="收窄文档树"
             @click="treeCollapsed = true"
-          >
-            <u-icon :size="14"><ArrowLeft /></u-icon>
-          </u-button>
+          />
         </template>
-        <u-button v-else plain size="small" aria-label="展开文档树" @click="treeCollapsed = false">
-          <u-icon :size="14"><ArrowRight /></u-icon>
-        </u-button>
+        <u-button
+          v-else
+          plain
+          size="small"
+          :icon="PanelLeftOpen"
+          :icon-size="15"
+          aria-label="展开文档树"
+          title="展开文档树"
+          @click="treeCollapsed = false"
+        />
       </div>
       <template v-if="!treeCollapsed">
         <div class="tree-search">
           <u-input v-model="searchKeyword" placeholder="搜索文件名或标题" clearable>
             <template #suffix>
-              <u-icon :size="14"><Search /></u-icon>
+              <u-icon :size="14"><Search :stroke-width="1.75" /></u-icon>
             </template>
           </u-input>
         </div>
@@ -653,27 +680,49 @@ watch(canUpdate, (ok) => {
           :expand-on-click-node="false"
           @node-contextmenu="onNodeContextMenu"
         >
-          <template #default="{ data }">
+          <template #default="{ node, data }">
             <div class="tree-node" :class="data.kind === 'dir' ? 'is-dir' : 'is-doc'">
-              <u-icon class="tree-node__icon" :size="14">
-                <Folder v-if="data.kind === 'dir'" />
-                <Books v-else />
+              <u-icon class="tree-node__icon" :size="15">
+                <template v-if="data.kind === 'dir'">
+                  <FolderOpen v-if="node.expanded && !node.isLeaf" :stroke-width="1.75" />
+                  <Folder v-else :stroke-width="1.75" />
+                </template>
+                <FileText v-else :stroke-width="1.75" />
               </u-icon>
               <span class="tree-node__name">{{ data.name }}</span>
             </div>
           </template>
         </u-tree>
-        <div v-if="canCreate" class="uploads">
-          <u-file-picker accept=".md,text/markdown,.zip,application/zip" @pick="importFile">
+        <div class="tree-footer">
+          <u-file-picker
+            v-if="canCreate"
+            accept=".md,text/markdown,.zip,application/zip"
+            @pick="importFile"
+          >
             <u-button
               plain
               size="small"
+              :icon="Download"
+              :icon-size="14"
               aria-label="导入 Markdown / ZIP"
               title="导入 Markdown / ZIP"
             >
-              <u-icon :size="14"><Upload /></u-icon>
+              导入
             </u-button>
           </u-file-picker>
+          <u-button
+            plain
+            size="small"
+            :icon="Upload"
+            :icon-size="14"
+            :loading="exporting"
+            :disabled="!tree.length"
+            :aria-label="tree.length ? '导出全部文档 (ZIP)' : '暂无文档可导出'"
+            :title="tree.length ? '导出全部文档 (ZIP)' : '暂无文档可导出'"
+            @click="exportAllZIP"
+          >
+            导出 ZIP
+          </u-button>
         </div>
       </template>
     </aside>
@@ -829,7 +878,7 @@ watch(canUpdate, (ok) => {
 
 .tree-head,
 .tree-search,
-.uploads,
+.tree-footer,
 .doc-footer {
   display: flex;
   align-items: center;
@@ -856,10 +905,12 @@ watch(canUpdate, (ok) => {
   justify-content: center;
 }
 
-.uploads {
+.tree-footer {
   flex-shrink: 0;
   flex-wrap: wrap;
   gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--u-border-muted-color, #ebeef5);
 }
 
 .editor-panel {

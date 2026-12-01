@@ -741,7 +741,7 @@ onMounted(async () => {
   border-radius: fn.use-var(radius, default);
   background: fn.use-var(bg-color, middle);
   border: fn.use-var(border, muted);
-  border-left: 3px solid fn.use-var(border-color, default);
+  border-left: 3px solid fn.use-var(border, color);
 }
 
 .attempt-card--success {

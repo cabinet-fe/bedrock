@@ -585,6 +585,14 @@
 错误：400 / 403 / 404
 说明：一次返回扁平文档列表，供 sync 全量对齐。`api_dir` 为空表示项目根；规则同 push/pull（拒绝 `..`、绝对路径、空段）。`path` 相对导出根（有 `api_dir` 则相对该子树），`/` 分隔，含 `.md` 文件名；仅 `kind=doc`，无目录行。合法但目录不存在时返回 `items: []`。按 `path` 字典序稳定排序。
 
+### GET /projects/{id}/docs/export-zip — 导出项目全部接口文档（ZIP）
+
+鉴权：JWT 需 `project_docs:view` + 项目 ACL（支持下载 `?token=`）；或 PAT scope `docs:read` + 项目 ACL
+路径参数：id*: integer | string（正整数按项目 ID；否则按 slug 解析，找不到 → 404）
+响应 200：`data = binary`（`application/zip`，`Content-Disposition: attachment; filename="<slug>-docs.zip"`）
+错误：403 / 404
+说明：按项目接口文档目录结构打包全部文档与空目录为 ZIP，无 `.md` 后缀的文档自动补齐 `.md`，同目录重名自动去重；导出包可直接用于 `import-zip`。
+
 ### POST /projects/{id}/docs/generate — 通过 AI 生成文档（异步）
 
 权限：`project_docs:execute`
@@ -678,6 +686,14 @@
 响应 200：`{ items: [{ path, content }] }`
 错误：400 / 403 / 404
 说明：语义同接口文档 export；字段为 `doc_dir`。
+
+### GET /projects/{id}/dev-docs/export-zip — 导出项目全部开发文档（ZIP）
+
+鉴权：JWT 需 `project_dev_docs:view` + 项目 ACL（支持下载 `?token=`）；或 PAT scope `dev_docs:read` + 项目 ACL
+路径参数：id*: integer | string（正整数按项目 ID；否则按 slug 解析，找不到 → 404）
+响应 200：`data = binary`（`application/zip`，`Content-Disposition: attachment; filename="<slug>-dev-docs.zip"`）
+错误：403 / 404
+说明：语义同接口文档 `export-zip`。
 
 ### GET /projects/{id}/dev-docs/{nodeID} — 获取开发文档节点
 

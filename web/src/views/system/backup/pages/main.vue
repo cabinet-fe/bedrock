@@ -522,7 +522,7 @@ const remove = bind(async (row: SystemBackup) => {
   font-size: 13px;
   font-weight: 500;
   margin-bottom: 8px;
-  color: var(--u-text-primary, #1e293b);
+  color: var(--u-text-color-main);
 }
 
 .checkbox-list {
@@ -532,8 +532,8 @@ const remove = bind(async (row: SystemBackup) => {
 }
 
 .danger-banner {
-  background-color: var(--u-danger-light, #fef2f2);
-  border: 1px solid var(--u-danger-border, #fecaca);
+  background-color: rgba(var(--u-color-danger-rgb), var(--u-alpha-subtle));
+  border: 1px solid rgba(var(--u-color-danger-rgb), 0.35);
   border-radius: 6px;
   padding: 12px;
   margin-bottom: 16px;
@@ -541,19 +541,19 @@ const remove = bind(async (row: SystemBackup) => {
   .danger-title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--u-danger, #ef4444);
+    color: var(--u-color-danger);
     margin-bottom: 4px;
   }
 
   .danger-text {
     font-size: 13px;
     line-height: 1.5;
-    color: var(--u-danger-dark, #b91c1c);
+    color: var(--u-color-danger);
   }
 }
 
 .meta-card {
-  background-color: var(--u-fill-2, #f8fafc);
+  background-color: var(--u-bg-color-bottom);
   border-radius: 6px;
   padding: 12px;
   display: flex;
@@ -568,17 +568,17 @@ const remove = bind(async (row: SystemBackup) => {
     .meta-label {
       width: 100px;
       flex-shrink: 0;
-      color: var(--u-text-secondary, #64748b);
+      color: var(--u-text-color-second);
     }
 
     .meta-val {
-      color: var(--u-text-primary, #0f172a);
+      color: var(--u-text-color-main);
       word-break: break-all;
     }
   }
 
   .error-text {
-    color: var(--u-danger, #ef4444);
+    color: var(--u-color-danger);
     font-size: 12px;
     padding-left: 100px;
   }
@@ -589,10 +589,10 @@ const remove = bind(async (row: SystemBackup) => {
     font-size: 13px;
     font-weight: 500;
     margin-bottom: 6px;
-    color: var(--u-text-primary, #1e293b);
+    color: var(--u-text-color-main);
 
     .required {
-      color: var(--u-danger, #ef4444);
+      color: var(--u-color-danger);
     }
   }
 }
@@ -614,8 +614,8 @@ const remove = bind(async (row: SystemBackup) => {
     height: 48px;
     line-height: 48px;
     border-radius: 50%;
-    background-color: var(--u-success-light, #ecfdf5);
-    color: var(--u-success, #10b981);
+    background-color: rgba(var(--u-color-success-rgb), var(--u-alpha-subtle));
+    color: var(--u-color-success);
     font-size: 24px;
     font-weight: bold;
     margin: 0 auto 12px;
@@ -624,14 +624,14 @@ const remove = bind(async (row: SystemBackup) => {
   .success-title {
     font-size: 16px;
     font-weight: 600;
-    color: var(--u-text-primary, #0f172a);
+    color: var(--u-text-color-main);
     margin-bottom: 8px;
   }
 
   .success-desc {
     font-size: 13px;
     line-height: 1.5;
-    color: var(--u-text-secondary, #64748b);
+    color: var(--u-text-color-second);
   }
 }
 </style>

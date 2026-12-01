@@ -142,7 +142,7 @@ function onContextMenu(e: MouseEvent) {
   padding: 0 0 4px;
   background: transparent;
 
-  :deep(.u-tabs-horizontal) {
+  :deep(.u-tabs-bar) {
     --u-tabs-bar-bg: transparent;
   }
 }

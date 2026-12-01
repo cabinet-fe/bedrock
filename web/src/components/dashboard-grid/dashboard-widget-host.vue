@@ -94,12 +94,12 @@ const cardId = id as DashboardCardID;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-  padding: 6px 10px;
+  padding: 3px 10px;
   margin-bottom: 4px;
   border-radius: fn.use-var(radius, default);
   background: color-mix(in srgb, fn.use-var(bg-color, bottom) 75%, transparent);
   color: fn.use-var(text-color, second);
-  font-size: 12px;
+  font-size: 11px;
   cursor: move;
   user-select: none;
 }
@@ -107,6 +107,6 @@ const cardId = id as DashboardCardID;
 .dashboard-widget__body {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 </style>

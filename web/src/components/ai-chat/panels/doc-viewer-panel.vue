@@ -477,7 +477,7 @@ function openExternalDocs() {
 
 .doc-viewer-panel__doc-type {
   font-size: 11px;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
 }
 
 .doc-viewer-panel__markdown-container {

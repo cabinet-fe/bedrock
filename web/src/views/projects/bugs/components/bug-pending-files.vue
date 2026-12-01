@@ -51,9 +51,9 @@ function removeAt(index: number) {
   padding: 2px 6px 2px 8px;
   border: fn.use-var(border, muted);
   border-radius: fn.use-var(radius, small);
-  background: fn.use-var(bg-color, muted);
+  background: fn.use-var(bg-color, bottom);
   font-size: 12px;
-  color: fn.use-var(text-color, default);
+  color: fn.use-var(text-color, main);
 }
 
 .pending-name {
@@ -69,7 +69,7 @@ function removeAt(index: number) {
   cursor: pointer;
   font-size: 14px;
   line-height: 1;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 
   &:hover {
     color: fn.use-var(color, danger);

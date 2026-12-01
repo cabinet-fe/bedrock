@@ -2,6 +2,7 @@ package service
 
 import (
 	"archive/zip"
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -499,6 +500,39 @@ func (s *ProjectService) ExportDocs(actor AccessContext, projectID uint, apiDir 
 	return items, nil
 }
 
+// ExportDocsZIP packages all API doc nodes (including empty directories) into a ZIP archive.
+func (s *ProjectService) ExportDocsZIP(actor AccessContext, projectID uint) ([]byte, string, error) {
+	if _, err := s.acl.Require(projectID, actor, "project_docs:view", capDocView); err != nil {
+		return nil, "", err
+	}
+	project, err := s.repo.FindProject(projectID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, "", NewNotFound("项目不存在")
+	}
+	if err != nil {
+		return nil, "", err
+	}
+	nodes, err := s.repo.ListDocNodes(projectID)
+	if err != nil {
+		return nil, "", err
+	}
+	zipNodes := make([]zipDocNode, len(nodes))
+	for i, n := range nodes {
+		zipNodes[i] = zipDocNode{
+			ID:       n.ID,
+			ParentID: n.ParentID,
+			Kind:     n.Kind,
+			Name:     n.Name,
+			Content:  n.Content,
+		}
+	}
+	data, err := buildDocsZIP(zipNodes)
+	if err != nil {
+		return nil, "", err
+	}
+	return data, docZIPFilename(project, projectID, "docs"), nil
+}
+
 type GenerateDocsInput struct {
 	AgentID uint  `json:"agent_id"`
 	NodeID  *uint `json:"node_id"`
@@ -799,4 +833,137 @@ func importParentPath(nodes []projectmodel.ApiDocNode, parentID *uint) string {
 		return parentPath + "/" + node.Name
 	}
 	return nodePath(*parentID)
+}
+
+type zipDocNode struct {
+	ID       uint
+	ParentID *uint
+	Kind     string
+	Name     string
+	Content  string
+}
+
+type zipDocEntry struct {
+	path    string
+	content string
+	isDir   bool
+}
+
+func buildDocsZIP(nodes []zipDocNode) ([]byte, error) {
+	byID := make(map[uint]zipDocNode, len(nodes))
+	for _, node := range nodes {
+		byID[node.ID] = node
+	}
+	hasChild := make(map[uint]bool, len(nodes))
+	for _, node := range nodes {
+		if node.ParentID != nil {
+			if _, ok := byID[*node.ParentID]; ok {
+				hasChild[*node.ParentID] = true
+			}
+		}
+	}
+
+	usedPaths := make(map[string]bool, len(nodes))
+	entries := make([]zipDocEntry, 0, len(nodes))
+	for _, node := range nodes {
+		parts, ok := resolveZIPNodeParts(byID, node)
+		if !ok {
+			continue
+		}
+		if node.Kind == projectmodel.DocNodeDocument {
+			docName := parts[len(parts)-1]
+			if !strings.EqualFold(path.Ext(docName), ".md") {
+				docName += ".md"
+			}
+			parts[len(parts)-1] = docName
+			filePath := uniqueZIPFilePath(strings.Join(parts, "/"), usedPaths)
+			usedPaths[filePath] = true
+			entries = append(entries, zipDocEntry{path: filePath, content: node.Content})
+			continue
+		}
+		if node.Kind == projectmodel.DocNodeDirectory && !hasChild[node.ID] {
+			dirPath := strings.Join(parts, "/") + "/"
+			if !usedPaths[dirPath] {
+				usedPaths[dirPath] = true
+				entries = append(entries, zipDocEntry{path: dirPath, isDir: true})
+			}
+		}
+	}
+
+	slices.SortFunc(entries, func(a, b zipDocEntry) int {
+		return strings.Compare(a.path, b.path)
+	})
+
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for _, entry := range entries {
+		if entry.isDir {
+			if _, err := zw.Create(entry.path); err != nil {
+				return nil, fmt.Errorf("创建 ZIP 目录条目失败: %w", err)
+			}
+			continue
+		}
+		w, err := zw.Create(entry.path)
+		if err != nil {
+			return nil, fmt.Errorf("创建 ZIP 文件条目失败: %w", err)
+		}
+		if _, err := io.WriteString(w, entry.content); err != nil {
+			return nil, fmt.Errorf("写入 ZIP 文件条目失败: %w", err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		return nil, fmt.Errorf("生成 ZIP 归档失败: %w", err)
+	}
+	return buf.Bytes(), nil
+}
+
+func resolveZIPNodeParts(byID map[uint]zipDocNode, node zipDocNode) ([]string, bool) {
+	name := safeDocName(node.Name)
+	if name == "" {
+		return nil, false
+	}
+	reversed := []string{name}
+	visited := map[uint]bool{node.ID: true}
+	curParent := node.ParentID
+	for curParent != nil {
+		if visited[*curParent] {
+			return nil, false
+		}
+		visited[*curParent] = true
+		parent, ok := byID[*curParent]
+		if !ok {
+			break
+		}
+		parentName := safeDocName(parent.Name)
+		if parentName == "" {
+			return nil, false
+		}
+		reversed = append(reversed, parentName)
+		curParent = parent.ParentID
+	}
+	slices.Reverse(reversed)
+	return reversed, true
+}
+
+func uniqueZIPFilePath(relPath string, used map[string]bool) string {
+	if !used[relPath] {
+		return relPath
+	}
+	ext := path.Ext(relPath)
+	stem := strings.TrimSuffix(relPath, ext)
+	for n := 2; ; n++ {
+		candidate := fmt.Sprintf("%s-%d%s", stem, n, ext)
+		if !used[candidate] {
+			return candidate
+		}
+	}
+}
+
+func docZIPFilename(project *projectmodel.ProductProject, projectID uint, suffix string) string {
+	if project != nil {
+		if safe := safeDocName(project.Slug); safe != "" {
+			return safe + "-" + suffix + ".zip"
+		}
+	}
+	return fmt.Sprintf("project-%d-%s.zip", projectID, suffix)
 }

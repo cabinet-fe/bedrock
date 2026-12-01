@@ -10,8 +10,8 @@ import { setOnAuthExpired } from "./api/http";
 import { useAuthStore } from "./stores/auth";
 import { initTheme } from "./composables/use-theme";
 
-// loadTheme writes html[data-theme=light] per theme family; Veltra injects light component CSS vars from it.
-// Restore the user's last theme from localStorage (default: ancient-style light).
+// loadTheme writes html[data-theme] and data-glass per theme family; Veltra injects component CSS vars from it.
+// Restore the user's last theme from localStorage (default: Veltra guochaoTheme with light sidebar and frosted glass).
 initTheme();
 
 const app = createApp(App);

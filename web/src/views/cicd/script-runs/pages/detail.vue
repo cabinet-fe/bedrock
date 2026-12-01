@@ -280,7 +280,7 @@ onMounted(async () => {
 
 .panel {
   padding: 16px;
-  border: 1px solid fn.use-var(border-color, light);
+  border: 1px solid fn.use-var(border, color);
   border-radius: 8px;
 }
 
@@ -299,7 +299,7 @@ onMounted(async () => {
 
 .meta-label {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .meta-value {
@@ -314,7 +314,7 @@ onMounted(async () => {
 
 .state {
   padding: 24px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .page-empty {

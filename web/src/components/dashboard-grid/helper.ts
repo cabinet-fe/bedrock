@@ -48,14 +48,14 @@ export const DEFAULT_CARD_GEOMETRY: Record<
   DashboardCardID,
   Pick<DashboardCardLayout, "x" | "y" | "w" | "h">
 > = {
-  build_summary: { x: 0, y: 0, w: 6, h: 2 },
-  pipeline_run_summary: { x: 6, y: 0, w: 6, h: 2 },
-  agent_run_summary: { x: 0, y: 2, w: 6, h: 2 },
-  script_run_summary: { x: 6, y: 2, w: 6, h: 2 },
-  cicd_task_overview: { x: 0, y: 4, w: 6, h: 2 },
-  my_projects: { x: 6, y: 4, w: 6, h: 2 },
-  system_info: { x: 0, y: 6, w: 6, h: 3 },
-  system_status: { x: 6, y: 6, w: 6, h: 3 },
+  cicd_task_overview: { x: 0, y: 0, w: 5, h: 2 },
+  my_projects: { x: 5, y: 0, w: 7, h: 2 },
+  build_summary: { x: 0, y: 2, w: 6, h: 3 },
+  pipeline_run_summary: { x: 6, y: 2, w: 6, h: 3 },
+  script_run_summary: { x: 0, y: 5, w: 6, h: 3 },
+  agent_run_summary: { x: 6, y: 5, w: 6, h: 3 },
+  system_status: { x: 0, y: 8, w: 8, h: 3 },
+  system_info: { x: 8, y: 8, w: 4, h: 3 },
 };
 
 /** Reset all cards to their default compact geometry */

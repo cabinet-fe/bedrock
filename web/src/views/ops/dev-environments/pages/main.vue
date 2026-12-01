@@ -719,7 +719,7 @@ onUnmounted(stopJobPolling);
   padding: 10px;
   border-radius: fn.use-var(radius, small);
   color: fn.use-var(color, warning);
-  background: fn.use-var(color, warning, light, 9);
+  background: rgba(var(--u-color-warning-rgb), var(--u-alpha-subtle));
   line-height: 1.6;
 }
 .job-log-scroll {

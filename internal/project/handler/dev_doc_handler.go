@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"mime"
 	"net/http"
 	"strings"
 
@@ -269,6 +270,30 @@ func (h *ProjectHandler) ExportDevDocs(c *gin.Context) {
 		return
 	}
 	pkg.Success(c, gin.H{"items": items})
+}
+
+func (h *ProjectHandler) ExportDevDocsZIP(c *gin.Context) {
+	if !h.requireDevDocsAuth(c, "dev_docs:read", "project_dev_docs:view") {
+		return
+	}
+	projectID, ok := h.resolveProjectID(c)
+	if !ok {
+		return
+	}
+	actor, ok := h.actor(c)
+	if !ok {
+		return
+	}
+	if authmiddleware.IsPAT(c) {
+		actor.Permissions["project_dev_docs:view"] = struct{}{}
+	}
+	data, filename, err := h.svc.ExportDevDocsZIP(actor, projectID)
+	if err != nil {
+		writeServiceError(c, err)
+		return
+	}
+	c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": filename}))
+	c.Data(http.StatusOK, "application/zip", data)
 }
 
 // requireDevDocsAuth mirrors requireDocsAuth: PAT needs scope; JWT needs RBAC permission.

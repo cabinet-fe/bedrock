@@ -357,16 +357,16 @@ async function handleSubmit() {
   margin-bottom: 16px;
   padding: 8px 12px;
   border-radius: fn.use-var(radius, default);
-  background: fn.use-var(bg-color, muted);
+  background: fn.use-var(bg-color, bottom);
 }
 
 .bug-form-header-tip {
   font-size: 13px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .attach-tip {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 </style>

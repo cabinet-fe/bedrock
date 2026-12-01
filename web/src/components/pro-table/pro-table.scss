@@ -1,4 +1,5 @@
 @use "pkg:@veltra/styles/functions" as fn;
+@use "pkg:@veltra/styles/mixins" as m;
 
 .pro-table {
   display: flex;
@@ -68,8 +69,10 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-radius: fn.use-var(radius, default);
-  background: fn.use-var(bg-color, top);
+  border: fn.use-var(border);
+  border-radius: fn.use-var(radius, large);
+  @include m.glass-surface;
+  box-shadow: var(--u-shadow-sm);
   overflow: hidden;
 }
 
@@ -84,6 +87,10 @@
   inset: 0;
   width: 100%;
   height: 100% !important;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
 }
 
 .pro-table__footer {
@@ -91,8 +98,8 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  padding: fn.use-var(gap, small) 0 0;
-  border-top: fn.use-var(border, muted);
+  padding: fn.use-var(gap, default) fn.use-var(gap, large);
+  border-top: fn.use-var(border);
 }
 
 .pro-table__th {

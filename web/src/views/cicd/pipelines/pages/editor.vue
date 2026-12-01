@@ -243,6 +243,6 @@ onMounted(() => {
 
 .pipeline-editor__loading {
   padding: 40px;
-  color: var(--u-text-color-secondary, #888);
+  color: var(--u-text-color-second);
 }
 </style>

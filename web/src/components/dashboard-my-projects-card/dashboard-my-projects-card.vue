@@ -1,13 +1,13 @@
 <script setup lang="ts">
 defineOptions({ name: "DashboardMyProjectsCard" });
 
-import { ArrowRight, CirclePlus, Folder } from "@veltra/icons/normal";
+import { ArrowRight, Folder } from "@veltra/icons/normal";
 import { UCard, UCardContent, UCardHeader, UIcon, UTag } from "@veltra/desktop";
 
 import type { MyProject, ProjectRole } from "@/api/types";
 import { type TagType } from "@/lib/tag";
 
-const props = defineProps<{
+const { data } = defineProps<{
   data: MyProject[] | null;
 }>();
 
@@ -40,12 +40,10 @@ function openProject(project: MyProject) {
     <u-card-header class="tile__header">
       <div class="tile__title-row">
         <span class="tile__icon" aria-hidden="true">
-          <u-icon :size="16" color="primary"><Folder /></u-icon>
+          <u-icon :size="15"><Folder /></u-icon>
         </span>
-        <div class="tile__titles">
-          <h3 class="tile__title">我的项目</h3>
-        </div>
-        <span class="tile__count">{{ data?.length || 0 }} 个项目</span>
+        <h3 class="tile__title">我的项目</h3>
+        <span class="tile__count">{{ data?.length || 0 }}</span>
         <button
           type="button"
           class="tile__link-btn"
@@ -64,44 +62,33 @@ function openProject(project: MyProject) {
           v-for="project in data"
           :key="project.id"
           type="button"
-          class="project-card"
+          class="project-row"
           @click="openProject(project)"
         >
-          <div class="project-card__header">
-            <span class="project-card__name" :title="project.name">{{ project.name }}</span>
-            <span
-              class="project-card__dot"
-              :class="{ 'project-card__dot--archived': project.status === 'archived' }"
-              :title="project.status === 'archived' ? '已归档' : '活跃'"
-            />
-          </div>
-          <div class="project-card__meta">
-            <u-tag
-              v-if="project.my_role"
-              size="small"
-              :type="ROLE_TAG[project.my_role]"
-              class="project-card__role"
-            >
-              {{ ROLE_LABEL[project.my_role] }}
-            </u-tag>
-            <span class="project-card__slug" :title="project.slug">{{ project.slug }}</span>
-          </div>
-        </button>
-        <button
-          v-if="data.length < 4"
-          type="button"
-          class="project-card project-card--add"
-          @click="emit('openProjects')"
-        >
-          <u-icon :size="16"><CirclePlus /></u-icon>
-          <span>新建/管理项目</span>
+          <span
+            class="project-row__dot"
+            :class="{ 'project-row__dot--archived': project.status === 'archived' }"
+            :title="project.status === 'archived' ? '已归档' : '活跃'"
+          />
+          <span class="project-row__info">
+            <span class="project-row__name" :title="project.name">{{ project.name }}</span>
+            <span class="project-row__slug" :title="project.slug">{{ project.slug }}</span>
+          </span>
+          <u-tag
+            v-if="project.my_role"
+            size="small"
+            :type="ROLE_TAG[project.my_role]"
+            class="project-row__role"
+          >
+            {{ ROLE_LABEL[project.my_role] }}
+          </u-tag>
         </button>
       </div>
       <div v-else class="tile__empty">
-        <p>暂无关联项目</p>
+        <p class="tile__empty-text">暂无关联项目</p>
         <button type="button" class="tile__empty-btn" @click="emit('openProjects')">
-          <u-icon :size="14"><CirclePlus /></u-icon>
           <span>前往项目中心</span>
+          <u-icon :size="12"><ArrowRight /></u-icon>
         </button>
       </div>
     </u-card-content>
@@ -112,37 +99,34 @@ function openProject(project: MyProject) {
 @use "pkg:@veltra/styles/functions" as fn;
 
 .tile {
+  --u-card-header-bg: transparent;
   height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   container-type: inline-size;
-  background: color-mix(in srgb, fn.use-var(bg-color, top) 88%, fn.use-var(color, primary) 4%);
+  border: 1px solid color-mix(in srgb, fn.use-var(border, color) 70%, transparent);
 }
 
 .tile__header {
-  padding: 10px 14px 0;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 75%, transparent);
 }
 
 .tile__title-row {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .tile__icon {
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: fn.use-var(radius, default);
-  background: color-mix(in srgb, fn.use-var(color, primary) 18%, transparent);
-}
-
-.tile__titles {
-  flex: 1;
-  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  color: fn.use-var(text-color, assist);
 }
 
 .tile__title {
@@ -154,12 +138,15 @@ function openProject(project: MyProject) {
 }
 
 .tile__count {
+  flex: 1;
+  min-width: 0;
   color: fn.use-var(text-color, assist);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
 .tile__link-btn {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -174,83 +161,49 @@ function openProject(project: MyProject) {
     color 0.15s ease,
     background 0.15s ease;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     color: fn.use-var(color, primary);
-    background: color-mix(in srgb, fn.use-var(color, primary) 10%, transparent);
+    background: color-mix(in srgb, fn.use-var(color, primary) 8%, transparent);
+    outline: none;
   }
 }
 
 .tile__body {
   flex: 1;
-  padding: 8px 14px 10px;
   min-height: 0;
   overflow-y: auto;
+  padding: 8px 10px;
 }
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
 }
 
-.project-card {
+.project-row {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, fn.use-var(border, muted) 70%, transparent);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 0;
   border-radius: fn.use-var(radius, small);
-  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 60%, transparent);
+  background: transparent;
   color: inherit;
   cursor: pointer;
   text-align: left;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.12s ease;
+  transition: background 0.15s ease;
 
-  &:hover {
-    background: fn.use-var(bg-color, hover);
-    border-color: color-mix(in srgb, fn.use-var(color, primary) 45%, transparent);
-    transform: translateY(-1px);
-  }
-
-  &--add {
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border-style: dashed;
-    border-color: color-mix(in srgb, fn.use-var(border, muted) 90%, transparent);
-    color: fn.use-var(text-color, assist);
-    font-size: 11px;
-    min-height: 52px;
-
-    &:hover {
-      color: fn.use-var(color, primary);
-      border-color: color-mix(in srgb, fn.use-var(color, primary) 50%, transparent);
-      background: color-mix(in srgb, fn.use-var(color, primary) 6%, transparent);
-    }
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, fn.use-var(color, primary) 6%, transparent);
+    outline: none;
   }
 }
 
-.project-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.project-card__name {
-  color: fn.use-var(text-color, title);
-  font-size: 12px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.project-card__dot {
+.project-row__dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -258,31 +211,40 @@ function openProject(project: MyProject) {
   background: fn.use-var(color, success);
 
   &--archived {
-    background: fn.use-var(color, warning);
+    background: fn.use-var(text-color, assist);
   }
 }
 
-.project-card__meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-}
-
-.project-card__role {
-  font-size: 10px;
-  line-height: 1.2;
-}
-
-.project-card__slug {
+.project-row__info {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.project-row__name {
+  color: fn.use-var(text-color, title);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.project-row__slug {
   color: fn.use-var(text-color, assist);
-  font-size: 10px;
-  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-row__role {
+  flex-shrink: 0;
 }
 
 .tile__empty {
@@ -294,29 +256,38 @@ function openProject(project: MyProject) {
   height: 100%;
   color: fn.use-var(text-color, assist);
   font-size: 12px;
-  margin: 0;
+}
 
-  p {
-    margin: 0;
-  }
+.tile__empty-text {
+  margin: 0;
 }
 
 .tile__empty-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
-  border: 1px solid color-mix(in srgb, fn.use-var(border, muted) 80%, transparent);
+  padding: 4px 8px;
+  border: 0;
   border-radius: fn.use-var(radius, small);
-  background: color-mix(in srgb, fn.use-var(bg-color, top) 70%, transparent);
-  color: fn.use-var(color, primary);
+  background: transparent;
+  color: fn.use-var(text-color, second);
   font-size: 12px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 
-  &:hover {
-    background: fn.use-var(bg-color, hover);
-    border-color: color-mix(in srgb, fn.use-var(color, primary) 45%, transparent);
+  &:hover,
+  &:focus-visible {
+    color: fn.use-var(color, primary);
+    background: color-mix(in srgb, fn.use-var(color, primary) 8%, transparent);
+    outline: none;
+  }
+}
+
+@container (max-width: 360px) {
+  .project-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

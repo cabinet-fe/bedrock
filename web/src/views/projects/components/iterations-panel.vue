@@ -255,18 +255,18 @@ onMounted(() => void load());
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  gap: fn.use-var(spacing, 3);
+  gap: fn.use-var(gap, large);
 }
 
 .iterations-toolbar {
   display: flex;
   align-items: center;
-  gap: fn.use-var(spacing, 3);
+  gap: fn.use-var(gap, large);
 }
 
 .iterations-hint {
   font-size: 12px;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .iterations-spacer {
@@ -278,22 +278,22 @@ onMounted(() => void load());
   align-items: center;
   justify-content: center;
   min-height: 200px;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .iterations-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: fn.use-var(spacing, 3);
+  gap: fn.use-var(gap, large);
 }
 
 .iteration-card {
   display: flex;
   flex-direction: column;
-  gap: fn.use-var(spacing, 2);
-  border: 1px solid fn.use-var(color, border-light);
-  border-radius: fn.use-var(radius, md);
-  padding: fn.use-var(spacing, 3);
+  gap: fn.use-var(gap, default);
+  border: 1px solid fn.use-var(border, color);
+  border-radius: fn.use-var(radius, default);
+  padding: fn.use-var(gap, large);
 
   &.is-active-chart {
     border-color: fn.use-var(color, primary);
@@ -309,27 +309,27 @@ onMounted(() => void load());
 .iteration-goal {
   margin: 0;
   font-size: 13px;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .iteration-meta {
   display: flex;
-  gap: fn.use-var(spacing, 3);
+  gap: fn.use-var(gap, large);
   font-size: 12px;
-  color: fn.use-var(color, text-secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .iteration-actions {
   display: flex;
-  gap: fn.use-var(spacing, 2);
+  gap: fn.use-var(gap, default);
   margin-top: auto;
 }
 
 .iteration-burndown {
   display: flex;
   flex-direction: column;
-  gap: fn.use-var(spacing, 2);
-  border-top: 1px solid fn.use-var(color, border-light);
-  padding-top: fn.use-var(spacing, 3);
+  gap: fn.use-var(gap, default);
+  border-top: 1px solid fn.use-var(border, color);
+  padding-top: fn.use-var(gap, large);
 }
 </style>

@@ -1,9 +1,11 @@
 package handler
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -195,12 +197,16 @@ func docsPathRequestBody(t *testing.T, handler *ProjectHandler, method, suffix, 
 		handler.PushDocByPath(c)
 	case strings.HasPrefix(suffix, "/docs/pull"):
 		handler.PullDocByPath(c)
+	case strings.HasPrefix(suffix, "/docs/export-zip"):
+		handler.ExportDocsZIP(c)
 	case strings.HasPrefix(suffix, "/docs/export"):
 		handler.ExportDocs(c)
 	case strings.HasPrefix(suffix, "/dev-docs/push"):
 		handler.PushDevDocByPath(c)
 	case strings.HasPrefix(suffix, "/dev-docs/pull"):
 		handler.PullDevDocByPath(c)
+	case strings.HasPrefix(suffix, "/dev-docs/export-zip"):
+		handler.ExportDevDocsZIP(c)
 	case strings.HasPrefix(suffix, "/dev-docs/export"):
 		handler.ExportDevDocs(c)
 	default:
@@ -341,6 +347,83 @@ func TestGenerateDocsWiredReturnsAccepted(t *testing.T) {
 	if !bytes.Contains(recorder.Body.Bytes(), []byte(`"agent_run_id"`)) {
 		t.Fatalf("expected agent_run_id in response: %s", recorder.Body.String())
 	}
+}
+
+func TestExportDocsZIPHandler(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	handler, service := newProjectHandlerForTest(t)
+	owner := projectservice.NewAccessContext(1, true, nil)
+	project, err := service.CreateProject(owner, projectservice.CreateProjectInput{Name: "Export ZIP", Slug: "export-zip"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := docsPathRequest(t, handler, http.MethodPost, "/docs/push", project.Slug,
+		`{"api_dir":"guide","api_doc_name":"Auth","api_doc":"# Auth"}`, true, []string{"docs:write"}); got != http.StatusCreated {
+		t.Fatalf("seed api doc = %d, want 201", got)
+	}
+	if got := docsPathRequest(t, handler, http.MethodPost, "/dev-docs/push", project.Slug,
+		`{"doc_dir":"arch","doc_name":"Intro","content":"# Intro"}`, true, []string{"dev_docs:write"}); got != http.StatusCreated {
+		t.Fatalf("seed dev doc = %d, want 201", got)
+	}
+
+	if got := docsPathRequest(t, handler, http.MethodGet, "/docs/export-zip", project.Slug, "", true, []string{"docs:write"}); got != http.StatusForbidden {
+		t.Fatalf("docs export-zip without docs:read = %d, want 403", got)
+	}
+	if got := docsPathRequest(t, handler, http.MethodGet, "/dev-docs/export-zip", project.Slug, "", true, []string{"docs:read"}); got != http.StatusForbidden {
+		t.Fatalf("dev-docs export-zip without dev_docs:read = %d, want 403", got)
+	}
+
+	assertZIPResponse := func(suffix, scope, wantFilename, wantPath, wantContent string) {
+		t.Helper()
+		recorder := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(recorder)
+		c.Request = httptest.NewRequest(http.MethodGet, "/api/v1/projects/"+project.Slug+suffix, nil)
+		c.Params = gin.Params{{Key: "id", Value: project.Slug}}
+		c.Set("user_id", uint(1))
+		c.Set("is_super_admin", false)
+		c.Set("is_pat", true)
+		c.Set("pat_scopes", []string{scope})
+		if strings.HasPrefix(suffix, "/dev-docs/") {
+			handler.ExportDevDocsZIP(c)
+		} else {
+			handler.ExportDocsZIP(c)
+		}
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("%s status = %d, want 200 body=%s", suffix, recorder.Code, recorder.Body.String())
+		}
+		if ct := recorder.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/zip") {
+			t.Fatalf("%s content-type = %q, want application/zip", suffix, ct)
+		}
+		if cd := recorder.Header().Get("Content-Disposition"); !strings.Contains(cd, wantFilename) {
+			t.Fatalf("%s content-disposition = %q, want %s", suffix, cd, wantFilename)
+		}
+		zr, err := zip.NewReader(bytes.NewReader(recorder.Body.Bytes()), int64(recorder.Body.Len()))
+		if err != nil {
+			t.Fatalf("%s invalid zip: %v", suffix, err)
+		}
+		var found string
+		for _, f := range zr.File {
+			if f.Name == wantPath {
+				rc, err := f.Open()
+				if err != nil {
+					t.Fatal(err)
+				}
+				raw, err := io.ReadAll(rc)
+				_ = rc.Close()
+				if err != nil {
+					t.Fatal(err)
+				}
+				found = string(raw)
+			}
+		}
+		if found != wantContent {
+			t.Fatalf("%s entry %q = %q, want %q", suffix, wantPath, found, wantContent)
+		}
+	}
+
+	assertZIPResponse("/docs/export-zip", "docs:read", "export-zip-docs.zip", "guide/Auth.md", "# Auth")
+	assertZIPResponse("/dev-docs/export-zip", "dev_docs:read", "export-zip-dev-docs.zip", "arch/Intro.md", "# Intro")
 }
 
 func newProjectHandlerForTest(t *testing.T) (*ProjectHandler, *projectservice.ProjectService) {

@@ -42,14 +42,14 @@ var ErrUnauthorizedCard = errors.New("仪表盘包含无权限卡片")
 // defaultCardGeometry is the 12-column layout used for new users and legacy
 // cards that omit x/y/w/h.
 var defaultCardGeometry = map[string]struct{ X, Y, W, H int }{
-	CardBuildSummary:       {0, 0, 6, 2},
-	CardPipelineRunSummary: {6, 0, 6, 2},
-	CardAgentRunSummary:    {0, 2, 6, 2},
-	CardScriptRunSummary:   {6, 2, 6, 2},
-	CardCICDTaskOverview:   {0, 4, 6, 2},
-	CardMyProjects:         {6, 4, 6, 2},
-	CardSystemInfo:         {0, 6, 6, 3},
-	CardSystemStatus:       {6, 6, 6, 3},
+	CardCICDTaskOverview:   {0, 0, 5, 2},
+	CardMyProjects:         {5, 0, 7, 2},
+	CardBuildSummary:       {0, 2, 6, 3},
+	CardPipelineRunSummary: {6, 2, 6, 3},
+	CardScriptRunSummary:   {0, 5, 6, 3},
+	CardAgentRunSummary:    {6, 5, 6, 3},
+	CardSystemStatus:       {0, 8, 8, 3},
+	CardSystemInfo:         {8, 8, 4, 3},
 }
 
 type DashboardService struct {
@@ -388,8 +388,10 @@ func hasPermission(codes []string, required string) bool {
 
 func defaultLayout(allowed map[string]struct{}) []model.CardLayout {
 	all := []string{
-		CardBuildSummary, CardPipelineRunSummary, CardAgentRunSummary, CardScriptRunSummary,
-		CardCICDTaskOverview, CardMyProjects, CardSystemInfo, CardSystemStatus,
+		CardCICDTaskOverview, CardMyProjects,
+		CardBuildSummary, CardPipelineRunSummary,
+		CardScriptRunSummary, CardAgentRunSummary,
+		CardSystemStatus, CardSystemInfo,
 	}
 	cards := make([]model.CardLayout, 0, len(all))
 	for _, id := range all {

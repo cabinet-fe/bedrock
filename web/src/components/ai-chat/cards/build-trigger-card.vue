@@ -169,7 +169,7 @@ function openPanel() {
 .build-param-box {
   background: color-mix(in srgb, fn.use-var(bg-color, bottom) 50%, transparent);
   border: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 40%, transparent);
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
   padding: 8px 12px;
 }
 
@@ -186,7 +186,7 @@ function openPanel() {
   gap: 4px;
 
   .meta-label {
-    color: fn.use-var(text-color, description);
+    color: fn.use-var(text-color, second);
   }
 
   .meta-value {
@@ -200,7 +200,7 @@ function openPanel() {
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
   border: 1px solid transparent;
 
   &.is-running {
@@ -253,7 +253,7 @@ function openPanel() {
 
 .build-success-sub {
   font-size: 11px;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
   padding-left: 21px;
 }
 

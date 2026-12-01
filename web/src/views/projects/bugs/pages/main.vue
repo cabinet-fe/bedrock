@@ -338,8 +338,8 @@ function goToProject(projectId: number) {
 .bugs-toolbar {
   display: flex;
   align-items: center;
-  gap: fn.use-var(spacing, 3);
-  padding: fn.use-var(spacing, 3) fn.use-var(spacing, 3) 0;
+  gap: fn.use-var(gap, large);
+  padding: fn.use-var(gap, large) fn.use-var(gap, large) 0;
 }
 
 .bugs-toolbar-spacer {

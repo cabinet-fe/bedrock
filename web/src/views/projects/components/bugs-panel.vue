@@ -513,7 +513,7 @@ onMounted(() => {
 
 .bugs-panel__stat-label {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .bugs-panel__stat-value {

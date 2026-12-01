@@ -267,7 +267,7 @@ watch(
   align-items: center;
   justify-content: center;
   padding: 32px 16px;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
   font-size: 13px;
 }
 
@@ -281,7 +281,7 @@ watch(
   padding: 14px;
   background: fn.use-var(bg-color, middle);
   border: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 60%, transparent);
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -335,7 +335,7 @@ watch(
     padding: 2px 6px;
     border-radius: 4px;
     background: color-mix(in srgb, fn.use-var(bg-color, bottom) 80%, transparent);
-    color: fn.use-var(text-color, secondary);
+    color: fn.use-var(text-color, second);
   }
 }
 
@@ -343,7 +343,7 @@ watch(
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: fn.use-var(text-color, regular);
+  color: fn.use-var(text-color, main);
 }
 
 .project-label-tags {
@@ -361,7 +361,7 @@ watch(
     margin: 0;
     font-size: 12px;
     font-weight: 600;
-    color: fn.use-var(text-color, secondary);
+    color: fn.use-var(text-color, second);
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
@@ -413,7 +413,7 @@ watch(
 
   &__label {
     font-size: 11px;
-    color: fn.use-var(text-color, description);
+    color: fn.use-var(text-color, second);
   }
 
   &__value {
@@ -443,7 +443,7 @@ watch(
   font-size: 12px;
 
   .meta-label {
-    color: fn.use-var(text-color, secondary);
+    color: fn.use-var(text-color, second);
   }
 
   .meta-value {

@@ -246,7 +246,7 @@ function formatSessionTime(dateStr: string): string {
   &--temp {
     border: 1px dashed color-mix(in srgb, fn.use-var(border, muted-color) 80%, transparent);
     background: transparent;
-    color: var(--u-nav-second-color, fn.use-var(text-color, secondary));
+    color: var(--u-nav-second-color, fn.use-var(text-color, second));
 
     &:hover {
       border-color: fn.use-var(color, warning);
@@ -292,7 +292,7 @@ function formatSessionTime(dateStr: string): string {
   padding: 32px 0;
   text-align: center;
   font-size: 13px;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
 }
 
 .ai-chat-sidebar__item {
@@ -330,7 +330,7 @@ function formatSessionTime(dateStr: string): string {
 
 .ai-chat-sidebar__item-icon {
   flex-shrink: 0;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
 }
 
 .ai-chat-sidebar__item-content {
@@ -362,7 +362,7 @@ function formatSessionTime(dateStr: string): string {
 
 .ai-chat-sidebar__item-time {
   font-size: 11px;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
 }
 
 .ai-chat-sidebar__item-actions {
@@ -378,7 +378,7 @@ function formatSessionTime(dateStr: string): string {
 .ai-chat-sidebar__action-btn {
   padding: 2px;
   border-radius: 3px;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
   cursor: pointer;
 
   &:hover {

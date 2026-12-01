@@ -201,20 +201,15 @@ watch(
     min-height: 160px;
   }
 
-  :deep(.grid-stack-item) {
-    transition:
-      transform 0.18s ease,
-      box-shadow 0.18s ease;
-  }
-
-  &:not(.dashboard-grid--editing) :deep(.grid-stack-item:hover) {
-    transform: translateY(-2px);
+  :deep(.grid-stack-item-content) {
+    overflow: hidden;
+    border-radius: var(--u-card-radius, #{fn.use-var(radius, default)});
   }
 
   &--editing :deep(.grid-stack-item-content) {
     outline: 1px dashed color-mix(in srgb, fn.use-var(color, primary) 45%, transparent);
     outline-offset: -1px;
-    border-radius: fn.use-var(radius, default);
+    border-radius: var(--u-card-radius, #{fn.use-var(radius, default)});
   }
 }
 </style>

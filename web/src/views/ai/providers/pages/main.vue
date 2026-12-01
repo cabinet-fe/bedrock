@@ -274,7 +274,7 @@ function onModelSaved() {
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background-color: var(--u-bg-subtle, #f6f8fa);
+  background-color: var(--u-bg-color-bottom);
   border-radius: 6px;
 }
 
@@ -286,7 +286,7 @@ function onModelSaved() {
 }
 
 .meta-label {
-  color: var(--u-text-secondary, #656d76);
+  color: var(--u-text-color-second);
 }
 
 .meta-url {
@@ -306,6 +306,6 @@ function onModelSaved() {
 }
 
 .empty-cell {
-  color: var(--u-text-muted, #8c959f);
+  color: var(--u-text-color-assist);
 }
 </style>

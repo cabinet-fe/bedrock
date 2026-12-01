@@ -23,7 +23,7 @@ const TYPE_ICON: Record<string, Component> = {
 
 const TYPE_COLOR: Record<string, string> = {
   start: "var(--u-color-success, #22c55e)",
-  end: "var(--u-text-color-secondary, #999)",
+  end: "var(--u-text-color-second)",
   buildJob: "var(--u-color-primary, #3b82f6)",
   scriptJob: "var(--u-color-warning, #f59e0b)",
   agent: "var(--u-color-info, #06b6d4)",
@@ -86,7 +86,7 @@ const subtitle = computed(() => {
   padding: 8px 12px 8px 16px;
   border-radius: 8px;
   border: 1px solid var(--u-border-color, #d0d0d0);
-  background: var(--u-bg-color, #fff);
+  background: var(--u-bg-color-top);
   font-size: 12px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
 
@@ -103,18 +103,18 @@ const subtitle = computed(() => {
 
   &[data-status="success"] {
     border-color: var(--u-color-success, #22c55e);
-    background: color-mix(in srgb, var(--u-color-success, #22c55e) 12%, var(--u-bg-color, #fff));
+    background: color-mix(in srgb, var(--u-color-success, #22c55e) 12%, var(--u-bg-color-top));
   }
   &[data-status="failed"],
   &[data-status="cancelled"],
   &[data-status="interrupted"] {
     border-color: var(--u-color-danger, #ef4444);
-    background: color-mix(in srgb, var(--u-color-danger, #ef4444) 10%, var(--u-bg-color, #fff));
+    background: color-mix(in srgb, var(--u-color-danger, #ef4444) 10%, var(--u-bg-color-top));
   }
   &[data-status="running"],
   &[data-status="queued"] {
     border-color: var(--u-color-primary, #3b82f6);
-    background: color-mix(in srgb, var(--u-color-primary, #3b82f6) 10%, var(--u-bg-color, #fff));
+    background: color-mix(in srgb, var(--u-color-primary, #3b82f6) 10%, var(--u-bg-color-top));
     animation: pipeline-node-breathe 1.6s ease-in-out infinite;
   }
   &[data-status="skipped"],
@@ -162,7 +162,7 @@ const subtitle = computed(() => {
 .pipeline-node__sub {
   margin-top: 1px;
   font-size: 11px;
-  color: var(--u-text-color-secondary, #888);
+  color: var(--u-text-color-second);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

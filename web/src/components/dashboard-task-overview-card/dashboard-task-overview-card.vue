@@ -1,12 +1,12 @@
 <script setup lang="ts">
 defineOptions({ name: "DashboardTaskOverviewCard" });
 
-import { Build, Layers, Terminal } from "@veltra/icons/normal";
+import { ArrowRight, Layers } from "@veltra/icons/normal";
 import { UCard, UCardContent, UCardHeader, UIcon } from "@veltra/desktop";
 
 import type { TaskOverview } from "@/api/types";
 
-const props = defineProps<{
+const { data } = defineProps<{
   data: TaskOverview | null;
 }>();
 
@@ -20,31 +20,28 @@ const ITEMS = [
   {
     key: "build_jobs" as const,
     label: "构建任务",
-    icon: Build,
     event: "openBuildJobs" as const,
   },
   {
     key: "script_jobs" as const,
     label: "脚本任务",
-    icon: Terminal,
     event: "openScriptJobs" as const,
   },
   {
     key: "pipelines" as const,
     label: "流水线",
-    icon: Layers,
     event: "openPipelines" as const,
   },
 ];
 
 function count(key: "build_jobs" | "script_jobs" | "pipelines"): string {
-  if (!props.data) return "—";
-  const value = props.data[key];
+  if (!data) return "—";
+  const value = data[key];
   return value == null ? "—" : String(value);
 }
 
 function isVisible(key: "build_jobs" | "script_jobs" | "pipelines"): boolean {
-  return props.data?.[key] != null;
+  return data?.[key] != null;
 }
 
 function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
@@ -57,11 +54,10 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
     <u-card-header class="tile__header">
       <div class="tile__title-row">
         <span class="tile__icon" aria-hidden="true">
-          <u-icon :size="16" color="primary"><Layers /></u-icon>
+          <u-icon :size="15"><Layers /></u-icon>
         </span>
-        <div class="tile__titles">
-          <h3 class="tile__title">任务概览</h3>
-        </div>
+        <h3 class="tile__title">任务概览</h3>
+        <span class="tile__meta">CI/CD 资产</span>
       </div>
     </u-card-header>
 
@@ -76,14 +72,16 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
           :disabled="!isVisible(item.key)"
           @click="onClick(item.event)"
         >
-          <div class="stat__header">
-            <span class="stat__icon" aria-hidden="true">
-              <u-icon :size="16"><component :is="item.icon" /></u-icon>
-            </span>
+          <div class="stat__top">
             <span class="stat__label">{{ item.label }}</span>
+            <u-icon v-if="isVisible(item.key)" :size="12" class="stat__arrow">
+              <ArrowRight />
+            </u-icon>
           </div>
-          <strong class="stat__value">{{ count(item.key) }}</strong>
-          <span class="stat__hint">管理配置 →</span>
+          <div class="stat__bottom">
+            <strong class="stat__value">{{ count(item.key) }}</strong>
+            <span class="stat__hint">配置</span>
+          </div>
         </button>
       </div>
     </u-card-content>
@@ -94,39 +92,39 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
 @use "pkg:@veltra/styles/functions" as fn;
 
 .tile {
+  --u-card-header-bg: transparent;
   height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   container-type: inline-size;
-  background: color-mix(in srgb, fn.use-var(bg-color, top) 88%, fn.use-var(color, primary) 4%);
+  border: 1px solid color-mix(in srgb, fn.use-var(border, color) 70%, transparent);
 }
 
 .tile__header {
-  padding: 10px 14px 0;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 75%, transparent);
 }
 
 .tile__title-row {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .tile__icon {
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: fn.use-var(radius, default);
-  background: color-mix(in srgb, fn.use-var(color, primary) 18%, transparent);
-}
-
-.tile__titles {
-  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  color: fn.use-var(text-color, assist);
 }
 
 .tile__title {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   color: fn.use-var(text-color, title);
   font-size: 14px;
@@ -134,12 +132,17 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   letter-spacing: 0.02em;
 }
 
+.tile__meta {
+  flex-shrink: 0;
+  color: fn.use-var(text-color, assist);
+  font-size: 11px;
+}
+
 .tile__body {
+  padding: 0;
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 8px 14px 12px;
   min-height: 0;
+  display: flex;
   overflow: hidden;
 }
 
@@ -147,7 +150,6 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
   min-height: 0;
 }
 
@@ -158,21 +160,25 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   gap: 8px;
   min-width: 0;
   height: 100%;
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, fn.use-var(border, muted) 60%, transparent);
-  border-radius: fn.use-var(radius, small);
-  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 60%, transparent);
+  padding: 14px;
+  border: 0;
+  background: transparent;
   color: inherit;
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease;
 
-  &:hover:not(:disabled) {
-    background: fn.use-var(bg-color, hover);
-    border-color: color-mix(in srgb, fn.use-var(color, primary) 40%, transparent);
-    transform: translateY(-1px);
+  &:not(:last-child) {
+    border-right: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 70%, transparent);
+  }
 
-    .stat__hint {
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: color-mix(in srgb, fn.use-var(color, primary) 6%, transparent);
+    outline: none;
+
+    .stat__arrow {
+      opacity: 1;
       color: fn.use-var(color, primary);
     }
   }
@@ -183,44 +189,66 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   }
 }
 
-.stat__header {
+.stat__top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
-}
-
-.stat__icon {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  background: color-mix(in srgb, fn.use-var(color, primary) 12%, transparent);
-  color: fn.use-var(color, primary);
+  min-width: 0;
 }
 
 .stat__label {
   color: fn.use-var(text-color, second);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.stat__arrow {
+  flex-shrink: 0;
+  color: fn.use-var(text-color, assist);
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
+}
+
+.stat__bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
 .stat__value {
   color: fn.use-var(text-color, title);
   font-size: 26px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
 .stat__hint {
+  flex-shrink: 0;
   color: fn.use-var(text-color, assist);
   font-size: 11px;
-  transition: color 0.15s ease;
+}
+
+@container (max-width: 280px) {
+  .stat {
+    padding: 10px;
+  }
+
+  .stat__value {
+    font-size: 20px;
+  }
+
+  .stat__hint {
+    display: none;
+  }
 }
 </style>

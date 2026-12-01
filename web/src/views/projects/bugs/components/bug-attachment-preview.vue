@@ -146,7 +146,7 @@ function formatBytes(bytes?: number): string {
   cursor: pointer;
   border: fn.use-var(border, muted);
   border-radius: fn.use-var(radius, small);
-  background: fn.use-var(bg-color, muted);
+  background: fn.use-var(bg-color, bottom);
 
   img {
     display: block;
@@ -170,7 +170,7 @@ function formatBytes(bytes?: number): string {
 
 .attachment-meta {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .attachment-actions {

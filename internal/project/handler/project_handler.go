@@ -77,6 +77,7 @@ func (h *ProjectHandler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerF
 	g.POST("/:id/docs/push", h.PushDocByPath)
 	g.GET("/:id/docs/pull", h.PullDocByPath)
 	g.GET("/:id/docs/export", h.ExportDocs)
+	g.GET("/:id/docs/export-zip", h.ExportDocsZIP)
 	g.POST("/:id/docs/generate", rbacmw.RequirePermission(h.perm, "project_docs:execute"), h.GenerateDocs)
 	g.GET("/:id/docs/:nodeID", rbacmw.RequirePermission(h.perm, "project_docs:view"), h.GetDocNode)
 	g.PUT("/:id/docs/:nodeID", rbacmw.RequirePermission(h.perm, "project_docs:update"), h.UpdateDocNode)
@@ -91,6 +92,7 @@ func (h *ProjectHandler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerF
 	g.POST("/:id/dev-docs/push", h.PushDevDocByPath)
 	g.GET("/:id/dev-docs/pull", h.PullDevDocByPath)
 	g.GET("/:id/dev-docs/export", h.ExportDevDocs)
+	g.GET("/:id/dev-docs/export-zip", h.ExportDevDocsZIP)
 	g.GET("/:id/dev-docs/:nodeID", rbacmw.RequirePermission(h.perm, "project_dev_docs:view"), h.GetDevDocNode)
 	g.PUT("/:id/dev-docs/:nodeID", rbacmw.RequirePermission(h.perm, "project_dev_docs:update"), h.UpdateDevDocNode)
 	g.POST("/:id/dev-docs/:nodeID/move", rbacmw.RequirePermission(h.perm, "project_dev_docs:update"), h.MoveDevDocNode)
@@ -864,6 +866,30 @@ func (h *ProjectHandler) ExportDocs(c *gin.Context) {
 		return
 	}
 	pkg.Success(c, gin.H{"items": items})
+}
+
+func (h *ProjectHandler) ExportDocsZIP(c *gin.Context) {
+	if !h.requireDocsAuth(c, "docs:read", "project_docs:view") {
+		return
+	}
+	projectID, ok := h.resolveProjectID(c)
+	if !ok {
+		return
+	}
+	actor, ok := h.actor(c)
+	if !ok {
+		return
+	}
+	if authmiddleware.IsPAT(c) {
+		actor.Permissions["project_docs:view"] = struct{}{}
+	}
+	data, filename, err := h.svc.ExportDocsZIP(actor, projectID)
+	if err != nil {
+		writeServiceError(c, err)
+		return
+	}
+	c.Header("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": filename}))
+	c.Data(http.StatusOK, "application/zip", data)
 }
 
 // requireDocsAuth mirrors AI APIRun: PAT needs scope; JWT needs RBAC permission.

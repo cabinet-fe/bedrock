@@ -283,7 +283,7 @@ function save() {
 .node-config__tip {
   margin: 8px 0;
   font-size: 12px;
-  color: var(--u-text-color-secondary, #888);
+  color: var(--u-text-color-second);
 }
 
 .node-config__env-title {

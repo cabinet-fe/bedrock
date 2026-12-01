@@ -104,7 +104,8 @@ func allowsDownloadQueryToken(c *gin.Context) bool {
 	path := c.Request.URL.Path
 	return strings.HasSuffix(path, "/artifact") ||
 		strings.HasSuffix(path, "/download") ||
-		strings.HasSuffix(path, "/package")
+		strings.HasSuffix(path, "/package") ||
+		strings.HasSuffix(path, "/export-zip")
 }
 
 // AuthChatCompletions accepts JWT/PAT or a loopback harness token (opencode

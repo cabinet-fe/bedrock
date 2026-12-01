@@ -610,7 +610,7 @@ watch(
 .detail-loading {
   padding: 36px 0;
   text-align: center;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .bug-detail-content {
@@ -648,12 +648,12 @@ watch(
   gap: 8px;
   padding: 8px 12px;
   border-radius: fn.use-var(radius, default);
-  background: fn.use-var(bg-color, muted);
+  background: fn.use-var(bg-color, bottom);
 }
 
 .quick-status-label {
   font-size: 13px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .quick-status-buttons {
@@ -681,7 +681,7 @@ watch(
 
 .meta-label {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .meta-value {
@@ -716,14 +716,14 @@ watch(
   white-space: pre-wrap;
   word-break: break-word;
   font-size: 13px;
-  color: fn.use-var(text-color, default);
+  color: fn.use-var(text-color, main);
   font-family: inherit;
 }
 
 .bug-description-rich {
   font-size: 13px;
   line-height: 1.6;
-  color: fn.use-var(text-color, default);
+  color: fn.use-var(text-color, main);
   word-break: break-word;
 
   :deep(p) {
@@ -750,8 +750,8 @@ watch(
   :deep(blockquote) {
     margin: 4px 0;
     padding: 2px 10px;
-    border-left: 3px solid fn.use-var(border-color, default);
-    color: fn.use-var(text-color, secondary);
+    border-left: 3px solid fn.use-var(border, color);
+    color: fn.use-var(text-color, second);
   }
 
   :deep(a) {
@@ -819,19 +819,19 @@ watch(
 }
 
 .activity-action {
-  color: fn.use-var(text-color, default);
+  color: fn.use-var(text-color, main);
 }
 
 .activity-time {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .activity-comment {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
   padding: 4px 8px;
-  background: fn.use-var(bg-color, muted);
+  background: fn.use-var(bg-color, bottom);
   border-radius: fn.use-var(radius, small);
   margin-top: 2px;
 }
@@ -865,7 +865,7 @@ watch(
 
 .comment-time {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
   margin-left: 8px;
   margin-right: auto;
 }
@@ -878,7 +878,7 @@ watch(
 
 .comment-body {
   font-size: 13px;
-  color: fn.use-var(text-color, default);
+  color: fn.use-var(text-color, main);
   white-space: pre-wrap;
   line-height: 1.4;
 }
@@ -923,7 +923,7 @@ watch(
 
 .attachments-count {
   font-size: 13px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .attachments-list {
@@ -941,6 +941,6 @@ watch(
 .transition-tip {
   margin: 0;
   font-size: 13px;
-  color: fn.use-var(text-color, default);
+  color: fn.use-var(text-color, main);
 }
 </style>

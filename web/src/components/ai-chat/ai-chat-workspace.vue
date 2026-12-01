@@ -513,7 +513,7 @@ onMounted(async () => {
 
 .ai-chat-workspace__temporary-desc {
   font-size: 12px;
-  color: fn.use-var(text-color, secondary);
+  color: fn.use-var(text-color, second);
 }
 
 .ai-chat-workspace__chat-container {
@@ -552,7 +552,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
   font-size: 14px;
   gap: 8px;
 

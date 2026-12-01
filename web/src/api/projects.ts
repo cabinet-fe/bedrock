@@ -490,6 +490,10 @@ export async function importDocsZIP(
   return "items" in body ? (body.items ?? []) : [];
 }
 
+export async function exportDocsZIP(projectID: number): Promise<void> {
+  await triggerNativeDownload(`/api/v1/projects/${projectID}/docs/export-zip`);
+}
+
 export async function listDevDocTree(projectID: number): Promise<DevDocNode[]> {
   const { body } = await http.get<{ items: DevDocNode[] }>(`/projects/${projectID}/dev-docs`);
   return body.items;
@@ -552,6 +556,10 @@ export async function importDevDocsZIP(
 ): Promise<DevDocNode[]> {
   const body = await uploadDocFile(`/projects/${projectID}/dev-docs/import-zip`, parentID, file);
   return "items" in body ? ((body.items ?? []) as DevDocNode[]) : [];
+}
+
+export async function exportDevDocsZIP(projectID: number): Promise<void> {
+  await triggerNativeDownload(`/api/v1/projects/${projectID}/dev-docs/export-zip`);
 }
 
 // ---------------------------------------------------------------------------

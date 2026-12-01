@@ -306,7 +306,7 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .muted {
-  color: var(--u-text-color-secondary, #888);
+  color: var(--u-text-color-second);
   padding: 24px;
 }
 
@@ -341,7 +341,7 @@ onUnmounted(() => {
 }
 
 .meta-label {
-  color: var(--u-text-color-secondary, #888);
+  color: var(--u-text-color-second);
   font-size: 12px;
 }
 

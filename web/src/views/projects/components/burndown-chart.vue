@@ -128,7 +128,7 @@ const xLabels = computed(() => {
 }
 
 .burndown-grid {
-  stroke: var(--u-border-color-light, #e5e7eb);
+  stroke: var(--u-border-color);
   stroke-width: 1;
 }
 

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { Check, Setting } from "@veltra/icons/normal";
-import { USegment, UButton, UDrawer, UIcon } from "@veltra/desktop";
+import { UButton, UDrawer, UIcon, USegment, USwitch } from "@veltra/desktop";
 
 import {
   THEME_OPTIONS,
+  currentGlass,
   currentNavVariant,
   currentRadiusMode,
   currentSize,
@@ -48,7 +49,7 @@ const navVariantOptions = [
   { label: "浅色", value: "light" },
 ];
 
-/** Mini page-card preview: colors from theme tokens, same source as the target theme */
+/** Mini page-card preview: colors from theme tokens, same source as the target theme. */
 function previewVars(item: ThemeOption) {
   const t = item.theme.theme;
   return {
@@ -112,7 +113,7 @@ function previewVars(item: ThemeOption) {
 
       <section class="drawer-section">
         <h3 class="drawer-section-title">组件尺寸</h3>
-        <USegment v-model="currentSize" :items="sizeOptions" block />
+        <u-segment v-model="currentSize" :items="sizeOptions" block />
       </section>
 
       <section class="drawer-section">
@@ -123,6 +124,11 @@ function previewVars(item: ThemeOption) {
       <section class="drawer-section">
         <h3 class="drawer-section-title">侧栏</h3>
         <u-segment v-model="currentNavVariant" :items="navVariantOptions" block />
+      </section>
+
+      <section class="drawer-section drawer-section--inline">
+        <h3 class="drawer-section-title">磨玻璃效果</h3>
+        <u-switch v-model="currentGlass" />
       </section>
 
       <footer class="drawer-footer">
@@ -152,6 +158,12 @@ function previewVars(item: ThemeOption) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+
+  &--inline {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
 .drawer-section-title {

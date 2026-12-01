@@ -198,7 +198,8 @@ function onNavClick(item: NavItem) {
           </div>
           <div class="app-rail__utils" role="group" aria-label="操作区">
             <u-button
-              :type="aiChat.aiModeActive ? 'primary' : 'text'"
+              :type="aiChat.aiModeActive ? 'primary' : undefined"
+              :text="!aiChat.aiModeActive"
               class="app-rail__ai-btn"
               :title="aiChat.aiModeActive ? '切换到经典模式' : '切换到全局 AI 模式'"
               @click="aiChat.toggleAiMode()"
@@ -242,6 +243,7 @@ function onNavClick(item: NavItem) {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "pkg:@veltra/styles/mixins" as m;
 
 .app-embed {
   height: 100%;
@@ -285,9 +287,9 @@ function onNavClick(item: NavItem) {
   overflow: hidden;
   border: none;
   outline: none;
-  /* Sidebar bg follows the theme nav config (--u-nav-bg-color), reproducible across dark/light switches */
-  background: var(--u-nav-bg-color);
-  box-shadow: 4px 0 24px rgb(0 0 0 / 28%);
+  /* Sidebar bg follows the theme nav config (--u-nav-bg-surface / --u-nav-bg-color) */
+  @include m.glass-surface(var(--u-nav-bg-surface), var(--u-nav-bg-color));
+  border-right: 1px solid var(--u-nav-surface-hairline);
 
   /* Brand text follows the sidebar foreground (--u-nav-*), same source as group-nav, readable on both */
   :deep(.brand-logo__name) {
@@ -307,15 +309,9 @@ function onNavClick(item: NavItem) {
   min-height: 68px;
   padding: 0 16px;
   border: none;
-  /* A very light silk gradient over the brand area, fading downward, layering it from nav without a card;
-     以侧栏前景色淡调出，深浅侧栏下均有层次且不打架 */
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--u-nav-strong-color) 7%, transparent) 0%,
-    transparent 100%
-  );
+  /* Subtle surface overlay and hairline from Veltra 2.x nav surface tokens */
+  background: var(--u-nav-surface-overlay);
 
-  /* Shares the nav's base color, separated only by a soft hairline, avoiding a disjointed feel */
   &::after {
     content: "";
     position: absolute;
@@ -323,7 +319,7 @@ function onNavClick(item: NavItem) {
     bottom: 0;
     left: 0;
     height: 1px;
-    background: color-mix(in srgb, fn.use-var(border, muted-color) 70%, transparent);
+    background: var(--u-nav-surface-hairline);
   }
 }
 
@@ -362,7 +358,8 @@ function onNavClick(item: NavItem) {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: fn.use-var(bg-color, top);
+  @include m.glass-surface;
+  border-bottom: fn.use-var(border);
   z-index: 2;
 }
 

@@ -394,7 +394,7 @@ function handleLinkNavigation(url: string, rowData?: Record<string, any>) {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
   border: 1px solid transparent;
 
   &.is-running {
@@ -432,13 +432,13 @@ function handleLinkNavigation(url: string, rowData?: Record<string, any>) {
 
 .table-total {
   font-size: 12px;
-  color: fn.use-var(text-color, description);
+  color: fn.use-var(text-color, second);
 }
 
 .query-table-body {
   width: 100%;
   overflow: hidden;
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
 }
 
 .query-table-link {
@@ -459,7 +459,7 @@ function handleLinkNavigation(url: string, rowData?: Record<string, any>) {
 .query-fallback-box {
   background: color-mix(in srgb, fn.use-var(bg-color, bottom) 50%, transparent);
   border: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 40%, transparent);
-  border-radius: fn.use-var(radius, medium);
+  border-radius: fn.use-var(radius, default);
   padding: 8px 12px;
 }
 

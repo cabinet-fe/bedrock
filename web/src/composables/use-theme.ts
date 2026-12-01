@@ -4,14 +4,19 @@ import type { ComponentSize } from "@veltra/utils";
 import {
   auroraTheme,
   celadonTheme,
+  darkTheme,
+  gildedTheme,
+  guochaoTheme,
   irisTheme,
+  lightTheme,
   loadTheme,
+  metalTheme,
   midnightTheme,
+  neonTheme,
+  newspaperTheme,
+  wildTheme,
   type UITheme,
 } from "@veltra/styles/theme";
-
-import { bedrockTheme } from "@/theme/bedrock";
-import { bedrockDarkTheme } from "@/theme/bedrock-dark";
 
 export interface ThemeOption {
   id: string;
@@ -20,30 +25,20 @@ export interface ThemeOption {
   theme: UITheme;
 }
 
-/**
- * Light presets default to the official dark sidebar (nav.variant defaults to dark = dark bg, light text), but this app's
- * layout is a flat light sidebar (layout.vue .app-nav transparent + sidebar bg from --u-nav-bg-color),
- * so light presets must switch nav.variant: 'light' (light bg, dark text) and add a matching light bg.
- */
-function withLightSidebar(theme: UITheme): UITheme {
-  return theme.new({
-    nav: {
-      variant: "light",
-      variants: {
-        light: { "bg-color": theme.theme.bg.color.bottom },
-      },
-    },
-  });
-}
-
-/** Theme registry: bedrock (default) is the brand theme, the rest are veltra official presets */
+/** Theme registry backed directly by Veltra built-in presets (guochao is default). */
 export const THEME_OPTIONS: ThemeOption[] = [
-  { id: "bedrock", name: "磐石", desc: "宣纸古风 · 亮", theme: bedrockTheme },
-  { id: "bedrock-dark", name: "黛夜", desc: "墨池古风 · 暗", theme: bedrockDarkTheme },
+  { id: "guochao", name: "国潮", desc: "绛红绢帛 · 亮", theme: guochaoTheme },
+  { id: "light", name: "默认浅色", desc: "清朗简约 · 亮", theme: lightTheme },
+  { id: "iris", name: "鸢尾", desc: "云雾柔紫 · 亮", theme: irisTheme },
+  { id: "celadon", name: "天青", desc: "汝窑青釉 · 亮", theme: celadonTheme },
+  { id: "wild", name: "狂野", desc: "牛皮电光 · 亮", theme: wildTheme },
+  { id: "newspaper", name: "报刊", desc: "油墨新闻 · 亮", theme: newspaperTheme },
+  { id: "dark", name: "默认深色", desc: "深邃净墨 · 暗", theme: darkTheme },
   { id: "aurora", name: "极光", desc: "冰晶通透 · 暗", theme: auroraTheme },
   { id: "midnight", name: "午夜", desc: "深空靛蓝 · 暗", theme: midnightTheme },
-  { id: "iris", name: "鸢尾", desc: "云雾柔紫 · 亮", theme: withLightSidebar(irisTheme) },
-  { id: "celadon", name: "天青", desc: "汝窑青釉 · 亮", theme: withLightSidebar(celadonTheme) },
+  { id: "neon", name: "霓虹", desc: "品红夜紫 · 暗", theme: neonTheme },
+  { id: "gilded", name: "黑金", desc: "曜石香槟 · 暗", theme: gildedTheme },
+  { id: "metal", name: "金属", desc: "枪铁熔钢 · 暗", theme: metalTheme },
 ];
 
 export const DEFAULT_THEME_ID = THEME_OPTIONS[0]!.id;
@@ -52,6 +47,7 @@ const THEME_STORAGE_KEY = "bedrock.theme";
 const SIZE_STORAGE_KEY = "bedrock.size";
 const RADIUS_STORAGE_KEY = "bedrock.radius";
 const NAV_VARIANT_STORAGE_KEY = "bedrock.nav-variant";
+const GLASS_STORAGE_KEY = "bedrock.glass";
 
 function readStored<T extends string>(key: string, valid: readonly T[], fallback: T): T {
   try {
@@ -63,7 +59,17 @@ function readStored<T extends string>(key: string, valid: readonly T[], fallback
   return fallback;
 }
 
-/* ── Tunable config: theme / component size / radius / sidebar (sidebar look comes from nav.variant) ── */
+function readStoredGlass(): boolean {
+  try {
+    // Enabled by default; disabled only when explicitly stored as "0".
+    return localStorage.getItem(GLASS_STORAGE_KEY) !== "0";
+  } catch {
+    // ignore storage errors
+  }
+  return true;
+}
+
+/* ── Tunable config: theme / component size / radius / sidebar / frosted glass ── */
 
 export const CURRENT_SIZE_OPTIONS = ["small", "default", "large"] as const;
 export type ThemeSize = (typeof CURRENT_SIZE_OPTIONS)[number];
@@ -88,10 +94,11 @@ export const currentRadiusMode = ref<RadiusMode>(
   readStored(RADIUS_STORAGE_KEY, CURRENT_RADIUS_OPTIONS, "default"),
 );
 export const currentNavVariant = ref<NavVariantMode>(
-  readStored(NAV_VARIANT_STORAGE_KEY, CURRENT_NAV_VARIANT_OPTIONS, "follow"),
+  readStored(NAV_VARIANT_STORAGE_KEY, CURRENT_NAV_VARIANT_OPTIONS, "light"),
 );
+export const currentGlass = ref<boolean>(readStoredGlass());
 
-/** Composes the current config into the active theme (same logic as the veltra playground) */
+/** Composes the current config into the active theme. */
 export function buildEffectiveTheme(): UITheme {
   const option = THEME_OPTIONS.find((o) => o.id === currentThemeID.value) ?? THEME_OPTIONS[0]!;
   let base = option.theme;
@@ -109,9 +116,9 @@ export function buildEffectiveTheme(): UITheme {
   return base;
 }
 
-/** Applies config: inject tokens + component size + persistence */
-export function applySettings(): void {
-  loadTheme(buildEffectiveTheme());
+/** Applies config: inject tokens + component size + frosted glass + persistence. */
+export function applySettings(transition = true): void {
+  loadTheme(buildEffectiveTheme(), { transition, glass: currentGlass.value });
   setConfig({ size: currentSize.value });
   persistSettings();
 }
@@ -122,6 +129,7 @@ function persistSettings(): void {
     localStorage.setItem(SIZE_STORAGE_KEY, currentSize.value);
     localStorage.setItem(RADIUS_STORAGE_KEY, currentRadiusMode.value);
     localStorage.setItem(NAV_VARIANT_STORAGE_KEY, currentNavVariant.value);
+    localStorage.setItem(GLASS_STORAGE_KEY, currentGlass.value ? "1" : "0");
   } catch {
     // ignore storage errors
   }
@@ -129,19 +137,22 @@ function persistSettings(): void {
 
 const { setConfig } = useConfig();
 
-/** Any config change takes effect immediately (size, theme, radius, sidebar) */
-watch([currentThemeID, currentSize, currentRadiusMode, currentNavVariant], applySettings);
+/** Any config change takes effect immediately. */
+watch([currentThemeID, currentSize, currentRadiusMode, currentNavVariant, currentGlass], () =>
+  applySettings(),
+);
 
-/** Restores the user's last config at startup */
+/** Restores the user's last config at startup without playing the view-transition ripple. */
 export function initTheme(): void {
-  applySettings();
+  applySettings(false);
 }
 
-/** Restores everything to defaults (theme=bedrock, size=medium, radius=default, sidebar=follow theme) */
+/** Restores everything to defaults (theme=guochao, size=default, radius=default, sidebar=light, glass=true). */
 export function resetThemeSettings(): void {
   currentThemeID.value = DEFAULT_THEME_ID;
   currentSize.value = "default";
   currentRadiusMode.value = "default";
-  currentNavVariant.value = "follow";
+  currentNavVariant.value = "light";
+  currentGlass.value = true;
   applySettings();
 }

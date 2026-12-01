@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"slices"
 	"testing"
 
@@ -594,4 +595,154 @@ func TestProjectIsPublicNoLongerGatesRead(t *testing.T) {
 	if _, err := svc.UpdateProject(viewer, project.ID, UpdateProjectInput{}); !IsForbidden(err) {
 		t.Fatalf("is_public=true must not grant write, got %v", err)
 	}
+}
+
+func TestExportDocsZIPAndRoundTrip(t *testing.T) {
+	svc := newProjectService(t)
+	owner := actor(1,
+		"project_projects:create",
+		"project_docs:create", "project_docs:view",
+		"project_dev_docs:create", "project_dev_docs:view",
+	)
+	project := createProject(t, svc, owner, "zip-export")
+
+	// Empty project returns a valid empty ZIP with deterministic filename.
+	emptyZIP, emptyName, err := svc.ExportDocsZIP(owner, project.ID)
+	if err != nil {
+		t.Fatalf("empty export = %v", err)
+	}
+	if emptyName != "zip-export-docs.zip" {
+		t.Fatalf("empty filename = %q, want zip-export-docs.zip", emptyName)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(emptyZIP), int64(len(emptyZIP)))
+	if err != nil || len(zr.File) != 0 {
+		t.Fatalf("empty zip files=%d err=%v", len(zr.File), err)
+	}
+
+	// Non-member forbidden, missing project 404 (even for superadmin).
+	nonMember := actor(9, "project_docs:view")
+	if _, _, err := svc.ExportDocsZIP(nonMember, project.ID); !IsForbidden(err) {
+		t.Fatalf("non-member export = %v, want forbidden", err)
+	}
+	superAdmin := NewAccessContext(1, true, nil)
+	if _, _, err := svc.ExportDocsZIP(superAdmin, 999999); !IsNotFound(err) {
+		t.Fatalf("missing project export = %v, want not found", err)
+	}
+
+	// Build API docs: nested directory, root doc without .md suffix, duplicate sibling names, empty dir.
+	dirAPI, err := svc.CreateDocNode(owner, project.ID, DocNodeInput{Kind: "dir", Name: "api"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.CreateDocNode(owner, project.ID, DocNodeInput{Kind: "dir", Name: "empty-dir"}); err != nil {
+		t.Fatal(err)
+	}
+	nestedContent := "# Users API"
+	if _, err := svc.CreateDocNode(owner, project.ID, DocNodeInput{
+		ParentID: &dirAPI.ID, Kind: "doc", Name: "users.md", Content: &nestedContent,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	rootNoExtContent := "# Overview"
+	if _, err := svc.CreateDocNode(owner, project.ID, DocNodeInput{
+		Kind: "doc", Name: "readme", Content: &rootNoExtContent,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	dup1 := "# First"
+	dup2 := "# Second"
+	if _, err := svc.CreateDocNode(owner, project.ID, DocNodeInput{
+		ParentID: &dirAPI.ID, Kind: "doc", Name: "dup.md", Content: &dup1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.CreateDocNode(owner, project.ID, DocNodeInput{
+		ParentID: &dirAPI.ID, Kind: "doc", Name: "dup", Content: &dup2,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	data, filename, err := svc.ExportDocsZIP(owner, project.ID)
+	if err != nil {
+		t.Fatalf("export docs zip = %v", err)
+	}
+	if filename != "zip-export-docs.zip" {
+		t.Fatalf("filename = %q, want zip-export-docs.zip", filename)
+	}
+
+	gotEntries := readZIPMap(t, data)
+	wantEntries := map[string]string{
+		"api/dup-2.md": dup2,
+		"api/dup.md":   dup1,
+		"api/users.md": nestedContent,
+		"empty-dir/":   "",
+		"readme.md":    rootNoExtContent,
+	}
+	if len(gotEntries) != len(wantEntries) {
+		t.Fatalf("entries=%#v, want=%#v", gotEntries, wantEntries)
+	}
+	for k, want := range wantEntries {
+		if got, ok := gotEntries[k]; !ok || got != want {
+			t.Fatalf("entry %q = %q (ok=%v), want %q", k, got, ok, want)
+		}
+	}
+
+	// Round-trip: exported ZIP can be imported cleanly into another project.
+	target := createProject(t, svc, owner, "zip-roundtrip")
+	imported, err := svc.ImportZIP(owner, target.ID, nil, filename, "application/zip", bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatalf("round-trip import = %v", err)
+	}
+	if len(imported) != 4 {
+		t.Fatalf("round-trip imported = %d, want 4", len(imported))
+	}
+
+	// Dev docs export-zip.
+	devDir, err := svc.CreateDevDocNode(owner, project.ID, DevDocNodeInput{Kind: "dir", Name: "arch"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	devContent := "# Design"
+	if _, err := svc.CreateDevDocNode(owner, project.ID, DevDocNodeInput{
+		ParentID: &devDir.ID, Kind: "doc", Name: "design", Content: &devContent,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	devData, devFilename, err := svc.ExportDevDocsZIP(owner, project.ID)
+	if err != nil {
+		t.Fatalf("export dev docs zip = %v", err)
+	}
+	if devFilename != "zip-export-dev-docs.zip" {
+		t.Fatalf("dev filename = %q, want zip-export-dev-docs.zip", devFilename)
+	}
+	devEntries := readZIPMap(t, devData)
+	if devEntries["arch/design.md"] != devContent || len(devEntries) != 1 {
+		t.Fatalf("dev zip entries = %#v", devEntries)
+	}
+}
+
+func readZIPMap(t *testing.T, data []byte) map[string]string {
+	t.Helper()
+	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatalf("invalid zip: %v", err)
+	}
+	out := make(map[string]string, len(zr.File))
+	for _, f := range zr.File {
+		if f.FileInfo().IsDir() {
+			out[f.Name] = ""
+			continue
+		}
+		rc, err := f.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := io.ReadAll(rc)
+		_ = rc.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		out[f.Name] = string(raw)
+	}
+	return out
 }

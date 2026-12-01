@@ -38,7 +38,6 @@ bedrock
 │       ├── pages/              # 壳层页面：登录、布局、首页
 │       ├── router/             # 路由定义
 │       ├── stores/             # Pinia 状态
-│       ├── theme/              # 主题 token
 │       └── views/              # 业务页面（按域）
 │           ├── system/         # 用户、角色、权限资源、字典、操作日志、备份、邮件设置
 │           ├── resource/       # 仓库、服务器、凭证、令牌

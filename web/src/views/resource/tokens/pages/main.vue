@@ -427,7 +427,7 @@ function onDialogClosed() {
 .create-tip {
   margin: 0 0 4px;
   font-size: 13px;
-  color: var(--u-color-text-secondary, #666);
+  color: var(--u-text-color-second);
   line-height: 1.5;
 }
 .scope-row {
@@ -443,7 +443,7 @@ function onDialogClosed() {
 .once {
   margin-top: 12px;
   padding: 10px;
-  background: var(--u-color-warning-bg, #fff7ed);
+  background: rgba(var(--u-color-warning-rgb), var(--u-alpha-subtle));
   border-radius: 6px;
   word-break: break-all;
 }

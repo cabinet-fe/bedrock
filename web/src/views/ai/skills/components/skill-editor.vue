@@ -462,7 +462,7 @@ function onTreeSelect(path?: string, data?: Record<string, any>) {
       transparent 55%
     ),
     var(--u-bg-color-top, #fff);
-  border: 1px solid color-mix(in srgb, var(--u-color-border, #e5e7eb) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--u-border-color) 80%, transparent);
 }
 
 .skill-editor__title {
@@ -481,7 +481,7 @@ function onTreeSelect(path?: string, data?: Record<string, any>) {
     align-items: center;
     gap: 8px;
     margin: 4px 0 0;
-    color: var(--u-color-text-secondary, #666);
+    color: var(--u-text-color-second);
     font-size: 13px;
   }
 }
@@ -506,7 +506,7 @@ function onTreeSelect(path?: string, data?: Record<string, any>) {
   flex-direction: column;
   border-radius: 10px;
   background: var(--u-bg-color-top, #fff);
-  border: 1px solid color-mix(in srgb, var(--u-color-border, #e5e7eb) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--u-border-color) 80%, transparent);
   overflow: hidden;
 }
 
@@ -518,7 +518,7 @@ function onTreeSelect(path?: string, data?: Record<string, any>) {
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--u-color-border, #e5e7eb) 80%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--u-border-color) 80%, transparent);
 }
 
 .tree-head__ops {
@@ -570,7 +570,7 @@ function onTreeSelect(path?: string, data?: Record<string, any>) {
 
 .tree-node__icon {
   flex-shrink: 0;
-  color: var(--u-color-text-secondary, #888);
+  color: var(--u-text-color-second);
 }
 
 .tree-node.is-dir .tree-node__icon {
@@ -600,7 +600,7 @@ function onTreeSelect(path?: string, data?: Record<string, any>) {
 
 .editor-head code {
   font-size: 12px;
-  color: var(--u-color-text-secondary, #666);
+  color: var(--u-text-color-second);
 }
 
 .editor-panel__empty {
@@ -618,7 +618,7 @@ function onTreeSelect(path?: string, data?: Record<string, any>) {
 .hint {
   margin: 0;
   font-size: 12px;
-  color: var(--u-color-text-secondary, #666);
+  color: var(--u-text-color-second);
 }
 
 @media (max-width: 900px) {

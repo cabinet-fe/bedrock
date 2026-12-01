@@ -494,6 +494,39 @@ func (s *ProjectService) ExportDevDocs(actor AccessContext, projectID uint, docD
 	return items, nil
 }
 
+// ExportDevDocsZIP packages all dev doc nodes (including empty directories) into a ZIP archive.
+func (s *ProjectService) ExportDevDocsZIP(actor AccessContext, projectID uint) ([]byte, string, error) {
+	if _, err := s.acl.Require(projectID, actor, "project_dev_docs:view", capDevDocView); err != nil {
+		return nil, "", err
+	}
+	project, err := s.repo.FindProject(projectID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, "", NewNotFound("项目不存在")
+	}
+	if err != nil {
+		return nil, "", err
+	}
+	nodes, err := s.repo.ListDevDocNodes(projectID)
+	if err != nil {
+		return nil, "", err
+	}
+	zipNodes := make([]zipDocNode, len(nodes))
+	for i, n := range nodes {
+		zipNodes[i] = zipDocNode{
+			ID:       n.ID,
+			ParentID: n.ParentID,
+			Kind:     n.Kind,
+			Name:     n.Name,
+			Content:  n.Content,
+		}
+	}
+	data, err := buildDocsZIP(zipNodes)
+	if err != nil {
+		return nil, "", err
+	}
+	return data, docZIPFilename(project, projectID, "dev-docs"), nil
+}
+
 func (s *ProjectService) validateDevDocParent(projectID uint, parentID *uint) error {
 	if parentID == nil {
 		return nil
