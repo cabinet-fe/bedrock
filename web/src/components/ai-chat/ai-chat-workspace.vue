@@ -4,7 +4,6 @@ import { useResizeObserver } from "@veltra/compositions";
 import { createOpenAITransport, UAiChat, type ChatMessage, type ChatTransport } from "@veltra/ai";
 import "@veltra/ai/style";
 import { UButton, UIcon, ULayout } from "@veltra/desktop";
-import "@veltra/desktop/components/layout/style";
 import { Books, Close, Folder, Hide, VideoPlay } from "@veltra/icons/normal";
 
 import { listChatMessages } from "@/api/ai";
@@ -541,9 +540,8 @@ onMounted(async () => {
     box-sizing: border-box;
   }
 
-  /* No image/file attachment upload; text-only interaction */
-  :deep(.u-ai-chat__input-attach),
-  :deep(.u-file-picker) {
+  /* Text-only: UAiChat always mounts UAiContextPicker and has no prop to hide it. */
+  :deep(.u-ai-context-picker) {
     display: none !important;
   }
 }

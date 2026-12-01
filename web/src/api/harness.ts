@@ -191,13 +191,6 @@ export interface HarnessSessionAdapterOptions {
   initialPrompt?: string;
 }
 
-/**
- * History-replay event: carries the `history: true` marker the fold uses to
- * keep live streaming state authoritative (typed as an intersection until the
- * installed @veltra/ai version ships the field natively).
- */
-type HistoryChatSessionEvent = ChatSessionEvent & { history?: boolean };
-
 /** Synthetic user-message id seeding the run prompt before backend history has it. */
 const SYNTHETIC_PROMPT_ID = "run-initial-prompt";
 
@@ -619,8 +612,7 @@ export function createHarnessSessionAdapter(
           type: "user/message",
           messageId: message.id,
           content: cleanUserContent(rawText, options?.initialPrompt),
-          history: true,
-        } as HistoryChatSessionEvent);
+        });
         continue;
       }
       if (message.role !== "assistant") continue;
@@ -699,7 +691,7 @@ export function createHarnessSessionAdapter(
         reasoning: reasoning || undefined,
         toolCalls: toolCalls.length ? toolCalls : undefined,
         history: true,
-      } as HistoryChatSessionEvent);
+      });
     }
 
     // If initial history fetch yielded no user message yet (prompt still being submitted in backend),
@@ -712,7 +704,7 @@ export function createHarnessSessionAdapter(
           type: "user/message",
           messageId: syntheticId,
           content: options.initialPrompt,
-        } as HistoryChatSessionEvent);
+        });
       }
     }
 
