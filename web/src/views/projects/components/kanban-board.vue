@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UKanban, UIcon, UTag } from "@veltra/desktop";
+import { UKanban, UButton, UEmpty, UTag } from "@veltra/desktop";
 import type { KanbanColumnItem } from "@veltra/desktop";
 
 import { Plus } from "@veltra/icons/normal";
@@ -8,10 +8,11 @@ import { ref, watch } from "vue";
 
 import type { KanbanBoard, ProjectIssue } from "@/api/types";
 import {
-  BUG_PRIORITY_LABEL,
   BUG_PRIORITY_TAG,
-  BUG_SEVERITY_LABEL,
   BUG_SEVERITY_TAG,
+  bugPriorityLabel,
+  bugSeverityLabel,
+  splitCommaTags,
   tagType,
 } from "@/lib/tag";
 
@@ -66,47 +67,41 @@ function onQuickCreate(column: KanbanColumnItem) {
 }
 
 function onChange(next: KanbanColumnItem[]) {
-  const truth = new Map<string, string>();
-  for (const column of props.board?.columns ?? []) {
-    for (const card of column.cards) truth.set(String(card.id), column.status);
-  }
+  const origin = new Map(
+    (props.board?.columns ?? []).flatMap((column) =>
+      column.cards.map((card) => [card.id, column.status] as const),
+    ),
+  );
 
-  let moved = false;
-  for (const column of next) {
-    for (const card of column.items) {
-      const from = truth.get(String(card.id));
-      if (from !== undefined && from !== column.key) {
-        moved = true;
-        emit("transition", card as ProjectIssue, column.key);
-      }
-    }
-  }
+  const moved = next.flatMap((column) =>
+    column.items
+      .filter((card) => {
+        const from = origin.get(card.id);
+        return from !== undefined && from !== column.key;
+      })
+      .map((card) => ({ card: card as ProjectIssue, status: column.key })),
+  );
+  if (!moved.length) return;
 
   // Cross-column drops roll back to server state: the parent reloads the
   // board after a successful transition, a failure keeps the original column.
-  if (moved) columns.value = toColumns(props.board);
-}
-
-function bugSeverityLabel(value: string | undefined): string {
-  if (!value) return "";
-  return BUG_SEVERITY_LABEL[value] ?? value;
+  columns.value = toColumns(props.board);
+  for (const { card, status } of moved) emit("transition", card, status);
 }
 
 function assigneeLabel(card: Record<string, any>): string {
   return card.assignee_name || card.assignee_username || "未指派";
 }
 
-function cardTags(tags: string): string | undefined {
-  const parts = (tags ?? "").split(/[,，\s]+/).filter(Boolean);
-  return parts.slice(0, 3).join(" · ");
+function cardTags(tags: string | undefined): string | undefined {
+  const parts = splitCommaTags(tags).slice(0, 3);
+  return parts.length ? parts.join(" · ") : undefined;
 }
 </script>
 
 <template>
   <div class="kanban-board">
-    <div v-if="!board || board.columns.length === 0" class="kanban-empty">
-      {{ loading ? "看板加载中…" : "暂无看板数据" }}
-    </div>
+    <u-empty v-if="!board?.columns.length" block :text="loading ? '看板加载中…' : '暂无看板数据'" />
     <UKanban
       v-else
       v-model:columns="columns"
@@ -115,19 +110,21 @@ function cardTags(tags: string): string | undefined {
       @change="onChange"
     >
       <template #header="{ column, count }">
-        <span class="kanban-column-title">
+        <span class="u-kanban__column-title">
           {{ column.title }}<span v-if="column.terminal" class="kanban-terminal-mark">终态</span>
         </span>
-        <span class="kanban-column-count">{{ count }}</span>
-        <button
+        <span class="u-kanban__column-count">{{ count }}</span>
+        <u-button
           v-if="quickCreate"
-          type="button"
-          class="kanban-column-add"
+          text
+          circle
+          size="small"
+          :icon="Plus"
+          :icon-size="14"
           :title="`在此列快捷新建（状态：${column.title}）`"
+          :aria-label="`在「${column.title}」列新建`"
           @click="onQuickCreate(column)"
-        >
-          <u-icon :size="14"><Plus /></u-icon>
-        </button>
+        />
       </template>
       <template #card="{ card }">
         <div class="kanban-card-content" @click="onCardClick(card)">
@@ -141,7 +138,7 @@ function cardTags(tags: string): string | undefined {
               {{ bugSeverityLabel(card.severity) }}
             </u-tag>
             <u-tag size="small" :type="tagType(card.priority, BUG_PRIORITY_TAG)">
-              {{ BUG_PRIORITY_LABEL[card.priority] ?? card.priority }}
+              {{ bugPriorityLabel(card.priority) }}
             </u-tag>
             <span v-if="card.comment_count" class="kanban-card-comments">
               💬 {{ card.comment_count }}
@@ -151,9 +148,7 @@ function cardTags(tags: string): string | undefined {
             <span v-if="showProject && card.project_name" class="kanban-card-project">
               {{ card.project_name }}
             </span>
-            <span v-if="cardTags(card.tags ?? '')" class="kanban-card-tags">
-              {{ cardTags(card.tags ?? "") }}
-            </span>
+            <span v-if="card.tags" class="kanban-card-tags">{{ cardTags(card.tags) }}</span>
             <span class="kanban-card-assignee" :title="assigneeLabel(card)">
               {{ assigneeLabel(card) }}
             </span>
@@ -167,36 +162,11 @@ function cardTags(tags: string): string | undefined {
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
 
+// Height comes from the component's own styles (u-kanban); the wrapper only
+// needs to hand a definite height down for per-column scrolling.
 .kanban-board {
   height: 100%;
   min-height: 0;
-}
-
-.kanban-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  color: fn.use-var(text-color, second);
-}
-
-// Each column scrolls independently; column headers stay visible
-:deep(.u-kanban) {
-  height: 100%;
-}
-
-:deep(.u-kanban__column) {
-  max-height: 100%;
-}
-
-:deep(.u-kanban__cards) {
-  overflow-y: auto;
-}
-
-.kanban-column-title {
-  flex: 1 1 0%;
-  min-width: 0;
-  font-weight: 600;
 }
 
 .kanban-terminal-mark {
@@ -204,37 +174,6 @@ function cardTags(tags: string): string | undefined {
   font-size: 11px;
   font-weight: 400;
   color: fn.use-var(text-color, second);
-}
-
-.kanban-column-count {
-  flex: none;
-  min-width: 20px;
-  text-align: center;
-  border-radius: 10px;
-  background: fn.use-var(bg-color, bottom);
-  color: fn.use-var(text-color, second);
-  font-size: 12px;
-  padding: 0 6px;
-}
-
-.kanban-column-add {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  margin: 0 -2px 0 0;
-  border: none;
-  border-radius: fn.use-var(radius, default);
-  background: transparent;
-  color: fn.use-var(text-color, second);
-  cursor: pointer;
-
-  &:hover {
-    background: fn.use-var(color, primary);
-    color: fn.use-var(text-color, white);
-  }
 }
 
 .kanban-card-content {
