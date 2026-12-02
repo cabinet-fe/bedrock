@@ -118,7 +118,7 @@ function dirTone(index: number): string {
             }}
           </span>
         </div>
-        <span class="tile__health" :class="`tone--${healthMeta.type}`">
+        <span class="tile__health" :class="`tile__health--${healthMeta.type}`">
           <span class="tile__health-dot" aria-hidden="true" />
           <span>{{ healthMeta.label }}</span>
         </span>
@@ -151,7 +151,7 @@ function dirTone(index: number): string {
         <div class="dirs">
           <div class="dirs__head">
             <span class="dirs__title">数据目录 (data/)</span>
-            <span class="dirs__total">总计: {{ formatBytes(totalDirsBytes) }}</span>
+            <span class="dirs__total">总计 {{ formatBytes(totalDirsBytes) }}</span>
           </div>
           <template v-if="data?.directories?.length">
             <div class="dirs__bar">
@@ -178,10 +178,12 @@ function dirTone(index: number): string {
                     :class="`tone--${dirTone(idx)}`"
                     aria-hidden="true"
                   />
-                  <span class="dir-legend__label">{{
-                    getDirLabel(cleanDataDirName(dir.path))
-                  }}</span>
-                  <span class="dir-legend__name">{{ cleanDataDirName(dir.path) }}</span>
+                  <span class="dir-legend__names">
+                    <span class="dir-legend__label">{{
+                      getDirLabel(cleanDataDirName(dir.path))
+                    }}</span>
+                    <span class="dir-legend__name">{{ cleanDataDirName(dir.path) }}</span>
+                  </span>
                 </span>
                 <span class="dir-legend__right">
                   <span class="dir-legend__size">{{ formatBytes(dir.used_bytes) }}</span>
@@ -210,27 +212,37 @@ function dirTone(index: number): string {
   flex-direction: column;
   overflow: hidden;
   container-type: inline-size;
-  border: 1px solid color-mix(in srgb, fn.use-var(border, color) 70%, transparent);
+  border: 1px solid fn.use-var(border, color);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, fn.use-var(color, primary) 28%, fn.use-var(border, color));
+  }
 }
 
-.tile__header {
+.tile__header.u-card__header {
   flex-shrink: 0;
-  padding: 10px 14px;
-  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 75%, transparent);
+  padding: 13px 16px 10px;
 }
 
 .tile__title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
 }
 
 .tile__icon {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  color: fn.use-var(text-color, assist);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: fn.use-var(radius, small);
+  background: rgba(var(--u-color-success-rgb), var(--u-alpha-subtle));
+  color: fn.use-var(color, success);
 }
 
 .tile__titles {
@@ -246,13 +258,13 @@ function dirTone(index: number): string {
   color: fn.use-var(text-color, title);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  line-height: 1.3;
   flex-shrink: 0;
 }
 
 .tile__subtitle {
-  color: fn.use-var(text-color, assist);
-  font-size: 11px;
+  color: fn.use-var(text-color, second);
+  font-size: 11.5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -263,8 +275,25 @@ function dirTone(index: number): string {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
   font-size: 11.5px;
   font-weight: 500;
+
+  &--success {
+    background: rgba(var(--u-color-success-rgb), var(--u-alpha-subtle));
+    color: fn.use-var(color, success);
+  }
+
+  &--warning {
+    background: rgba(var(--u-color-warning-rgb), var(--u-alpha-subtle));
+    color: fn.use-var(color, warning);
+  }
+
+  &--info {
+    background: rgba(var(--u-color-info-rgb), var(--u-alpha-subtle));
+    color: fn.use-var(color, info);
+  }
 }
 
 .tile__health-dot {
@@ -274,24 +303,24 @@ function dirTone(index: number): string {
   background: currentColor;
 }
 
-.tile__body {
+.tile__body.u-card__content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 14px;
+  padding: 4px 16px 14px;
 }
 
 .status-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
+  gap: 20px;
   align-items: start;
 }
 
 .meters {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -320,13 +349,13 @@ function dirTone(index: number): string {
 .meter__label {
   flex-shrink: 0;
   color: fn.use-var(text-color, title);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .meter__subtext {
-  color: fn.use-var(text-color, assist);
-  font-size: 11px;
+  color: fn.use-var(text-color, second);
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -335,8 +364,8 @@ function dirTone(index: number): string {
 
 .meter__pct {
   flex-shrink: 0;
-  font-size: 12.5px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -345,7 +374,7 @@ function dirTone(index: number): string {
   height: 6px;
   border-radius: 999px;
   overflow: hidden;
-  background: color-mix(in srgb, fn.use-var(border, muted-color) 55%, transparent);
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 85%, fn.use-var(border, color));
 }
 
 .meter__fill {
@@ -360,8 +389,8 @@ function dirTone(index: number): string {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  border-left: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 70%, transparent);
-  padding-left: 18px;
+  border-left: 1px solid fn.use-var(border, color);
+  padding-left: 20px;
 }
 
 .dirs__head {
@@ -373,13 +402,13 @@ function dirTone(index: number): string {
 
 .dirs__title {
   color: fn.use-var(text-color, title);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .dirs__total {
-  color: fn.use-var(text-color, assist);
-  font-size: 11px;
+  color: fn.use-var(text-color, second);
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -390,12 +419,12 @@ function dirTone(index: number): string {
   border-radius: 999px;
   overflow: hidden;
   padding: 1px;
-  background: color-mix(in srgb, fn.use-var(border, muted-color) 45%, transparent);
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 85%, fn.use-var(border, color));
 }
 
 .dirs__seg {
   height: 100%;
-  min-width: 2px;
+  min-width: 3px;
   border-radius: 999px;
   background: currentColor;
 }
@@ -403,40 +432,51 @@ function dirTone(index: number): string {
 .dir-legend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 10px;
+  gap: 8px 12px;
 }
 
 .dir-legend__item {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 6px;
   min-width: 0;
+  padding: 5px 8px;
+  border-radius: fn.use-var(radius, small);
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 50%, transparent);
 }
 
 .dir-legend__left {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
 .dir-legend__dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
   background: currentColor;
 }
 
+.dir-legend__names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
 .dir-legend__label {
-  flex-shrink: 0;
-  color: fn.use-var(text-color, second);
+  color: fn.use-var(text-color, main);
   font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .dir-legend__name {
-  color: fn.use-var(text-color, assist);
+  color: fn.use-var(text-color, second);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 10.5px;
   overflow: hidden;
@@ -446,33 +486,34 @@ function dirTone(index: number): string {
 
 .dir-legend__right {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
 }
 
 .dir-legend__size {
   color: fn.use-var(text-color, title);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .dir-legend__pct {
-  color: fn.use-var(text-color, assist);
+  color: fn.use-var(text-color, second);
   font-size: 10.5px;
 }
 
 .dirs__empty {
   margin: 0;
   padding: 12px 0;
-  color: fn.use-var(text-color, assist);
+  color: fn.use-var(text-color, second);
   font-size: 12px;
   text-align: center;
 }
 
 .tone--primary {
-  color: fn.use-var(color, primary);
+  color: fn.use-var(color, primary-text);
 }
 
 .tone--info {
@@ -499,7 +540,7 @@ function dirTone(index: number): string {
 
   .dirs {
     border-left: 0;
-    border-top: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 70%, transparent);
+    border-top: 1px solid fn.use-var(border, color);
     padding-left: 0;
     padding-top: 12px;
   }

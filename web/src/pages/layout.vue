@@ -251,19 +251,20 @@ function onNavClick(item: NavItem) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: fn.use-var(bg-color, bottom);
+  background: transparent;
   color: fn.use-var(text-color, main);
 }
 
 .app-embed__back {
   flex: none;
-  padding: fn.use-var(gap, large) fn.use-var(gap, large) 0;
+  padding: 0 4px 8px;
 }
 
 .app-embed > .app-page {
   flex: 1;
   min-height: 0;
   height: auto;
+  padding: 4px;
 }
 
 .app-shell {

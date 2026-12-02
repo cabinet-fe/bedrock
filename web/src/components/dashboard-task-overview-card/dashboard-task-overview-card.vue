@@ -99,27 +99,37 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   flex-direction: column;
   overflow: hidden;
   container-type: inline-size;
-  border: 1px solid color-mix(in srgb, fn.use-var(border, color) 70%, transparent);
+  border: 1px solid fn.use-var(border, color);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, fn.use-var(color, primary) 28%, fn.use-var(border, color));
+  }
 }
 
-.tile__header {
+.tile__header.u-card__header {
   flex-shrink: 0;
-  padding: 10px 14px;
-  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 75%, transparent);
+  padding: 13px 16px 10px;
 }
 
 .tile__title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
 }
 
 .tile__icon {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  color: fn.use-var(text-color, assist);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: fn.use-var(radius, small);
+  background: rgba(var(--u-color-primary-rgb), var(--u-alpha-subtle));
+  color: fn.use-var(color, primary-text);
 }
 
 .tile__title {
@@ -129,17 +139,17 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   color: fn.use-var(text-color, title);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  line-height: 1.3;
 }
 
 .tile__meta {
   flex-shrink: 0;
-  color: fn.use-var(text-color, assist);
-  font-size: 11px;
+  color: fn.use-var(text-color, second);
+  font-size: 11.5px;
 }
 
-.tile__body {
-  padding: 0;
+.tile__body.u-card__content {
+  padding: 2px 16px 14px;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -150,6 +160,7 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
   min-height: 0;
 }
 
@@ -160,26 +171,30 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   gap: 8px;
   min-width: 0;
   height: 100%;
-  padding: 14px;
-  border: 0;
-  background: transparent;
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: fn.use-var(radius, default);
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 68%, transparent);
   color: inherit;
   cursor: pointer;
   text-align: left;
-  transition: background 0.15s ease;
-
-  &:not(:last-child) {
-    border-right: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 70%, transparent);
-  }
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover:not(:disabled),
   &:focus-visible:not(:disabled) {
-    background: color-mix(in srgb, fn.use-var(color, primary) 6%, transparent);
+    background: fn.use-var(bg-color, hover);
+    border-color: color-mix(in srgb, fn.use-var(color, primary) 35%, fn.use-var(border, color));
     outline: none;
 
     .stat__arrow {
       opacity: 1;
-      color: fn.use-var(color, primary);
+      color: fn.use-var(color, primary-text);
+    }
+
+    .stat__hint {
+      color: fn.use-var(color, primary-text);
     }
   }
 
@@ -208,8 +223,8 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
 
 .stat__arrow {
   flex-shrink: 0;
-  color: fn.use-var(text-color, assist);
-  opacity: 0;
+  color: fn.use-var(text-color, second);
+  opacity: 0.45;
   transition:
     opacity 0.15s ease,
     color 0.15s ease;
@@ -225,8 +240,8 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
 
 .stat__value {
   color: fn.use-var(text-color, title);
-  font-size: 26px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -234,17 +249,26 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
 
 .stat__hint {
   flex-shrink: 0;
-  color: fn.use-var(text-color, assist);
-  font-size: 11px;
+  color: fn.use-var(text-color, second);
+  font-size: 11.5px;
+  transition: color 0.15s ease;
 }
 
-@container (max-width: 280px) {
+@container (max-width: 300px) {
+  .tile__body.u-card__content {
+    padding: 2px 12px 12px;
+  }
+
+  .stats {
+    gap: 6px;
+  }
+
   .stat {
-    padding: 10px;
+    padding: 9px 10px;
   }
 
   .stat__value {
-    font-size: 20px;
+    font-size: 19px;
   }
 
   .stat__hint {

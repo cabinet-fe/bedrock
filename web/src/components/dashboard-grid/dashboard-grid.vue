@@ -202,14 +202,14 @@ watch(
   }
 
   :deep(.grid-stack-item-content) {
-    overflow: hidden;
-    border-radius: var(--u-card-radius, #{fn.use-var(radius, default)});
+    overflow: visible;
+    border-radius: var(--u-card-radius, #{fn.use-var(radius, large)});
   }
 
   &--editing :deep(.grid-stack-item-content) {
     outline: 1px dashed color-mix(in srgb, fn.use-var(color, primary) 45%, transparent);
     outline-offset: -1px;
-    border-radius: var(--u-card-radius, #{fn.use-var(radius, default)});
+    border-radius: var(--u-card-radius, #{fn.use-var(radius, large)});
   }
 }
 </style>

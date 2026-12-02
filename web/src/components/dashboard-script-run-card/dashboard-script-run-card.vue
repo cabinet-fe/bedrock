@@ -35,6 +35,7 @@ const items = computed<DashboardRunItem[]>(() =>
   <DashboardRunSummaryCard
     title="脚本运行摘要"
     :icon="Terminal"
+    accent="warning"
     manage-label="管理任务"
     manage-title="查看脚本任务"
     :running="data?.running"

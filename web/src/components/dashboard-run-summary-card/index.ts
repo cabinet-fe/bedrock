@@ -1,3 +1,5 @@
+export type DashboardCardAccent = "primary" | "info" | "warning" | "success";
+
 export interface DashboardRunItem {
   id: number;
   primary: string;

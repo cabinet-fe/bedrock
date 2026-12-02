@@ -107,27 +107,37 @@ async function copyHostname() {
   flex-direction: column;
   overflow: hidden;
   container-type: inline-size;
-  border: 1px solid color-mix(in srgb, fn.use-var(border, color) 70%, transparent);
+  border: 1px solid fn.use-var(border, color);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, fn.use-var(color, primary) 28%, fn.use-var(border, color));
+  }
 }
 
-.tile__header {
+.tile__header.u-card__header {
   flex-shrink: 0;
-  padding: 10px 14px;
-  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 75%, transparent);
+  padding: 13px 16px 8px;
 }
 
 .tile__title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
 }
 
 .tile__icon {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  color: fn.use-var(text-color, assist);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: fn.use-var(radius, small);
+  background: rgba(var(--u-color-info-rgb), var(--u-alpha-subtle));
+  color: fn.use-var(color, info);
 }
 
 .tile__title {
@@ -137,25 +147,26 @@ async function copyHostname() {
   color: fn.use-var(text-color, title);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  line-height: 1.3;
 }
 
 .tile__version {
   flex-shrink: 0;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: fn.use-var(radius, small);
-  background: color-mix(in srgb, fn.use-var(border, muted-color) 45%, transparent);
-  color: fn.use-var(text-color, second);
+  border: 1px solid fn.use-var(border, color);
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 75%, transparent);
+  color: fn.use-var(text-color, main);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
 }
 
-.tile__body {
+.tile__body.u-card__content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 14px;
+  padding: 0 16px 10px;
 }
 
 .spec-list {
@@ -168,8 +179,8 @@ async function copyHostname() {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 60%, transparent);
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, color) 75%, transparent);
 
   &:last-child {
     border-bottom: 0;
@@ -178,7 +189,7 @@ async function copyHostname() {
 
 .spec-row__key {
   flex-shrink: 0;
-  color: fn.use-var(text-color, assist);
+  color: fn.use-var(text-color, second);
   font-size: 12px;
 }
 
@@ -208,26 +219,29 @@ async function copyHostname() {
   align-items: center;
   gap: 5px;
   max-width: 100%;
-  padding: 2px 4px;
-  margin: -2px -4px;
-  border: 0;
+  padding: 2px 7px;
+  margin: -2px -4px -2px 0;
+  border: 1px solid transparent;
   border-radius: fn.use-var(radius, small);
-  background: transparent;
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 75%, transparent);
   color: fn.use-var(text-color, title);
-  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
   cursor: pointer;
   transition:
     color 0.15s ease,
+    border-color 0.15s ease,
     background 0.15s ease;
 
   &:hover,
   &:focus-visible {
-    color: fn.use-var(color, primary);
-    background: color-mix(in srgb, fn.use-var(color, primary) 6%, transparent);
+    color: fn.use-var(color, primary-text);
+    border-color: color-mix(in srgb, fn.use-var(color, primary) 35%, fn.use-var(border, color));
+    background: fn.use-var(bg-color, hover);
     outline: none;
 
     .spec-copy-btn__icon {
-      color: fn.use-var(color, primary);
+      color: fn.use-var(color, primary-text);
     }
   }
 }
@@ -240,7 +254,7 @@ async function copyHostname() {
 
 .spec-copy-btn__icon {
   flex-shrink: 0;
-  color: fn.use-var(text-color, assist);
+  color: fn.use-var(text-color, second);
   transition: color 0.15s ease;
 }
 </style>

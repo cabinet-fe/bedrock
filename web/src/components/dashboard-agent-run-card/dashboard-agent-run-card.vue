@@ -35,6 +35,7 @@ const items = computed<DashboardRunItem[]>(() =>
   <DashboardRunSummaryCard
     title="智能体运行摘要"
     :icon="Agent"
+    accent="success"
     manage-label="管理智能体"
     manage-title="查看智能体"
     :running="data?.running"

@@ -136,15 +136,10 @@ function onContextMenu(e: MouseEvent) {
 
 <style scoped lang="scss">
 .workspace-tabs {
-  /* Whisper ledge under the thin rail — flush, no own bar chrome */
   flex-shrink: 0;
   min-width: 0;
   padding: 0 0 4px;
   background: transparent;
-
-  :deep(.u-tabs-bar) {
-    --u-tabs-bar-bg: transparent;
-  }
 }
 
 .tab-item__icon {

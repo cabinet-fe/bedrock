@@ -35,6 +35,7 @@ const items = computed<DashboardRunItem[]>(() =>
   <DashboardRunSummaryCard
     title="流水线运行摘要"
     :icon="GitBranch"
+    accent="info"
     manage-label="管理流水线"
     manage-title="查看流水线"
     :running="data?.running"

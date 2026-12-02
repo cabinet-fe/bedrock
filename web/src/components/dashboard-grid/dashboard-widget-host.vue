@@ -107,6 +107,6 @@ const cardId = id as DashboardCardID;
 .dashboard-widget__body {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 </style>

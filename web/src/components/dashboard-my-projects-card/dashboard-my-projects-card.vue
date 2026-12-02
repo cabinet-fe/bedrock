@@ -85,7 +85,7 @@ function openProject(project: MyProject) {
         </button>
       </div>
       <div v-else class="tile__empty">
-        <p class="tile__empty-text">暂无关联项目</p>
+        <span class="tile__empty-text">暂无关联项目</span>
         <button type="button" class="tile__empty-btn" @click="emit('openProjects')">
           <span>前往项目中心</span>
           <u-icon :size="12"><ArrowRight /></u-icon>
@@ -106,27 +106,37 @@ function openProject(project: MyProject) {
   flex-direction: column;
   overflow: hidden;
   container-type: inline-size;
-  border: 1px solid color-mix(in srgb, fn.use-var(border, color) 70%, transparent);
+  border: 1px solid fn.use-var(border, color);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, fn.use-var(color, primary) 28%, fn.use-var(border, color));
+  }
 }
 
-.tile__header {
+.tile__header.u-card__header {
   flex-shrink: 0;
-  padding: 10px 14px;
-  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, muted-color) 75%, transparent);
+  padding: 13px 16px 10px;
 }
 
 .tile__title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
 }
 
 .tile__icon {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  color: fn.use-var(text-color, assist);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: fn.use-var(radius, small);
+  background: rgba(var(--u-color-primary-rgb), var(--u-alpha-subtle));
+  color: fn.use-var(color, primary-text);
 }
 
 .tile__title {
@@ -134,28 +144,32 @@ function openProject(project: MyProject) {
   color: fn.use-var(text-color, title);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  line-height: 1.3;
 }
 
 .tile__count {
-  flex: 1;
-  min-width: 0;
-  color: fn.use-var(text-color, assist);
-  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 85%, transparent);
+  color: fn.use-var(text-color, second);
+  font-size: 11.5px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .tile__link-btn {
+  margin-left: auto;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 2px 6px;
+  padding: 3px 7px;
   border: 0;
   border-radius: fn.use-var(radius, small);
   background: transparent;
-  color: fn.use-var(text-color, assist);
-  font-size: 11px;
+  color: fn.use-var(text-color, second);
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
   transition:
     color 0.15s ease,
@@ -163,55 +177,58 @@ function openProject(project: MyProject) {
 
   &:hover,
   &:focus-visible {
-    color: fn.use-var(color, primary);
-    background: color-mix(in srgb, fn.use-var(color, primary) 8%, transparent);
+    color: fn.use-var(color, primary-text);
+    background: fn.use-var(bg-color, hover);
     outline: none;
   }
 }
 
-.tile__body {
+.tile__body.u-card__content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 8px 10px;
+  padding: 2px 16px 14px;
 }
 
 .project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
+  gap: 8px;
 }
 
 .project-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: fn.use-var(radius, small);
-  background: transparent;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: fn.use-var(radius, default);
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 55%, transparent);
   color: inherit;
   cursor: pointer;
   text-align: left;
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover,
   &:focus-visible {
-    background: color-mix(in srgb, fn.use-var(color, primary) 6%, transparent);
+    background: fn.use-var(bg-color, hover);
+    border-color: color-mix(in srgb, fn.use-var(color, primary) 32%, fn.use-var(border, color));
     outline: none;
   }
 }
 
 .project-row__dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
   background: fn.use-var(color, success);
 
   &--archived {
-    background: fn.use-var(text-color, assist);
+    background: fn.use-var(text-color, placeholder);
   }
 }
 
@@ -225,7 +242,7 @@ function openProject(project: MyProject) {
 
 .project-row__name {
   color: fn.use-var(text-color, title);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
   overflow: hidden;
@@ -234,7 +251,7 @@ function openProject(project: MyProject) {
 }
 
 .project-row__slug {
-  color: fn.use-var(text-color, assist);
+  color: fn.use-var(text-color, second);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
   line-height: 1.25;
@@ -249,43 +266,43 @@ function openProject(project: MyProject) {
 
 .tile__empty {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   height: 100%;
-  color: fn.use-var(text-color, assist);
-  font-size: 12px;
-}
-
-.tile__empty-text {
-  margin: 0;
+  border-radius: fn.use-var(radius, default);
+  border: 1px dashed fn.use-var(border, color);
+  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 28%, transparent);
+  color: fn.use-var(text-color, second);
+  font-size: 12.5px;
 }
 
 .tile__empty-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 4px 8px;
   border: 0;
   border-radius: fn.use-var(radius, small);
   background: transparent;
-  color: fn.use-var(text-color, second);
+  color: fn.use-var(color, primary-text);
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  transition:
-    color 0.15s ease,
-    background 0.15s ease;
+  transition: background 0.15s ease;
 
   &:hover,
   &:focus-visible {
-    color: fn.use-var(color, primary);
-    background: color-mix(in srgb, fn.use-var(color, primary) 8%, transparent);
+    background: rgba(var(--u-color-primary-rgb), var(--u-alpha-subtle));
     outline: none;
   }
 }
 
 @container (max-width: 360px) {
+  .tile__body.u-card__content {
+    padding: 2px 12px 12px;
+  }
+
   .project-grid {
     grid-template-columns: 1fr;
   }
