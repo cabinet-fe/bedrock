@@ -9,16 +9,14 @@ import { createServerTransport, UAiChat, type ChatSessionTransport } from "@velt
 import "@veltra/ai/style";
 
 import { createHarnessSessionAdapter } from "@/api/harness";
-import { agentRunArtifactURL, cancelRun, getAgent, getRun } from "@/api/ai";
+import { agentRunArtifactURL, cancelRun, getRun } from "@/api/ai";
 import type { AgentRun } from "@/api/types";
 import { usePermission } from "@/composables/use-permission";
 import { formatDateTime, formatDurationMs } from "@/lib/datetime";
 import { triggerNativeDownload } from "@/lib/native-download";
 import { JOB_STATUS_TAG, TRIGGER_TYPE_TAG, tagType } from "@/lib/tag";
-import { useTabsStore } from "@/stores/tabs";
 
 const route = useRoute();
-const tabsStore = useTabsStore();
 const { hasPermission } = usePermission();
 
 const run = ref<AgentRun | null>(null);
@@ -34,8 +32,6 @@ function parseRouteId(raw: unknown): number | null {
 const canExecute = computed(() => hasPermission("ai_agents:execute"));
 const canChat = computed(() => hasPermission("harness_chat:view"));
 const canSend = computed(() => hasPermission("harness_chat:send"));
-// Pages are keyed by route.path, so path/id are fixed for this instance.
-const detailPath = route.path;
 const runId = parseRouteId(route.params.id);
 
 const isLive = computed(() => {
@@ -87,17 +83,6 @@ watch(
 /** Legacy runs (no harness session) render the final output text instead. */
 const legacyOutput = computed(() => run.value?.output_text ?? run.value?.final_output ?? "");
 
-async function syncTabTitle(r: AgentRun) {
-  let title = `运行 #${r.id}`;
-  try {
-    const agent = await getAgent(r.agent_id);
-    if (agent.name) title = agent.name;
-  } catch {
-    /* keep fallback title */
-  }
-  tabsStore.updateTitle(detailPath, title);
-}
-
 async function load() {
   if (runId == null) {
     message.error("无效 ID");
@@ -106,7 +91,6 @@ async function load() {
   }
   try {
     run.value = await getRun(runId);
-    await syncTabTitle(run.value);
   } catch (err) {
     message.error(err instanceof Error ? err.message : "加载失败");
   } finally {

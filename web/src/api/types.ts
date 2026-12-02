@@ -16,9 +16,14 @@ export interface User {
   role_ids?: number[];
 }
 
-/** Two-level nav from login /auth/me — aligns with UGroupNav GroupNavGroup. */
+/** Top-level console sections a menu group belongs to. */
+export type MenuWorkspace = "global" | "project" | "cicd" | "system";
+
+/** Two-level nav from login /auth/me; `workspace` picks the console section. */
 export interface MenuGroupNode {
+  code: string;
   title: string;
+  workspace: MenuWorkspace;
   children: MenuItemNode[];
 }
 
@@ -71,6 +76,7 @@ export interface MenuGroup {
   id: number;
   name: string;
   code: string;
+  workspace: MenuWorkspace;
   route_prefix: string;
   sort_key: number;
   enabled: boolean;
@@ -123,6 +129,7 @@ export interface PermissionCatalogGroup {
   id: number;
   name: string;
   code: string;
+  workspace: MenuWorkspace;
   menus: PermissionCatalogMenu[];
 }
 
@@ -163,6 +170,7 @@ export interface NotificationItem {
   message: string;
   build_run_id?: number | null;
   agent_run_id?: number | null;
+  issue_id?: number | null;
   is_read: boolean;
   created_at: string;
 }

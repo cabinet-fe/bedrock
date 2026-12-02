@@ -30,7 +30,6 @@ import {
   jobStatusLabel,
   tagType,
 } from "@/lib/tag";
-import { useTabsStore } from "@/stores/tabs";
 
 /** Aligned with BuildRun.stage (terminal idle excluded) */
 const PIPELINE_STEPS: { key: string; label: string }[] = [
@@ -43,7 +42,6 @@ const PIPELINE_STEPS: { key: string; label: string }[] = [
 
 const route = useRoute();
 const router = useRouter();
-const tabsStore = useTabsStore();
 const { hasPermission } = usePermission();
 
 const run = ref<BuildRun | null>(null);
@@ -61,8 +59,6 @@ function parseRouteId(raw: unknown): number | null {
 }
 
 const canExecute = computed(() => hasPermission("cicd_build_jobs:execute"));
-// Pages are keyed by route.path, so path/id are fixed for this instance.
-const detailPath = route.path;
 const runId = parseRouteId(route.params.id);
 
 const isLive = computed(() => {
@@ -181,17 +177,6 @@ const currentStepType = computed<ColorType | undefined>(() => {
   return "primary";
 });
 
-async function syncTabTitle(r: BuildRun) {
-  let title = `构建 #${r.build_number}`;
-  try {
-    const job = await getBuildJob(r.build_job_id);
-    if (job.name) title = `${job.name} #${r.build_number}`;
-  } catch {
-    /* keep fallback title */
-  }
-  tabsStore.updateTitle(detailPath, title);
-}
-
 async function load() {
   if (runId == null) {
     message.error("无效 ID");
@@ -200,7 +185,6 @@ async function load() {
   }
   try {
     run.value = await getBuildRun(runId);
-    await syncTabTitle(run.value);
   } catch (err) {
     message.error(err instanceof Error ? err.message : "加载失败");
   } finally {

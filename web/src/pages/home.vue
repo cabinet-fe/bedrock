@@ -2,6 +2,7 @@
 defineOptions({ name: "HomePage" });
 
 import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
 import { message, UButton, UDialog, UEmpty, UIcon, UScroll, USwitch } from "@veltra/desktop";
 import { Edit, Setting } from "@veltra/icons/normal";
 
@@ -33,8 +34,12 @@ import DashboardGrid, { ensureCardGeometry, resetCardGeometry } from "@/componen
 import DashboardRunningDialog, {
   type RunningDialogKind,
 } from "@/components/dashboard-running-dialog";
-import DashboardRouteDialog, { type RouteTarget } from "@/components/dashboard-route-dialog";
 import { useDashboardWs, type DashboardRunType } from "@/composables/use-dashboard-ws";
+import { visibleWorkspaces } from "@/lib/workspace";
+import { useAuthStore } from "@/stores/auth";
+
+const router = useRouter();
+const auth = useAuthStore();
 
 const layout = ref<DashboardCardLayout[]>([]);
 const editSnapshot = ref<DashboardCardLayout[]>([]);
@@ -53,10 +58,8 @@ const systemInfo = ref<SystemInfo | null>(null);
 const systemStatus = ref<SystemStatus | null>(null);
 const runningDialogOpen = ref(false);
 const runningDialogKind = ref<RunningDialogKind>("build");
-const routeDialogOpen = ref(false);
-const routeDialogTitle = ref("");
-const routeDialogTarget = ref<RouteTarget | null>(null);
 
+const workspaces = computed(() => visibleWorkspaces(auth.menus));
 const visibleCards = computed(() => layout.value.filter((card) => card.visible));
 
 const cardTitles: Record<DashboardCardID, string> = {
@@ -277,58 +280,64 @@ function onGridChange(cards: DashboardCardLayout[]) {
   layout.value = ensureCardGeometry(cards);
 }
 
-function openRouteDialog(title: string, target: RouteTarget) {
-  routeDialogTitle.value = title;
-  routeDialogTarget.value = target;
-  routeDialogOpen.value = true;
+/** Cards and the running dialog both navigate straight into the section routes. */
+function go(path: string) {
+  void router.push(path);
+}
+
+function goWorkspace(base: string) {
+  void router.push(base);
 }
 
 function openBuildRun(id: number) {
-  openRouteDialog("构建详情", { name: "cicd-build-run-detail", params: { id: String(id) } });
+  go(`/cicd/build-runs/${id}`);
 }
 
 function openAgentRun(id: number) {
-  openRouteDialog("智能体运行详情", { name: "ai-run-detail", params: { id: String(id) } });
+  go(`/cicd/agent-runs/${id}`);
 }
 
 function openScriptRun(id: number) {
-  openRouteDialog("脚本详情", { name: "cicd-script-run-detail", params: { id: String(id) } });
+  go(`/cicd/script-runs/${id}`);
 }
 
 function openPipelineRun(id: number) {
-  openRouteDialog("流水线运行详情", {
-    name: "cicd-pipeline-run-detail",
-    params: { id: String(id) },
-  });
+  go(`/cicd/pipeline-runs/${id}`);
 }
 
 function openProject(id: number) {
-  openRouteDialog("项目详情", { name: "project-detail", params: { id: String(id) } });
+  go(`/project/projects/${id}`);
 }
 
 function openProjects() {
-  openRouteDialog("项目列表", { name: "projects" });
+  go("/project/projects");
 }
 
 function openBuildJobs() {
-  openRouteDialog("构建任务", { name: "cicd-build-jobs" });
+  go("/cicd/build-jobs");
 }
 
 function openScriptJobs() {
-  openRouteDialog("脚本任务", { name: "cicd-script-jobs" });
+  go("/cicd/script-jobs");
 }
 
 function openPipelines() {
-  openRouteDialog("构建流水线", { name: "cicd-pipelines" });
+  go("/cicd/pipelines");
 }
 
 function openAgentJobs() {
-  openRouteDialog("智能体", { name: "ai-agents" });
+  go("/cicd/agents");
 }
 
 function showRunning(kind: RunningDialogKind) {
   runningDialogKind.value = kind;
   runningDialogOpen.value = true;
+}
+
+function openRunningDetail(id: number) {
+  if (runningDialogKind.value === "build") openBuildRun(id);
+  else if (runningDialogKind.value === "script") openScriptRun(id);
+  else openPipelineRun(id);
 }
 
 useDashboardWs({
@@ -341,6 +350,27 @@ void loadDashboard();
 
 <template>
   <div class="dashboard">
+    <section v-if="workspaces.length" class="portal-entries" aria-label="板块入口">
+      <button
+        v-for="ws in workspaces"
+        :key="ws.key"
+        type="button"
+        class="portal-entry"
+        :style="{ '--entry-accent': ws.accent }"
+        @click="goWorkspace(ws.base)"
+      >
+        <span class="portal-entry__icon" aria-hidden="true">
+          <u-icon :size="20">
+            <component :is="ws.icon" />
+          </u-icon>
+        </span>
+        <span class="portal-entry__body">
+          <span class="portal-entry__title">{{ ws.title }}</span>
+          <span class="portal-entry__desc">{{ ws.description }}</span>
+        </span>
+      </button>
+    </section>
+
     <div class="dashboard__toolbar">
       <template v-if="editing">
         <u-button text @click="resetToDefault">恢复默认</u-button>
@@ -376,13 +406,7 @@ void loadDashboard();
     <DashboardRunningDialog
       v-model="runningDialogOpen"
       :kind="runningDialogKind"
-      @open-detail="openRouteDialog"
-    />
-
-    <DashboardRouteDialog
-      v-model="routeDialogOpen"
-      :target="routeDialogTarget"
-      :title="routeDialogTitle"
+      @open-detail="openRunningDetail"
     />
 
     <div v-if="loading" v-loading="true" class="dashboard__loading" />
@@ -440,6 +464,75 @@ void loadDashboard();
   justify-content: flex-end;
   gap: 8px;
   min-height: 32px;
+}
+
+/* ── Section entry cards: the portal's only chrome, so they stay quiet ── */
+.portal-entries {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: fn.use-var(gap, default);
+}
+
+.portal-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: none;
+  border-radius: var(--u-card-radius, #{fn.use-var(radius, large)});
+  background: color-mix(in srgb, fn.use-var(bg-color, top) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--entry-accent) 16%, transparent);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    box-shadow var(--u-transition-fast) ease,
+    transform var(--u-transition-fast) ease;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--entry-accent) 42%, transparent);
+    transform: translateY(-1px);
+
+    .portal-entry__icon {
+      color: var(--entry-accent);
+      background: color-mix(in srgb, var(--entry-accent) 14%, transparent);
+    }
+  }
+}
+
+.portal-entry__icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: fn.use-var(radius, default);
+  color: fn.use-var(text-color, second);
+  background: color-mix(in srgb, fn.use-var(border, muted-color) 22%, transparent);
+  transition:
+    color var(--u-transition-fast) ease,
+    background-color var(--u-transition-fast) ease;
+}
+
+.portal-entry__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.portal-entry__title {
+  font-size: fn.use-var(font-size-main, large);
+  font-weight: 600;
+  color: fn.use-var(text-color, title);
+}
+
+.portal-entry__desc {
+  font-size: fn.use-var(font-size-assist, small);
+  color: fn.use-var(text-color, second);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dashboard__content {

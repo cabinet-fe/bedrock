@@ -5,24 +5,16 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { message, UButton, UEmpty, UScroll, UTag } from "@veltra/desktop";
 
-import {
-  cancelScriptRun,
-  getScriptJob,
-  getScriptRun,
-  retryScriptRun,
-  scriptRunLogsWSURL,
-} from "@/api/cicd";
+import { cancelScriptRun, getScriptRun, retryScriptRun, scriptRunLogsWSURL } from "@/api/cicd";
 import { getAccessToken } from "@/api/http";
 import type { ScriptRun } from "@/api/types";
 import BuildLogViewer, { resolveBuildLogStatus } from "@/components/build-log-viewer";
 import { usePermission } from "@/composables/use-permission";
 import { formatDateTime, formatDurationMs } from "@/lib/datetime";
 import { BUILD_STAGE_TAG, JOB_STATUS_TAG, TRIGGER_TYPE_TAG, tagType } from "@/lib/tag";
-import { useTabsStore } from "@/stores/tabs";
 
 const route = useRoute();
 const router = useRouter();
-const tabsStore = useTabsStore();
 const { hasPermission } = usePermission();
 
 const run = ref<ScriptRun | null>(null);
@@ -37,7 +29,6 @@ function parseRouteId(raw: unknown): number | null {
 }
 
 const canExecute = computed(() => hasPermission("cicd_script_jobs:execute"));
-const detailPath = route.path;
 const runId = parseRouteId(route.params.id);
 
 const isLive = computed(() => {
@@ -65,17 +56,6 @@ const wsUrl = computed(() => {
   return scriptRunLogsWSURL(run.value.id, token);
 });
 
-async function syncTabTitle(r: ScriptRun) {
-  let title = `脚本 #${r.run_number}`;
-  try {
-    const job = await getScriptJob(r.script_job_id);
-    if (job.name) title = `${job.name} #${r.run_number}`;
-  } catch {
-    /* keep fallback */
-  }
-  tabsStore.updateTitle(detailPath, title);
-}
-
 async function load() {
   if (runId == null) {
     message.error("无效 ID");
@@ -84,7 +64,6 @@ async function load() {
   }
   try {
     run.value = await getScriptRun(runId);
-    await syncTabTitle(run.value);
   } catch (err) {
     message.error(err instanceof Error ? err.message : "加载失败");
   } finally {

@@ -86,7 +86,7 @@ async function onItemClick(n: NotificationItem): Promise<void> {
     return;
   }
   if (n.agent_run_id) {
-    await router.push({ name: "ai-run-detail", params: { id: String(n.agent_run_id) } });
+    await router.push({ name: "cicd-agent-run-detail", params: { id: String(n.agent_run_id) } });
   }
 }
 

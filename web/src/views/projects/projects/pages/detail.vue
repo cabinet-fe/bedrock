@@ -8,7 +8,6 @@ import { useRoute, useRouter } from "vue-router";
 import { getProject } from "@/api/projects";
 import type { ProductProject } from "@/api/types";
 import { usePermission } from "@/composables/use-permission";
-import { useTabsStore } from "@/stores/tabs";
 
 import BuildJobsPanel from "../../components/build-jobs-panel.vue";
 import BugsPanel from "../../components/bugs-panel.vue";
@@ -21,7 +20,6 @@ import ScriptJobsPanel from "../../components/script-jobs-panel.vue";
 
 const route = useRoute();
 const router = useRouter();
-const tabsStore = useTabsStore();
 const { hasPermission } = usePermission();
 const project = ref<ProductProject | null>(null);
 const tab = ref("overview");
@@ -70,9 +68,6 @@ async function load() {
   }
   try {
     project.value = await getProject(projectID);
-    if (project.value.name) {
-      tabsStore.updateTitle(detailPath, project.value.name);
-    }
     if (isThisDetailActive()) {
       tab.value = resolveTab(route.query.tab);
     }

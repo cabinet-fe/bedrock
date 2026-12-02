@@ -16,7 +16,6 @@ import {
 } from "@/api/cicd";
 import type { BuildPipeline } from "@/api/types";
 import { usePermission } from "@/composables/use-permission";
-import { useTabsStore } from "@/stores/tabs";
 
 import NodeConfigDrawer from "../components/node-config-drawer.vue";
 import PipelineCanvas from "../components/pipeline-canvas.vue";
@@ -30,10 +29,8 @@ import {
 } from "../graph";
 
 const route = useRoute();
-const tabsStore = useTabsStore();
 const { hasPermission } = usePermission();
 
-const detailPath = route.path;
 const pipelineId = Number(Array.isArray(route.params.id) ? route.params.id[0] : route.params.id);
 
 const loading = ref(true);
@@ -87,7 +84,6 @@ async function load() {
       nodes.value = seeded.nodes;
       edges.value = seeded.edges;
     }
-    tabsStore.updateTitle(detailPath, p.name);
     void loadTargetNames();
   } catch (e) {
     message.error(e instanceof Error ? e.message : "加载失败");

@@ -2,7 +2,6 @@
 import { computed, nextTick, reactive, useTemplateRef, watch } from "vue";
 import { UAction, UButton, UDialog, UTag } from "@veltra/desktop";
 
-import type { RouteTarget } from "@/components/dashboard-route-dialog";
 import ProTable, { defineProTableColumns } from "@/components/pro-table";
 import type { BuildRun, PipelineRun, ScriptRun } from "@/api/types";
 import { formatDateTime, formatDurationBetween, formatDurationMs } from "@/lib/datetime";
@@ -88,26 +87,15 @@ const TITLE: Record<RunningDialogKind, string> = {
   pipeline: "运行中的流水线",
 };
 
-const DETAIL_ROUTE: Record<RunningDialogKind, string> = {
-  build: "cicd-build-run-detail",
-  script: "cicd-script-run-detail",
-  pipeline: "cicd-pipeline-run-detail",
-};
-
-const DETAIL_TITLE: Record<RunningDialogKind, string> = {
-  build: "构建详情",
-  script: "脚本详情",
-  pipeline: "流水线运行详情",
-};
-
 const props = defineProps<{
   kind: RunningDialogKind;
 }>();
 
 const open = defineModel<boolean>({ default: false });
 
+/** Only the run id travels up; the dashboard routes by its own `kind` state. */
 const emit = defineEmits<{
-  openDetail: [title: string, route: RouteTarget];
+  openDetail: [id: number];
 }>();
 
 const tableRef = useTemplateRef("table");
@@ -132,10 +120,7 @@ const columns = computed(() => {
 
 function openDetail(row: BuildRun | ScriptRun | PipelineRun) {
   open.value = false;
-  emit("openDetail", DETAIL_TITLE[props.kind], {
-    name: DETAIL_ROUTE[props.kind],
-    params: { id: String(row.id) },
-  });
+  emit("openDetail", row.id);
 }
 
 watch(open, async (visible) => {

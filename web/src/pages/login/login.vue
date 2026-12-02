@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onScopeDispose, reactive, ref, useTemplateRef } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import { message } from "@veltra/desktop";
 
 import { useAuthStore } from "@/stores/auth";
@@ -8,7 +8,6 @@ import { useLoginFlow } from "./flow-canvas";
 
 const auth = useAuthStore();
 const router = useRouter();
-const route = useRoute();
 
 const usernameInputRef = useTemplateRef<HTMLInputElement>("username");
 const passwordInputRef = useTemplateRef<HTMLInputElement>("password");
@@ -138,8 +137,8 @@ async function handleSubmit() {
     } else {
       await auth.login(formData.username, formData.password);
     }
-    const redirect = typeof route.query.redirect === "string" ? route.query.redirect : "/";
-    await router.replace(redirect || "/");
+    // Always land on the portal; the deep link that triggered a login is not restored.
+    await router.replace("/");
   } catch (err) {
     const fallback = mode.value === "register" ? "注册失败" : "登录失败";
     message.error(err instanceof Error ? err.message : fallback);

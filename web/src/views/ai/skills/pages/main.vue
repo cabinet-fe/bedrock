@@ -60,7 +60,7 @@ function openOverwrite(row: SkillPackage) {
 }
 
 function openDetail(row: SkillPackage) {
-  void router.push({ name: "ai-skill-detail", params: { id: String(row.id) } });
+  void router.push({ name: "cicd-skill-detail", params: { id: String(row.id) } });
 }
 
 function onFilePick(files: File[]) {

@@ -8,6 +8,7 @@ import type {
   MailSMTPTestRequest,
   MailSMTPTestResult,
   MenuGroup,
+  MenuWorkspace,
   NotificationItem,
   PageResult,
   PermissionCatalogGroup,
@@ -82,14 +83,24 @@ export async function listMenuGroups(): Promise<{ items: MenuGroup[] }> {
   return body;
 }
 
-export async function createMenuGroup(body: Record<string, unknown>): Promise<MenuGroup> {
+/** Payload for /menu-groups writes; empty `workspace` falls back to `system` on the server. */
+export type MenuGroupInput = {
+  name: string;
+  code?: string;
+  workspace?: MenuWorkspace;
+  route_prefix: string;
+  sort_key: number;
+  enabled: boolean;
+};
+
+export async function createMenuGroup(body: MenuGroupInput): Promise<MenuGroup> {
   const { body: data } = await http.post<MenuGroup>("/menu-groups", body);
   return data;
 }
 
 export async function updateMenuGroup(
   id: number,
-  body: Record<string, unknown>,
+  body: Partial<MenuGroupInput>,
 ): Promise<MenuGroup> {
   const { body: data } = await http.put<MenuGroup>(`/menu-groups/${id}`, body);
   return data;

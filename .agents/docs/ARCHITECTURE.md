@@ -13,6 +13,8 @@
 
 信息架构：控制台收敛为「门户首页 + 三大板块（项目管理 / CI/CD / 系统管理）」，跨板块的仪表盘、操作手册与全局 AI 对话归 `global`。RBAC 菜单分组带 `workspace`（`global` | `project` | `cicd` | `system`）标记所属板块，供前端按板块裁剪导航与授权树；权限 `full_code` 按板块前缀命名（`project_*` / `cicd_*` / `system_*`），跨板块的 `dashboard:*`、`handbook:*`、`harness_chat:*` 保留原前缀。
 
+前端壳层：全站共用一层统一极简全局顶栏（左侧回门户 + 按权限裁剪的三大板块切换器，右侧全局 AI 模式、`Cmd+K` 命令搜索、站内通知、操作手册、主题切换与含个人设置/退出的用户菜单），顶栏之下由 `web/src/layouts/` 的布局分层各自成壳：`global-layout` 承载顶栏与全局 AI 模式，`project-layout` / `cicd-layout` / `system-layout` 分别承载项目管理（大厅 ↔ 单项目空间双态）、CI/CD（约 60px 极简窄图标栏）、系统管理（类系统设置分栏）的独立导航形态；门户首页 `/`、操作手册 `/handbook`、个人设置 `/profile` 只挂全局顶栏、无侧栏。板块切换、回门户与跳转个人设置均先退出全局 AI 模式；不保留跨全局多页签栏、面包屑与仪表盘 iframe 嵌入模式。菜单分组按 `workspace` 组装各板块内导航，无任何可见菜单的板块在切换器与门户入口卡片中整体隐藏。
+
 ## 技术架构
 
 架构形态与 PROJECT.md 一致：前后端代码不分离（同一仓库），但开发上遵循前后端分离——Vue SPA 经 Vite 代理联调，生产由 Go 二进制 embed 前端构建产物，对外只有 Server 一个进程。
@@ -24,6 +26,7 @@
 - 认证：JWT（access）+ 刷新 Cookie + PAT（Bearer）；RBAC 多角色权限判定
 - 配置：Viper，`BEDROCK_` 前缀环境变量覆盖；`encryption.key`（64 hex，AES-GCM）敏感字段加密
 - 日志：zap，请求带 `request_id`
+- 前端分层：路由顶层挂 `global-layout`（顶栏 + 全局 AI 模式），三大板块各挂 `project-layout` / `cicd-layout` / `system-layout` 薄壳，业务页面只负责自身内容；板块可见性与落地路径由 `web/src/lib/workspace.ts` 依 `auth.menus` 的 `workspace` 计算
 
 ### 技术栈
 

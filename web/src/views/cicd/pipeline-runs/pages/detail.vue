@@ -11,7 +11,6 @@ import type { PipelineRun, PipelineStageRun } from "@/api/types";
 import { usePermission } from "@/composables/use-permission";
 import { formatDateTime, formatDurationBetween } from "@/lib/datetime";
 import { JOB_STATUS_TAG, TRIGGER_TYPE_TAG, tagType, type TagType } from "@/lib/tag";
-import { useTabsStore } from "@/stores/tabs";
 
 import PipelineCanvas from "../../pipelines/components/pipeline-canvas.vue";
 import {
@@ -24,10 +23,8 @@ import {
 
 const route = useRoute();
 const router = useRouter();
-const tabsStore = useTabsStore();
 const { hasPermission } = usePermission();
 
-const detailPath = route.path;
 const runId = Number(Array.isArray(route.params.id) ? route.params.id[0] : route.params.id);
 
 const loading = ref(true);
@@ -133,8 +130,6 @@ async function load() {
     const data = await getPipelineRun(runId);
     run.value = data;
     applyGraph(data.snapshot_json || "");
-    const titleBase = pipelineName.value || `流水线 #${data.build_pipeline_id}`;
-    tabsStore.updateTitle(detailPath, `${titleBase} #${data.run_number}`);
   } catch (e) {
     message.error(e instanceof Error ? e.message : "加载失败");
   } finally {
@@ -157,7 +152,7 @@ function openScriptRun(stage: PipelineStageRun) {
 
 function openAgentRun(stage: PipelineStageRun) {
   if (!stage.agent_run_id) return;
-  void router.push({ name: "ai-run-detail", params: { id: String(stage.agent_run_id) } });
+  void router.push({ name: "cicd-agent-run-detail", params: { id: String(stage.agent_run_id) } });
 }
 
 async function onCancel() {
@@ -188,7 +183,6 @@ onMounted(async () => {
     try {
       const p = await getBuildPipeline(run.value.build_pipeline_id);
       pipelineName.value = p.name;
-      tabsStore.updateTitle(detailPath, `${p.name} #${run.value.run_number}`);
     } catch {
       /* ignore */
     }

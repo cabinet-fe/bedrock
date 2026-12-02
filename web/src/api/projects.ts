@@ -606,6 +606,12 @@ export async function getProjectIssue(projectID: number, issueID: number): Promi
   return body;
 }
 
+/** Resolves one work item without knowing its project (notification deep links). */
+export async function getIssueById(issueID: number): Promise<ProjectIssue> {
+  const { body } = await http.get<ProjectIssue>(`/projects/issues/${issueID}`);
+  return body;
+}
+
 export async function createProjectIssue(
   projectID: number,
   input: IssueCreateInput,

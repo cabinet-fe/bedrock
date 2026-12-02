@@ -32,19 +32,20 @@ bedrock
 │       ├── api/                # 按域封装的 HTTP 客户端
 │       ├── assets/             # 静态资源
 │       ├── components/         # 跨页面可复用组件（含 project-select、repo-select）
-│       ├── composables/        # 组合式函数（权限、面包屑等）
+│       ├── composables/        # 组合式函数（权限、主题、仪表盘实时状态等）
 │       ├── content/            # 内置手册等 Markdown 内容
-│       ├── lib/                # 纯工具与第三方薄封装
-│       ├── pages/              # 壳层页面：登录、布局、首页
-│       ├── router/             # 路由定义
+│       ├── layouts/            # 布局分层：全局顶栏壳 + 三大板块布局（project / cicd / system）
+│       ├── lib/                # 纯工具与第三方薄封装（含 workspace 板块元信息与菜单导航映射）
+│       ├── pages/              # 入口页面：登录、门户首页
+│       ├── router/             # 路由定义（门户 + 三大板块嵌套路由）
 │       ├── stores/             # Pinia 状态
 │       └── views/              # 业务页面（按域）
-│           ├── system/         # 用户、角色、权限资源、字典、操作日志、备份、邮件设置
-│           ├── resource/       # 仓库、服务器、凭证、令牌
-│           ├── cicd/           # 构建任务 / 脚本任务 / 运行 / 流水线
-│           ├── ops/            # 进程、开发环境
-│           ├── projects/       # 项目、需求、文档
-│           ├── ai/             # Agent / Skill / Run / 服务商与模型
+│           ├── system/         # 系统管理板块页：用户、角色、权限资源、字典、操作日志、备份、邮件设置
+│           ├── resource/       # 资源管理页（挂 /system/*）：仓库、服务器、凭证、令牌
+│           ├── cicd/           # CI/CD 板块页：构建任务 / 脚本任务 / 运行 / 流水线
+│           ├── ops/            # 宿主机运维页（挂 /system/*）：进程、开发环境
+│           ├── projects/       # 项目管理板块页：项目、需求、缺陷、文档
+│           ├── ai/             # 智能体/技能（挂 /cicd/*）与服务商（挂 /system/*）
 │           ├── profile/        # 个人设置（自助改邮箱、改密码）
 │           └── help/           # 帮助手册
 ├── extension/                   # Chrome MV3 报单插件（popup 报单弹窗、options 设置页、shared、icons）
@@ -80,7 +81,7 @@ bedrock
 | ws | `internal/ws` | WebSocket 通道 | ws 包 |
 | pkg | `internal/pkg` | 跨域公共库：加密、分页、响应信封、排序 | `pkg/response.go`、`pkg/crypto.go` |
 | API 契约 | `api/` | HTTP 契约文档（按域拆分） | `api/README.md` |
-| Web 前端 | `web/` | Vue 3 前端（开发态 Vite，生产 embed） | `web/src/router/index.ts`、`web/src/api/http.ts` |
+| Web 前端 | `web/` | Vue 3 前端（开发态 Vite，生产 embed）；壳层为统一全局顶栏 + 三大板块布局分层（`web/src/layouts/`） | `web/src/layouts/global-layout.vue`、`web/src/router/index.ts`、`web/src/api/http.ts` |
 | 浏览器插件 | `extension/` | Chrome MV3 报单插件：弹窗报缺陷、截图附件、PAT 鉴权 | `extension/manifest.json` |
 | 工程脚本 | `scripts/` | 冒烟测试；`install.sh` 为 bedctl 引导脚本（下载 Go 安装器后转交，保留 v1.x 兼容标记） | `scripts/smoke/*`、`scripts/install.sh` |
 | 文档 | `.agents/docs/` | 产品与技术文档 | `PRD.md`、`DESIGN.md`、`ops-handbook.md`、`release-checklist.md` |
@@ -128,3 +129,4 @@ graph TD
 - **请求**：HTTP → middleware（CORS 等）→ 鉴权（auth：JWT / PAT）→ 权限判定（rbac）→ handler 校验 → service 编排 → repository CRUD → model（GORM）
 - **构建运行**：触发（手动 / Webhook / Cron）→ cicd API → engine 调度 → 本机构建执行 → deployer 分发（rsync / sftp / scp / local / Deploy Agent）→ 制品入库（storage）
 - **前端联调**：开发态 Vite 代理到后端 API；生产构建产物由 `make build` 复制进 `cmd/server/dist` 并 embed
+- **前端路由**：`web/src/router/index.ts` 顶层挂 `GlobalLayout`（门户 `/`、`/handbook`、`/profile` 直属），`/project`、`/cicd`、`/system` 各自挂板块布局；板块根路径由全局守卫按 `auth.menus` 重定向到该板块首个有权限菜单，权限不匹配回落门户 `/`

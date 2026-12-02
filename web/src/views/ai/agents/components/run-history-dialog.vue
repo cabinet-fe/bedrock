@@ -41,7 +41,7 @@ const columns = defineProTableColumns([
 
 function openDetail(row: AgentRun) {
   open.value = false;
-  void router.push(`/ai/runs/${row.id}`);
+  void router.push(`/cicd/agent-runs/${row.id}`);
 }
 
 watch(open, async (visible) => {
