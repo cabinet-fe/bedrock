@@ -32,15 +32,6 @@ const router = createRouter({
           },
         },
         {
-          path: "site-links",
-          name: "site-links",
-          component: () => import("@/views/ops/site-links/pages/main.vue"),
-          meta: {
-            permission: "site_links:view",
-            title: "网站链接",
-          },
-        },
-        {
           path: "system/users",
           name: "system-users",
           component: () => import("@/views/system/users/pages/main.vue"),

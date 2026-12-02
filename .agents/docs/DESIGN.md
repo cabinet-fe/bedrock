@@ -120,7 +120,7 @@ internal/
   cicd/                   # BuildJob、BuildRun、Webhook
   engine/                 # Pipeline、Scheduler、Cron、Git（依赖 cicd / resource 接口）
   deployer/               # rsync/sftp/scp/agent/local
-  ops/                    # Process、DevEnvironment、网站清单
+  ops/                    # Process、DevEnvironment
   project/                # ProductProject、Requirement、ApiDoc
   ai/                     # AiAgent、AgentRun、Skill（CLI 查找依赖 resource 注入）
   dashboard/              # Layout + 卡片数据源
@@ -133,7 +133,7 @@ web/                      # Vue 3 前端
 .agents/docs/             # 工程底座文档：PROJECT / ARCHITECTURE / DEV-STANDARDS / CODE-MAP / PRD / DESIGN / ops-handbook / release-checklist / dsh-integration-design
 ```
 
-`ops` 的职责包括进程、开发环境与网站清单（SiteLink，不挂产品项目）。工作台只读：读接口对已登录用户返回明文密码；库内非空密码为 AES-GCM，空密码为空串。运维维护（创建、更新、删除）仅超管。
+`ops` 的职责包括进程与开发环境。
 
 ### 3.2 分层规则
 
@@ -182,7 +182,7 @@ RbacResource
 - 登录 / `GET /auth/me` 返回两层菜单（分组 → 菜单项），对齐侧栏 `u-group-nav`；过滤 `hidden`、未启用、非超管的 `super_admin_only`，且需具备 `{menuCode}:view`。
 - 前端**只渲染**下发菜单，不硬编码全量再隐藏。
 - 图标：原始体积 ≤ 32KB；超限 400。
-- `super_admin_only`：仅超级管理员可访问；seed 每次启动强制回写仪表盘「系统信息」「系统状态」卡片，以及工作台「网站链接」写权限 `site_links:create` / `site_links:update` / `site_links:delete` 为 `super_admin_only`，资源 API 手动翻转不能持久。
+- `super_admin_only`：仅超级管理员可访问；seed 每次启动强制回写仪表盘「系统信息」「系统状态」卡片为 `super_admin_only`，资源 API 手动翻转不能持久。
 
 ### 4.4 项目 ACL 与角色数据权限
 
@@ -456,7 +456,7 @@ database:
 
 - Auth / Users / Roles / RBAC resources / Menus / Dictionaries / Operation logs / Tokens
 - Dashboard layout + card data
-- Ops processes / dev-environments / per-environment sources / site-links（网站清单）
+- Ops processes / dev-environments / per-environment sources
 - Resource: repositories / servers / credentials
 - CI/CD: webhook / build-jobs / build-runs / build-pipelines / pipeline-runs
 - Projects / members / requirements / docs（含 generate、publish、diff）

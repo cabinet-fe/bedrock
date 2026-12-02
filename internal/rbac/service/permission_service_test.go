@@ -291,44 +291,13 @@ func TestSuperAdminOnlyGate(t *testing.T) {
 	}
 }
 
-func TestSiteLinksViewWithoutGrant(t *testing.T) {
-	perm, roles, _, users, roleRepo := setupRBAC(t)
+func TestSuperAdminOnlyRejectsRoleBinding(t *testing.T) {
+	_, roles, _, _, roleRepo := setupRBAC(t)
 
-	hash, _ := pkg.HashPassword("pass")
-	u := &authmodel.User{Username: "sitelink_reader", PasswordHash: hash, IsActive: true}
-	if err := users.Create(u); err != nil {
-		t.Fatal(err)
-	}
-
-	codes, err := perm.ResolvePermissions(u.ID, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	set := rbac.ToSet(codes)
-	if !rbac.HasPermission(set, "site_links:view") {
-		t.Fatalf("ungranted user missing site_links:view: %v", codes)
-	}
-	for _, gated := range []string{
-		"site_links:create", "site_links:update", "site_links:delete",
-	} {
-		if rbac.HasPermission(set, gated) {
-			t.Fatalf("site link write permission leaked: %s in %v", gated, codes)
-		}
-		if err := perm.CheckAccess(u.ID, false, gated); err == nil || !service.IsForbidden(err) {
-			t.Fatalf("expected super-admin gate for %s, got %v", gated, err)
-		}
-	}
-	if err := perm.CheckAccess(u.ID, false, "site_links:view"); err != nil {
-		t.Fatalf("site_links:view should pass without a role grant: %v", err)
-	}
-	if err := perm.CheckAccess(u.ID, true, "site_links:create"); err != nil {
-		t.Fatalf("super-admin should pass site_links:create: %v", err)
-	}
-
-	if _, err := roles.Create("网站维护", "site_link_maint", "", "", []string{"site_links:create"}); err == nil || !strings.Contains(err.Error(), "超级管理员") {
+	if _, err := roles.Create("系统卡片", "system_card_role", "", "", []string{"dashboard:system_info"}); err == nil || !strings.Contains(err.Error(), "超级管理员") {
 		t.Fatalf("expected role bind reject, got %v", err)
 	}
-	if _, err := roleRepo.FindByCode("site_link_maint"); err == nil {
+	if _, err := roleRepo.FindByCode("system_card_role"); err == nil {
 		t.Fatal("rejected role was persisted")
 	}
 
@@ -336,7 +305,7 @@ func TestSiteLinksViewWithoutGrant(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := roles.SetPermissions(role.ID, []string{"site_links:update", "handbook:view"}); err == nil || !strings.Contains(err.Error(), "超级管理员") {
+	if _, err := roles.SetPermissions(role.ID, []string{"dashboard:system_info", "handbook:view"}); err == nil || !strings.Contains(err.Error(), "超级管理员") {
 		t.Fatalf("expected SetPermissions reject, got %v", err)
 	}
 	kept, err := roles.Get(role.ID)
@@ -357,15 +326,13 @@ func TestMenuTrimTwoLevelGroups(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Role-less users still see the workbench site-links page; other menus stay hidden.
+	// Role-less users hold no menu permissions, so no group is returned.
 	menus, err := perm.TrimMenus(u.ID, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(menus) != 1 || len(menus[0].Children) != 1 ||
-		menus[0].Title != "工作台" || menus[0].Children[0].Title != "网站链接" ||
-		menus[0].Children[0].Path != "/site-links" {
-		t.Fatalf("expected only the site links menu, got %+v", menus)
+	if len(menus) != 0 {
+		t.Fatalf("expected no menus without a role grant, got %+v", menus)
 	}
 	dev, err := roleRepo.FindByCode(model.RoleCodeDeveloper)
 	if err != nil {

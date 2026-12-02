@@ -212,8 +212,7 @@ func main() {
 	opsRepo := opsrepo.NewOpsRepository(gdb)
 	processSvc := opsservice.NewProcessService()
 	devEnvSvc := opsservice.NewDevEnvironmentService(opsRepo, auditSvc)
-	siteLinkSvc := opsservice.NewSiteLinkService(opsRepo)
-	opsHandler := opshandler.NewOpsHandler(processSvc, devEnvSvc, siteLinkSvc, permSvc)
+	opsHandler := opshandler.NewOpsHandler(processSvc, devEnvSvc, permSvc)
 
 	storageRepo := storagerepo.NewStorageRepository(gdb)
 	storageSvc, err := storageservice.NewStorageService(storageRepo, cfg.Storage.Root, storageservice.Limits{

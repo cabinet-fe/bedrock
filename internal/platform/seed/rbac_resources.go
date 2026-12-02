@@ -61,7 +61,6 @@ func EnsureRBACResources(db *gorm.DB) error {
 					},
 				},
 				{Code: "handbook", Title: "操作手册", Route: "/handbook", SortKey: 20, Actions: []string{"view"}},
-				{Code: "site_links", Title: "网站链接", Route: "/site-links", SortKey: 30, Actions: standardCRUD},
 			},
 		},
 		{
@@ -161,10 +160,9 @@ func EnsureRBACResources(db *gorm.DB) error {
 			}
 		}
 		// Re-asserted on every boot so manual flips via the resource API cannot
-		// stick: dashboard system cards, and site_links write actions.
+		// stick: dashboard system cards.
 		if err := enforceSuperAdminOnly(tx,
 			"dashboard:system_info", "dashboard:system_status",
-			"site_links:create", "site_links:update", "site_links:delete",
 		); err != nil {
 			return err
 		}
@@ -176,7 +174,7 @@ func EnsureRBACResources(db *gorm.DB) error {
 		); err != nil {
 			return err
 		}
-		return removeRetiredMenus(tx, "dashboard_system_info", "dashboard_system_status", "resource_clis", "ops_site_links")
+		return removeRetiredMenus(tx, "dashboard_system_info", "dashboard_system_status", "resource_clis")
 	})
 }
 

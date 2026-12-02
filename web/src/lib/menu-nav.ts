@@ -7,7 +7,6 @@ import {
   Folder,
   GitBranch,
   House,
-  Internet,
   Key,
   List,
   Process,
@@ -29,7 +28,6 @@ import type { MenuGroupNode } from "@/api/types";
 const MENU_DEFAULT_ICONS: Record<string, Component> = {
   "/": House,
   "/handbook": Books,
-  "/site-links": Internet,
   "/ops/processes": Process,
   "/ops/dev-environments": Terminal,
   "/resource/repositories": GitBranch,

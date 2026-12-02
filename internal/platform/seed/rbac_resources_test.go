@@ -316,7 +316,7 @@ func TestEnsureRBACResources_HarnessChat(t *testing.T) {
 	}
 }
 
-func TestEnsureRBACResources_SiteLinks(t *testing.T) {
+func TestEnsureRBACResources_RetiredSiteLinksRemoved(t *testing.T) {
 	gdb, err := db.Open(&config.DatabaseConfig{
 		Driver: "sqlite",
 		Path:   filepath.Join(t.TempDir(), "seed_site_links.sqlite"),
@@ -331,64 +331,18 @@ func TestEnsureRBACResources_SiteLinks(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var overview rbacmodel.MenuGroup
-	if err := gdb.Where("code = ?", "overview").First(&overview).Error; err != nil {
-		t.Fatal(err)
-	}
-	var workbench rbacmodel.RbacResource
-	if err := gdb.Where("full_code = ? AND type = ?", "site_links", rbacmodel.ResourceTypeMenu).First(&workbench).Error; err != nil {
-		t.Fatal(err)
-	}
-	if workbench.Title != "网站链接" || workbench.Route != "/site-links" || workbench.SuperAdminOnly || workbench.Hidden {
-		t.Fatalf("workbench menu = %+v", workbench)
-	}
-	if workbench.GroupID == nil || *workbench.GroupID != overview.ID {
-		t.Fatalf("site_links group = %v, want %d", workbench.GroupID, overview.ID)
-	}
-	var view rbacmodel.RbacResource
-	if err := gdb.Where("full_code = ?", "site_links:view").First(&view).Error; err != nil {
-		t.Fatal(err)
-	}
-	if view.Type != rbacmodel.ResourceTypeAction || view.SuperAdminOnly || view.Title != "查看" {
-		t.Fatalf("site_links:view = %+v", view)
-	}
-
-	writeCodes := []string{"site_links:create", "site_links:update", "site_links:delete"}
-	for _, code := range writeCodes {
-		var res rbacmodel.RbacResource
-		if err := gdb.Where("full_code = ?", code).First(&res).Error; err != nil {
-			t.Fatalf("missing %s: %v", code, err)
-		}
-		if !res.SuperAdminOnly {
-			t.Errorf("%s should be super_admin_only", code)
-		}
-	}
-
 	var retiredCount int64
-	if err := gdb.Model(&rbacmodel.RbacResource{}).Where("full_code LIKE ?", "ops_site_links%").Count(&retiredCount).Error; err != nil {
+	if err := gdb.Model(&rbacmodel.RbacResource{}).Where("full_code LIKE ?", "site_links%").Count(&retiredCount).Error; err != nil {
 		t.Fatal(err)
 	}
 	if retiredCount != 0 {
-		t.Fatalf("retired ops_site_links resources should not exist, count=%d", retiredCount)
+		t.Fatalf("site_links resources should not be seeded, count=%d", retiredCount)
+	}
+	if gdb.Migrator().HasTable("site_links") {
+		t.Fatal("site_links table should be dropped")
 	}
 
-	if err := gdb.Model(&rbacmodel.RbacResource{}).Where("full_code IN ?", writeCodes).
-		Updates(map[string]any{"super_admin_only": false}).Error; err != nil {
-		t.Fatal(err)
-	}
-	if err := seed.EnsureRBACResources(gdb); err != nil {
-		t.Fatal(err)
-	}
-	for _, code := range writeCodes {
-		var res rbacmodel.RbacResource
-		if err := gdb.Where("full_code = ?", code).First(&res).Error; err != nil {
-			t.Fatal(err)
-		}
-		if !res.SuperAdminOnly {
-			t.Errorf("boot did not rewrite %s", code)
-		}
-	}
-	for _, code := range []string{"site_links", "site_links:view", "ops_processes", "ops_dev_environments"} {
+	for _, code := range []string{"dashboard", "handbook", "ops_processes", "ops_dev_environments"} {
 		var res rbacmodel.RbacResource
 		if err := gdb.Where("full_code = ?", code).First(&res).Error; err != nil {
 			t.Fatal(err)
