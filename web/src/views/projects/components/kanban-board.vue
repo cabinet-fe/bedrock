@@ -41,9 +41,21 @@ const emit = defineEmits<{
 // backend persistence, so local reorders are kept until the next reload.
 const columns = ref<KanbanColumnItem[]>([]);
 
+// UKanban reports a cross-column transfer as soon as the pointer enters the target
+// column (dragover), not on drop. Acting on that right away reloads the board
+// mid-drag and swaps every card object; the drop then writes the stale object next
+// to the fresh one, so the same issue id renders twice. Transfers are therefore
+// buffered for the whole drag and committed once it ends.
+const dragHandleClass = "u-kanban__card-handle";
+let dragging = false;
+let pointerDrag = false;
+
 watch(
   () => props.board,
   (board) => {
+    // Never swap card objects under an in-flight drag; the ending commit reads the
+    // latest board prop anyway.
+    if (dragging) return;
     columns.value = toColumns(board);
   },
   { immediate: true },
