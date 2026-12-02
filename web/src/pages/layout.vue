@@ -292,14 +292,7 @@ function onNavClick(item: NavItem) {
   @include m.glass-surface(var(--u-nav-bg-surface), var(--u-nav-bg-color));
   border-right: 1px solid var(--u-nav-surface-hairline);
 
-  /* Brand text follows the sidebar foreground (--u-nav-*), same source as group-nav, readable on both */
-  :deep(.brand-logo__name) {
-    color: var(--u-nav-second-color);
-  }
-
-  :deep(.brand-logo__sub) {
-    color: var(--u-nav-strong-color);
-  }
+  /* Brand colours now come from the same --u-nav-* source inside brand-logo itself. */
 }
 
 .app-sidebar__brand {
@@ -308,11 +301,13 @@ function onNavClick(item: NavItem) {
   display: flex;
   align-items: center;
   min-height: 68px;
-  padding: 0 16px;
+  padding: 0 18px;
   border: none;
   /* Subtle surface overlay and hairline from Veltra 2.x nav surface tokens */
   background: var(--u-nav-surface-overlay);
 
+  /* Close the brand block with a soft shadow instead of a hard rule so the
+     logo area reads as a header plate over the scrolling nav. */
   &::after {
     content: "";
     position: absolute;
@@ -320,7 +315,13 @@ function onNavClick(item: NavItem) {
     bottom: 0;
     left: 0;
     height: 1px;
-    background: var(--u-nav-surface-hairline);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--u-nav-surface-hairline) 18%,
+      var(--u-nav-surface-hairline) 82%,
+      transparent
+    );
   }
 }
 
@@ -348,6 +349,12 @@ function onNavClick(item: NavItem) {
   flex-direction: column;
   overflow: hidden;
   background: fn.use-var(bg-color, middle);
+  /* Ambient wash: frosted surfaces blur what sits behind them, so the page
+     needs some tonal variation. Both stops stay near the base tone to keep
+     text contrast intact, and the tints follow the theme accent. */
+  background-image:
+    radial-gradient(120% 80% at 0% 0%, rgba(var(--u-color-primary-rgb), 0.06), transparent 55%),
+    radial-gradient(100% 70% at 100% 100%, rgba(var(--u-color-primary-rgb), 0.04), transparent 60%);
 }
 
 /* ── Thin continuous rail ──

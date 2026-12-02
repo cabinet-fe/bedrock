@@ -1,0 +1,19 @@
+// App-level frosted surface presets.
+//
+// Upstream's --u-bg-surface-* tokens sit at 0.86–0.90 alpha (see
+// @veltra/styles ui-theme renderBGFilter). That reads as flat, near-opaque
+// panel once a surface is nested: the blur has almost nothing of the backdrop
+// left to show. m.glass-surface() already takes $bg / $fallback-bg as
+// parameters, so this is only a thin preset over it — the @supports and
+// prefers-reduced-transparency fallbacks stay upstream.
+//
+// Usage: @include surface.glass(middle, 55%);
+
+@use "pkg:@veltra/styles/mixins" as m;
+
+@mixin glass($tone: top, $alpha: 62%) {
+  @include m.glass-surface(
+    $bg: color-mix(in srgb, var(--u-bg-color-#{$tone}) #{$alpha}, transparent),
+    $fallback-bg: var(--u-bg-color-#{$tone})
+  );
+}

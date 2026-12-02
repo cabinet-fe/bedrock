@@ -362,6 +362,7 @@ function openStat(card: StatCard) {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "@/lib/surface";
 @use "@/lib/empty-center.scss" as empty;
 
 .overview-panel {
@@ -449,7 +450,7 @@ function openStat(card: StatCard) {
   padding: 12px 14px;
   border: fn.use-var(border, muted);
   border-radius: fn.use-var(radius, default);
-  background: fn.use-var(bg-color, top);
+  @include surface.glass(top, 70%);
   color: inherit;
   cursor: pointer;
   text-align: left;

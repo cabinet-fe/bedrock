@@ -359,7 +359,7 @@ void loadDashboard();
       </u-button>
     </div>
 
-    <u-dialog v-model="manageOpen" title="管理卡片" style="width: 480px">
+    <u-dialog v-model="manageOpen" title="管理卡片" style="width: 640px">
       <p class="dashboard__editor-hint">仅列出当前账号可用的卡片；关闭后可在此重新启用。</p>
       <div v-for="card in manageDraft" :key="card.id" class="dashboard__editor-row">
         <label class="dashboard__editor-label">

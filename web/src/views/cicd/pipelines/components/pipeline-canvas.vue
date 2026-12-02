@@ -207,7 +207,7 @@ function removeEditingEdge() {
       @destroy="menuOpen = false"
     />
 
-    <u-dialog v-model="edgeDialogOpen" title="边条件" style="width: 360px">
+    <u-dialog v-model="edgeDialogOpen" title="边条件" style="width: 480px">
       <u-radio-group v-model="edgeForm.condition" :items="CONDITION_OPTIONS" block />
       <template #footer>
         <u-button plain type="danger" @click="removeEditingEdge">删除边</u-button>

@@ -161,12 +161,31 @@ function cardTags(tags: string | undefined): string | undefined {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "@/lib/surface";
 
 // Height comes from the component's own styles (u-kanban); the wrapper only
 // needs to hand a definite height down for per-column scrolling.
 .kanban-board {
   height: 100%;
   min-height: 0;
+}
+
+// The component paints columns and cards with the opaque --u-bg-color-* tokens,
+// which loses the frosted surface. Re-paint them with the app glass mixin so the
+// backdrop actually shows: columns sink, cards lift.
+.kanban-board :deep(.u-kanban__column) {
+  @include surface.glass(middle, 55%);
+  border: fn.use-var(border);
+}
+
+.kanban-board :deep(.u-kanban__card) {
+  @include surface.glass(top, 72%);
+  border: fn.use-var(border);
+  box-shadow: none;
+
+  &:hover {
+    box-shadow: var(--u-shadow-sm);
+  }
 }
 
 .kanban-terminal-mark {

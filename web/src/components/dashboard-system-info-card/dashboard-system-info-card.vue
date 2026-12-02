@@ -56,10 +56,10 @@ async function copyHostname() {
     </u-card-header>
 
     <u-card-content class="tile__body">
-      <dl class="spec-list">
-        <div class="spec-row">
-          <dt class="spec-row__key">主机名</dt>
-          <dd class="spec-row__val">
+      <dl class="spec-grid">
+        <div class="spec-item spec-item--wide">
+          <dt class="spec-item__key">主机名</dt>
+          <dd class="spec-item__val">
             <button
               v-if="data?.hostname"
               type="button"
@@ -73,21 +73,21 @@ async function copyHostname() {
             <span v-else>—</span>
           </dd>
         </div>
-        <div class="spec-row">
-          <dt class="spec-row__key">平台系统</dt>
-          <dd class="spec-row__val spec-row__val--mono">{{ platform }}</dd>
+        <div class="spec-item">
+          <dt class="spec-item__key">平台系统</dt>
+          <dd class="spec-item__val spec-item__val--mono">{{ platform }}</dd>
         </div>
-        <div class="spec-row">
-          <dt class="spec-row__key">运行时</dt>
-          <dd class="spec-row__val spec-row__val--mono">{{ data?.runtime || "—" }}</dd>
+        <div class="spec-item">
+          <dt class="spec-item__key">运行时</dt>
+          <dd class="spec-item__val spec-item__val--mono">{{ data?.runtime || "—" }}</dd>
         </div>
-        <div class="spec-row">
-          <dt class="spec-row__key">已运行</dt>
-          <dd class="spec-row__val spec-row__val--num">{{ uptime }}</dd>
+        <div class="spec-item">
+          <dt class="spec-item__key">已运行</dt>
+          <dd class="spec-item__val spec-item__val--num">{{ uptime }}</dd>
         </div>
-        <div class="spec-row">
-          <dt class="spec-row__key">启动时间</dt>
-          <dd class="spec-row__val spec-row__val--num">
+        <div class="spec-item">
+          <dt class="spec-item__key">启动时间</dt>
+          <dd class="spec-item__val spec-item__val--num">
             {{ formatDateTime(data?.start_time) || "—" }}
           </dd>
         </div>
@@ -98,6 +98,7 @@ async function copyHostname() {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "@/lib/surface";
 
 .tile {
   --u-card-header-bg: transparent;
@@ -165,48 +166,62 @@ async function copyHostname() {
 .tile__body.u-card__content {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
-  padding: 0 16px 10px;
+  padding: 2px 16px 14px;
 }
 
-.spec-list {
+.spec-grid {
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
 }
 
-.spec-row {
+.spec-item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid color-mix(in srgb, fn.use-var(border, color) 75%, transparent);
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 14px;
+  border-radius: fn.use-var(radius, small);
+  @include surface.glass(middle, 55%);
 
-  &:last-child {
-    border-bottom: 0;
+  /* Hostname spans the row so the pair layout never leaves a hole. */
+  &--wide {
+    grid-column: 1 / -1;
   }
 }
 
-.spec-row__key {
+.spec-item__key {
   flex-shrink: 0;
   color: fn.use-var(text-color, second);
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.2;
 }
 
-.spec-row__val {
+.spec-item__val {
   margin: 0;
   min-width: 0;
   color: fn.use-var(text-color, title);
-  font-size: 12.5px;
-  font-weight: 500;
-  text-align: right;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 
   &--mono {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 12px;
+    font-size: 16px;
+    font-weight: 500;
   }
 
   &--num {
@@ -217,16 +232,17 @@ async function copyHostname() {
 .spec-copy-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   max-width: 100%;
-  padding: 2px 7px;
-  margin: -2px -4px -2px 0;
+  padding: 1px 6px;
+  margin: -1px -6px -1px 0;
   border: 1px solid transparent;
   border-radius: fn.use-var(radius, small);
   background: color-mix(in srgb, fn.use-var(bg-color, bottom) 75%, transparent);
   color: fn.use-var(text-color, title);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
   transition:
     color 0.15s ease,
@@ -256,5 +272,18 @@ async function copyHostname() {
   flex-shrink: 0;
   color: fn.use-var(text-color, second);
   transition: color 0.15s ease;
+}
+
+@container (max-width: 560px) {
+  .spec-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(56px, auto);
+  }
+}
+
+@container (max-width: 300px) {
+  .spec-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

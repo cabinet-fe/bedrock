@@ -352,7 +352,7 @@ function onDialogClosed() {
       :groups="created ? undefined : formGroups"
       :confirm-text="confirmText"
       label-width="90px"
-      style="width: 520px"
+      style="width: 640px"
       @submit="save"
       @closed="onDialogClosed"
     >

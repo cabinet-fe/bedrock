@@ -110,7 +110,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <u-dialog v-model="open" :title="isEdit ? '编辑服务商' : '新建服务商'" style="width: 560px">
+  <u-dialog v-model="open" :title="isEdit ? '编辑服务商' : '新建服务商'" style="width: 680px">
     <u-form ref="form" :model="form" label-width="90px">
       <u-input
         label="服务商名称"

@@ -90,6 +90,7 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "@/lib/surface";
 
 .tile {
   --u-card-header-bg: transparent;
@@ -174,7 +175,7 @@ function onClick(event: "openBuildJobs" | "openScriptJobs" | "openPipelines") {
   padding: 11px 13px;
   border: 1px solid transparent;
   border-radius: fn.use-var(radius, default);
-  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 68%, transparent);
+  @include surface.glass(middle, 55%);
   color: inherit;
   cursor: pointer;
   text-align: left;

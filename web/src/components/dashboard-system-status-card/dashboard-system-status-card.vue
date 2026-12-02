@@ -41,29 +41,49 @@ const totalDirsBytes = computed(() => {
   return data.directories.reduce((acc, dir) => acc + (dir.used_bytes || 0), 0);
 });
 
-const meters = computed(() => [
-  {
-    key: "cpu",
-    label: "CPU",
-    subtext: cpuPercent.value >= 80 ? "高负载" : cpuPercent.value >= 50 ? "中等负载" : "运行良好",
-    percent: cpuPercent.value,
-    tone: loadType(cpuPercent.value),
-  },
-  {
-    key: "memory",
-    label: "内存",
-    subtext: `${formatBytes(data?.memory_used_bytes)} / ${formatBytes(data?.memory_total_bytes)}`,
-    percent: memPercent.value,
-    tone: loadType(memPercent.value),
-  },
-  {
-    key: "disk",
-    label: "磁盘",
-    subtext: `${formatBytes(data?.disk_used_bytes)} / ${formatBytes(data?.disk_total_bytes)}`,
-    percent: diskPercent.value,
-    tone: loadType(diskPercent.value),
-  },
-]);
+const meters = computed(() => {
+  const memFree = (data?.memory_total_bytes ?? 0) - (data?.memory_used_bytes ?? 0);
+  const memFreePercent = 100 - memPercent.value;
+  const diskFreePercent = 100 - diskPercent.value;
+  return [
+    {
+      key: "cpu",
+      label: "CPU",
+      subtext: cpuPercent.value >= 80 ? "高负载" : cpuPercent.value >= 50 ? "中等负载" : "运行良好",
+      percent: cpuPercent.value,
+      tone: loadType(cpuPercent.value),
+    },
+    {
+      key: "memory",
+      label: "内存",
+      subtext: `${formatBytes(data?.memory_used_bytes)} / ${formatBytes(data?.memory_total_bytes)}`,
+      percent: memPercent.value,
+      tone: loadType(memPercent.value),
+    },
+    {
+      key: "memory-free",
+      label: "可用内存",
+      subtext: `空闲 ${formatBytes(memFree)}`,
+      percent: memFreePercent,
+      // Reverse metric: the tone follows the used ratio, not the free one.
+      tone: loadType(memPercent.value),
+    },
+    {
+      key: "disk",
+      label: "磁盘",
+      subtext: `${formatBytes(data?.disk_used_bytes)} / ${formatBytes(data?.disk_total_bytes)}`,
+      percent: diskPercent.value,
+      tone: loadType(diskPercent.value),
+    },
+    {
+      key: "disk-free",
+      label: "磁盘剩余",
+      subtext: `空闲 ${formatBytes(data?.disk_free_bytes)}`,
+      percent: diskFreePercent,
+      tone: loadType(diskPercent.value),
+    },
+  ];
+});
 
 function loadType(percentage: number): ColorType {
   if (percentage >= 90) return "danger";
@@ -126,75 +146,71 @@ function dirTone(index: number): string {
     </u-card-header>
 
     <u-card-content class="tile__body">
-      <div class="status-split">
-        <div class="meters">
-          <div v-for="meter in meters" :key="meter.key" class="meter">
-            <div class="meter__head">
-              <div class="meter__left">
-                <span class="meter__label">{{ meter.label }}</span>
-                <span class="meter__subtext">{{ meter.subtext }}</span>
-              </div>
-              <span class="meter__pct" :class="`tone--${meter.tone}`">
-                {{ meter.percent.toFixed(0) }}%
-              </span>
-            </div>
-            <div class="meter__track">
-              <div
-                class="meter__fill"
-                :class="`tone--${meter.tone}`"
-                :style="{ width: `${Math.min(100, Math.max(0, meter.percent))}%` }"
-              />
-            </div>
+      <!-- One equal cell per figure: five resource meters, the directory total, then one
+           cell per directory. Ten cells fill a 4x3 grid with the total spanning its row. -->
+      <div class="metric-grid">
+        <div v-for="meter in meters" :key="meter.key" class="cell">
+          <div class="cell__head">
+            <span class="cell__label">{{ meter.label }}</span>
+            <span class="cell__value" :class="`tone--${meter.tone}`">
+              {{ meter.percent.toFixed(0) }}<small>%</small>
+            </span>
           </div>
+          <span class="cell__subtext">{{ meter.subtext }}</span>
+          <span class="cell__track">
+            <span
+              class="cell__fill"
+              :class="`tone--${meter.tone}`"
+              :style="{ width: `${Math.min(100, Math.max(0, meter.percent))}%` }"
+            />
+          </span>
         </div>
 
-        <div class="dirs">
-          <div class="dirs__head">
-            <span class="dirs__title">数据目录 (data/)</span>
-            <span class="dirs__total">总计 {{ formatBytes(totalDirsBytes) }}</span>
+        <div class="cell cell--total">
+          <div class="cell__head">
+            <span class="cell__label">数据目录</span>
+            <span class="cell__value">{{ formatBytes(totalDirsBytes) }}</span>
           </div>
-          <template v-if="data?.directories?.length">
-            <div class="dirs__bar">
-              <template v-for="(dir, idx) in data.directories" :key="dir.path">
-                <span
-                  v-if="dir.used_bytes > 0"
-                  class="dirs__seg"
-                  :class="`tone--${dirTone(idx)}`"
-                  :style="{ flex: `${dir.used_bytes} 0 0%` }"
-                  :title="`${getDirLabel(cleanDataDirName(dir.path))} (${cleanDataDirName(dir.path)}): ${formatBytes(dir.used_bytes)} (${dirPercent(dir.used_bytes)}%)`"
-                />
-              </template>
-            </div>
-            <div class="dir-legend">
-              <div
-                v-for="(dir, idx) in data.directories"
-                :key="dir.path"
-                class="dir-legend__item"
-                :title="dir.path"
-              >
-                <span class="dir-legend__left">
-                  <span
-                    class="dir-legend__dot"
-                    :class="`tone--${dirTone(idx)}`"
-                    aria-hidden="true"
-                  />
-                  <span class="dir-legend__names">
-                    <span class="dir-legend__label">{{
-                      getDirLabel(cleanDataDirName(dir.path))
-                    }}</span>
-                    <span class="dir-legend__name">{{ cleanDataDirName(dir.path) }}</span>
-                  </span>
-                </span>
-                <span class="dir-legend__right">
-                  <span class="dir-legend__size">{{ formatBytes(dir.used_bytes) }}</span>
-                  <span v-if="totalDirsBytes > 0" class="dir-legend__pct">
-                    {{ dirPercent(dir.used_bytes) }}%
-                  </span>
-                </span>
-              </div>
-            </div>
-          </template>
-          <p v-else class="dirs__empty">暂无目录采样</p>
+          <span class="cell__subtext">
+            {{
+              data?.directories?.length ? `共 ${data.directories.length} 个子目录` : "暂无目录采样"
+            }}
+          </span>
+          <span v-if="data?.directories?.length" class="cell__track cell__track--split">
+            <span
+              v-for="(dir, idx) in data.directories"
+              :key="dir.path"
+              v-show="dir.used_bytes > 0"
+              class="cell__seg"
+              :class="`tone--${dirTone(idx)}`"
+              :style="{ flex: `${dir.used_bytes} 0 0%` }"
+              :title="`${getDirLabel(cleanDataDirName(dir.path))}: ${formatBytes(dir.used_bytes)} (${dirPercent(dir.used_bytes)}%)`"
+            />
+          </span>
+        </div>
+        <div
+          v-for="(dir, idx) in data?.directories ?? []"
+          :key="dir.path"
+          class="cell"
+          :title="dir.path"
+        >
+          <div class="cell__head">
+            <span class="cell__label cell__label--dot" :class="`tone--${dirTone(idx)}`">
+              <span class="cell__dot" aria-hidden="true" />
+              {{ getDirLabel(cleanDataDirName(dir.path)) }}
+            </span>
+            <span class="cell__value">{{ dirPercent(dir.used_bytes) }}<small>%</small></span>
+          </div>
+          <span class="cell__subtext cell__subtext--mono">
+            {{ cleanDataDirName(dir.path) }} · {{ formatBytes(dir.used_bytes) }}
+          </span>
+          <span class="cell__track">
+            <span
+              class="cell__fill"
+              :class="`tone--${dirTone(idx)}`"
+              :style="{ width: `${dirPercent(dir.used_bytes)}%` }"
+            />
+          </span>
         </div>
       </div>
     </u-card-content>
@@ -203,6 +219,7 @@ function dirTone(index: number): string {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "@/lib/surface";
 
 .tile {
   --u-card-header-bg: transparent;
@@ -307,31 +324,38 @@ function dirTone(index: number): string {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 4px 16px 14px;
+  padding: 2px 16px 14px;
 }
 
-.status-split {
+/* Equal cells in a 4-column grid; rows divide the available height so the card is filled
+   by information rather than by stretched whitespace. */
+.metric-grid {
+  height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
 }
 
-.meters {
+.cell {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 6px;
   min-width: 0;
+  min-height: 0;
+  padding: 12px 14px;
+  border-radius: fn.use-var(radius, small);
+  @include surface.glass(middle, 55%);
+
+  &--total {
+    /* Spans the rest of its row so the 12-slot grid fills exactly: 5 meters + this + 4 directories. */
+    grid-column: span 3;
+    background: color-mix(in srgb, fn.use-var(color, primary) 7%, transparent);
+  }
 }
 
-.meter {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.meter__head {
+.cell__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -339,177 +363,88 @@ function dirTone(index: number): string {
   min-width: 0;
 }
 
-.meter__left {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+.cell__label {
   min-width: 0;
-}
-
-.meter__label {
-  flex-shrink: 0;
-  color: fn.use-var(text-color, title);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.meter__subtext {
   color: fn.use-var(text-color, second);
   font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  &--dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
 }
 
-.meter__pct {
+.cell__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   flex-shrink: 0;
-  font-size: 13px;
+  background: currentColor;
+}
+
+.cell__value {
+  flex-shrink: 0;
+  color: fn.use-var(text-color, title);
+  font-size: 24px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+
+  small {
+    margin-left: 1px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.7;
+  }
 }
 
-.meter__track {
+.cell__subtext {
+  min-width: 0;
+  color: fn.use-var(text-color, second);
+  font-size: 10.5px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &--mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+.cell__track {
+  display: flex;
+  gap: 2px;
   width: 100%;
   height: 6px;
   border-radius: 999px;
   overflow: hidden;
   background: color-mix(in srgb, fn.use-var(bg-color, bottom) 85%, fn.use-var(border, color));
+
+  &--split {
+    padding: 1px;
+  }
 }
 
-.meter__fill {
+.cell__fill {
+  display: block;
   height: 100%;
   border-radius: 999px;
   background: currentColor;
   transition: width 0.3s ease;
 }
 
-.dirs {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  border-left: 1px solid fn.use-var(border, color);
-  padding-left: 20px;
-}
-
-.dirs__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.dirs__title {
-  color: fn.use-var(text-color, title);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.dirs__total {
-  color: fn.use-var(text-color, second);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.dirs__bar {
-  display: flex;
-  gap: 2px;
-  height: 8px;
-  border-radius: 999px;
-  overflow: hidden;
-  padding: 1px;
-  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 85%, fn.use-var(border, color));
-}
-
-.dirs__seg {
+.cell__seg {
   height: 100%;
   min-width: 3px;
   border-radius: 999px;
   background: currentColor;
-}
-
-.dir-legend {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
-}
-
-.dir-legend__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-  padding: 5px 8px;
-  border-radius: fn.use-var(radius, small);
-  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 50%, transparent);
-}
-
-.dir-legend__left {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.dir-legend__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: currentColor;
-}
-
-.dir-legend__names {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.dir-legend__label {
-  color: fn.use-var(text-color, main);
-  font-size: 11.5px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.dir-legend__name {
-  color: fn.use-var(text-color, second);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dir-legend__right {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-
-.dir-legend__size {
-  color: fn.use-var(text-color, title);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.dir-legend__pct {
-  color: fn.use-var(text-color, second);
-  font-size: 10.5px;
-}
-
-.dirs__empty {
-  margin: 0;
-  padding: 12px 0;
-  color: fn.use-var(text-color, second);
-  font-size: 12px;
-  text-align: center;
 }
 
 .tone--primary {
@@ -532,22 +467,43 @@ function dirTone(index: number): string {
   color: fn.use-var(color, danger);
 }
 
-@container (max-width: 480px) {
-  .status-split {
-    grid-template-columns: 1fr;
-    gap: 14px;
+@container (max-width: 560px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 6px;
   }
 
-  .dirs {
-    border-left: 0;
-    border-top: 1px solid fn.use-var(border, color);
-    padding-left: 0;
-    padding-top: 12px;
+  .cell--total {
+    grid-column: 1 / -1;
+  }
+
+  /* Compact cells keep the 2-column layout inside a card that is only ~510px tall in design. */
+  .cell {
+    padding: 6px 9px;
+    gap: 3px;
+  }
+
+  /* The sub-line is decoration only; dropping it keeps five rows inside the card height. */
+  .cell__subtext {
+    display: none;
+  }
+
+  .cell__value {
+    font-size: 16px;
+
+    small {
+      font-size: 9.5px;
+    }
+  }
+
+  .cell__track {
+    height: 5px;
   }
 }
 
-@container (max-width: 280px) {
-  .dir-legend {
+@container (max-width: 300px) {
+  .metric-grid {
     grid-template-columns: 1fr;
   }
 }

@@ -121,7 +121,7 @@ const remove = bind(async (row: MenuGroup) => {
       :title="editing ? '编辑分组' : '新建分组'"
       :model="form"
       label-width="96px"
-      style="width: 480px"
+      style="width: 600px"
       @submit="save"
     >
       <u-input label="名称" field="name" :rules="{ required: '必填' }" />

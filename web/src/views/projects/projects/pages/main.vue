@@ -238,7 +238,7 @@ onMounted(() => {
       :title="editing ? '编辑项目' : '新建项目'"
       :model="form"
       label-width="100px"
-      style="width: 560px"
+      style="width: 680px"
       @submit="save"
     >
       <template #prepend>
@@ -264,7 +264,7 @@ onMounted(() => {
     <u-dialog
       v-model="membersOpen"
       :title="membersProject ? `项目成员 · ${membersProject.name}` : '项目成员'"
-      style="width: 800px"
+      style="width: 900px"
     >
       <MembersPanel
         v-if="membersOpen && membersProject"

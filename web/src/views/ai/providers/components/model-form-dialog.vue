@@ -169,7 +169,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <u-dialog v-model="open" :title="isEdit ? '编辑模型' : '新建模型'" style="width: 620px">
+  <u-dialog v-model="open" :title="isEdit ? '编辑模型' : '新建模型'" style="width: 720px">
     <u-form ref="form" :model="form" label-width="90px">
       <u-input
         label="显示名称"

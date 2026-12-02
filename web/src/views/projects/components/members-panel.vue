@@ -227,7 +227,7 @@ const transfer = bind(async (member: ProjectMember) => {
       :title="editing ? '修改成员角色' : '添加成员'"
       :model="form"
       label-width="100px"
-      style="width: 420px"
+      style="width: 560px"
       @submit="save"
     >
       <u-select

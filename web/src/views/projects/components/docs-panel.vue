@@ -776,7 +776,7 @@ watch(canUpdate, (ok) => {
       :title="creatingKind === 'dir' ? '新建目录' : '新建文档'"
       :model="nodeForm"
       label-width="80px"
-      style="width: 420px"
+      style="width: 560px"
       @submit="createNode"
     >
       <u-input label="名称" field="name" :rules="{ required: '必填' }" />
@@ -787,7 +787,7 @@ watch(canUpdate, (ok) => {
       :model="moveForm"
       confirm-text="移动"
       label-width="100px"
-      style="width: 420px"
+      style="width: 560px"
       @submit="move"
       @closed="movingNode = null"
     >

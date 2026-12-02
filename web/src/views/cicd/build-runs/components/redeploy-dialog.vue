@@ -58,7 +58,7 @@ function targetTitle(target: RedeployTarget) {
 </script>
 
 <template>
-  <u-dialog v-model="open" title="重新分发" style="width: 520px">
+  <u-dialog v-model="open" title="重新分发" style="width: 640px">
     <p class="hint">勾选本次要分发的目标，未勾选的会跳过。</p>
     <div class="toolbar">
       <u-checkbox

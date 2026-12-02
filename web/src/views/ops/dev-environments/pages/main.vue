@@ -482,7 +482,7 @@ onUnmounted(stopJobPolling);
       :model="envForm"
       :groups="envFormGroups"
       label-width="120px"
-      style="width: 720px"
+      style="width: 820px"
       @submit="saveEnv"
     >
       <template #prepend>
@@ -512,7 +512,7 @@ onUnmounted(stopJobPolling);
       :title="scriptsReadOnly ? `${scriptsEnv?.name} 命令行脚本（只读）` : '编辑命令行脚本'"
       :model="envForm"
       label-width="120px"
-      style="width: 760px"
+      style="width: 880px"
       :confirm-text="scriptsReadOnly ? '关闭' : '保存'"
       @submit="saveScripts"
     >
@@ -534,7 +534,7 @@ onUnmounted(stopJobPolling);
     <u-dialog
       v-model="sourcesDialogOpen"
       :title="sourcesEnv ? `${sourcesEnv.name} · 安装源管理` : '安装源管理'"
-      style="width: 640px"
+      style="width: 880px"
     >
       <div class="sources-dialog">
         <div class="block-head">
@@ -577,7 +577,7 @@ onUnmounted(stopJobPolling);
       :title="editingSource ? '编辑安装源' : '添加安装源'"
       :model="sourceForm"
       label-width="100px"
-      style="width: 560px"
+      style="width: 680px"
       @submit="saveSource"
     >
       <u-input label="名称" field="name" :rules="{ required: '必填' }" />
@@ -601,7 +601,7 @@ onUnmounted(stopJobPolling);
       @submit="submitVersion"
     />
 
-    <u-dialog v-model="logViewerOpen" :title="jobLogTitle" style="width: 760px">
+    <u-dialog v-model="logViewerOpen" :title="jobLogTitle" style="width: 880px">
       <u-scroll height="55vh" class="job-log-scroll">
         <pre class="job-log">{{ jobLog || "暂无日志" }}</pre>
       </u-scroll>

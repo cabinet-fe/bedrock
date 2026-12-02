@@ -319,7 +319,7 @@ const remove = bind(async (row: SystemBackup) => {
     </ProTable>
 
     <!-- 一键备份对话框 -->
-    <u-dialog v-model="createDialogOpen" title="一键创建系统备份" style="width: 520px">
+    <u-dialog v-model="createDialogOpen" title="一键创建系统备份" style="width: 640px">
       <div class="dialog-body">
         <div class="section-title">选择备份模块（至少勾选 1 项）：</div>
         <div class="checkbox-list">
@@ -362,7 +362,7 @@ const remove = bind(async (row: SystemBackup) => {
     </u-dialog>
 
     <!-- 在线恢复高危确认对话框 -->
-    <u-dialog v-model="restoreDialogOpen" title="系统在线恢复确认" style="width: 560px">
+    <u-dialog v-model="restoreDialogOpen" title="系统在线恢复确认" style="width: 680px">
       <div class="dialog-body">
         <div class="danger-banner">
           <div class="danger-title">⚠️ 高危破坏性操作警告</div>
@@ -487,7 +487,7 @@ const remove = bind(async (row: SystemBackup) => {
     <u-dialog
       v-model="restoreSuccessOpen"
       title="系统数据恢复成功"
-      style="width: 440px"
+      style="width: 560px"
       :closable="false"
       :mask-closable="false"
     >

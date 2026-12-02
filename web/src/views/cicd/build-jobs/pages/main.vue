@@ -960,7 +960,7 @@ async function rotateWebhookSecret() {
       </template>
     </u-dialog>
 
-    <u-dialog v-model="secretOpen" title="Webhook" style="width: 560px">
+    <u-dialog v-model="secretOpen" title="Webhook" style="width: 640px">
       <p class="mono">URL: {{ webhookInfo.url }}</p>
       <p class="mono">Secret: {{ webhookInfo.secret }}</p>
       <template #footer="{ close }">

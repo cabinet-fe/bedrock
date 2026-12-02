@@ -240,7 +240,7 @@ const remove = bind(async (row: Role) => {
       :title="editing ? '编辑角色' : '新建角色'"
       :model="form"
       label-width="72px"
-      style="width: 480px"
+      style="width: 600px"
       @submit="save"
     >
       <u-input label="名称" field="name" :disabled="isBuiltin" :rules="{ required: '必填' }" />
@@ -261,7 +261,7 @@ const remove = bind(async (row: Role) => {
       <u-input label="描述" field="description" />
     </FormDialog>
 
-    <u-dialog v-model="permOpen" title="角色权限" style="width: 780px">
+    <u-dialog v-model="permOpen" title="角色权限" style="width: 880px">
       <p v-if="editing && isSuperAdminRole(editing)" class="perm-hint">
         内置超级管理员拥有全部权限，不可修改绑定。
       </p>

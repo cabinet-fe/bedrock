@@ -362,7 +362,7 @@ onMounted(() => {
     <u-dialog
       v-model="sourcesDialogOpen"
       :title="sourcesCli ? `${sourcesCli.name} · 安装源管理` : '安装源管理'"
-      style="width: 640px"
+      style="width: 860px"
     >
       <div v-loading="sourcesLoading" class="sources-dialog">
         <div class="block-head">
@@ -396,7 +396,7 @@ onMounted(() => {
       :title="editingSource ? '编辑安装源' : '添加安装源'"
       :model="sourceForm"
       label-width="100px"
-      style="width: 560px"
+      style="width: 680px"
       @submit="saveSource"
     >
       <u-input label="名称" field="name" :rules="{ required: '必填' }" />
@@ -425,7 +425,7 @@ onMounted(() => {
       @submit="submitVersion"
     />
 
-    <u-dialog v-model="failureDialogOpen" :title="failureTitle" style="width: 760px">
+    <u-dialog v-model="failureDialogOpen" :title="failureTitle" style="width: 860px">
       <u-scroll height="55vh" class="failure-log-scroll">
         <pre class="failure-log">{{ failureDetail }}</pre>
       </u-scroll>

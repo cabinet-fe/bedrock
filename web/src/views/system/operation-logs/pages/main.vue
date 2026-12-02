@@ -96,7 +96,7 @@ const columns = defineProTableColumns([
       </template>
     </ProTable>
 
-    <u-dialog v-model="confirmOpen" title="清空确认" style="width: 420px">
+    <u-dialog v-model="confirmOpen" title="清空确认" style="width: 480px">
       <div class="confirm-dialog-content">确认清空所有操作日志？此操作不可恢复。</div>
       <template #footer="{ close }">
         <u-button text :disabled="clearing" @click="close">取消</u-button>

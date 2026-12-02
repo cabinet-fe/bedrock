@@ -227,6 +227,7 @@ function formatCompactTime(raw: string): string {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "@/lib/surface";
 
 .tile {
   --u-card-header-bg: transparent;
@@ -341,7 +342,7 @@ function formatCompactTime(raw: string): string {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 9px 4px;
   border-radius: fn.use-var(radius, default);
-  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 68%, transparent);
+  @include surface.glass(middle, 55%);
 }
 
 .kpi-cell {

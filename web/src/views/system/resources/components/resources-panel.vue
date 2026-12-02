@@ -385,7 +385,7 @@ const remove = bind(async (row: RbacResource) => {
       :model="form"
       :groups="formGroups"
       label-width="104px"
-      style="width: 540px"
+      style="width: 660px"
       @submit="save"
     >
       <template #group:identity>

@@ -147,7 +147,7 @@ const remove = bind(async (row: Dictionary) => {
       :model="form"
       :groups="formGroups"
       label-width="72px"
-      style="width: 640px"
+      style="width: 720px"
       @submit="save"
     >
       <template #group:basic>

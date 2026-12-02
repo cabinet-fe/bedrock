@@ -9,6 +9,9 @@ export interface FormDialogGroup {
   key: string;
 }
 
+/** Default width; wide enough for two-column forms, still inside the viewport on laptops. */
+const DEFAULT_WIDTH = "min(880px, 94vw)";
+
 const open = defineModel<boolean>({ default: false });
 
 const props = withDefaults(
@@ -106,7 +109,7 @@ function onClosed() {
 </script>
 
 <template>
-  <u-dialog v-model="open" :title="title" @closed="onClosed">
+  <u-dialog v-model="open" :title="title" :style="{ width: DEFAULT_WIDTH }" @closed="onClosed">
     <!-- 表单前置内容（提示、说明等） -->
     <slot name="prepend" />
 
@@ -155,27 +158,25 @@ function onClosed() {
   border-radius: fn.use-var(radius, default);
   padding: fn.use-var(gap, large);
 
-  // Group spacing must fit the previous group's bottom edge to this group's title (title protrudes by half its height)
   & + & {
-    margin-top: calc(fn.use-var(gap, large) * 2);
+    margin-top: calc(fn.use-var(gap, large) * 1.5);
   }
 
-  // Leave room for the title between the first group and the dialog top edge
+  // The title now sits above the box top edge, so the first group needs room
+  // for it plus normal dialog padding.
   &:first-of-type {
     margin-top: fn.use-var(gap, large);
   }
 }
 
-// Title sits on the group box's top-left border; its bg matches the dialog body to "cut" the border
+/* Group title as a caption above the bordered box: no backing fill needed, so
+   it never shows up as an abrupt solid patch on the frosted dialog surface. */
 .form-dialog__group-title {
-  position: absolute;
-  top: 0;
-  left: fn.use-var(gap, default);
-  transform: translateY(-50%);
-  padding: 0 fn.use-var(gap, small);
-  background-color: fn.use-var(bg-color, top);
+  display: block;
+  margin-bottom: fn.use-var(gap, small);
   color: fn.use-var(text-color, title);
   font-size: fn.use-var(font-size-main, default);
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 </style>

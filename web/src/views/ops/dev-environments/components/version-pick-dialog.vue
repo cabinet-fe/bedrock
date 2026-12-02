@@ -61,7 +61,7 @@ function onSubmit() {
     :model="form"
     confirm-text="确认"
     label-width="100px"
-    style="width: 520px"
+    style="width: 640px"
     @submit="onSubmit"
   >
     <template #prepend>

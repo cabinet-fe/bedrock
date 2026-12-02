@@ -234,7 +234,7 @@ onMounted(() => void load());
       :model="form"
       :groups="formGroups"
       label-width="90px"
-      style="width: 520px"
+      style="width: 640px"
       @submit="save"
     >
       <template #group:meta>

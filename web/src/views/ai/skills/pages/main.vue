@@ -171,7 +171,7 @@ const remove = bind(async (row: SkillPackage) => {
       :title="overwriteID ? '覆盖 Skill' : '上传 Skill'"
       :model="form"
       label-width="90px"
-      style="width: 480px"
+      style="width: 600px"
       @submit="save"
     >
       <template #prepend>

@@ -367,7 +367,7 @@ watch(
   <u-dialog
     v-model="open"
     :title="bug ? `缺陷详情 #${bug.id}` : '缺陷详情'"
-    style="width: 860px; max-width: 95vw"
+    style="width: 960px; max-width: 95vw"
   >
     <div v-if="loading && !bug" class="detail-loading">加载缺陷详情中...</div>
 
@@ -581,7 +581,7 @@ watch(
     <u-dialog
       v-model="transitionDialogOpen"
       :title="`流转状态至「${bugStatusLabel(targetStatus)}」`"
-      style="width: 500px"
+      style="width: 620px"
     >
       <div class="transition-dialog-body">
         <p class="transition-tip">

@@ -97,6 +97,7 @@ function openProject(project: MyProject) {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "@/lib/surface";
 
 .tile {
   --u-card-header-bg: transparent;
@@ -204,7 +205,7 @@ function openProject(project: MyProject) {
   padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: fn.use-var(radius, default);
-  background: color-mix(in srgb, fn.use-var(bg-color, bottom) 55%, transparent);
+  @include surface.glass(middle, 55%);
   color: inherit;
   cursor: pointer;
   text-align: left;

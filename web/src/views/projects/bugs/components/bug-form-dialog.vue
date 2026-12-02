@@ -242,7 +242,7 @@ async function handleSubmit() {
   <u-dialog
     v-model="open"
     :title="isEdit ? '编辑缺陷' : '新建缺陷'"
-    style="width: 860px; max-width: 95vw"
+    style="width: 960px; max-width: 95vw"
   >
     <div class="bug-form-header-bar">
       <span class="bug-form-header-tip">填写缺陷基本信息与协同责任人</span>

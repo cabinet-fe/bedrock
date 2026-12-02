@@ -501,7 +501,7 @@ onMounted(async () => {
       </template>
     </FormDialog>
 
-    <u-dialog v-model="secretOpen" title="Webhook" width="560px">
+    <u-dialog v-model="secretOpen" title="Webhook" style="width: 640px">
       <div class="secret-box">
         <div>
           <div class="secret-label">URL</div>
@@ -523,7 +523,11 @@ onMounted(async () => {
       </template>
     </u-dialog>
 
-    <u-dialog v-model="historyOpen" :title="`执行记录 · ${historyJob?.name ?? ''}`" width="860px">
+    <u-dialog
+      v-model="historyOpen"
+      :title="`执行记录 · ${historyJob?.name ?? ''}`"
+      style="width: 960px"
+    >
       <ProTable
         ref="history"
         url="/script-runs"

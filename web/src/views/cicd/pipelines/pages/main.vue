@@ -295,7 +295,7 @@ onMounted(async () => {
     <u-dialog
       v-model="dialogOpen"
       :title="editingId ? '编辑流水线' : '新建流水线'"
-      style="width: 720px"
+      style="width: 820px"
     >
       <u-form :model="form" label-width="100px">
         <u-input label="名称" field="name" :rules="{ required: '必填' }" span="full" />

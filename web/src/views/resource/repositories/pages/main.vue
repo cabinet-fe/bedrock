@@ -289,7 +289,7 @@ async function onBatchSyncBranches() {
       :model="form"
       :groups="formGroups"
       label-width="110px"
-      style="width: 560px"
+      style="width: 680px"
       @submit="save"
     >
       <template #group:basic>

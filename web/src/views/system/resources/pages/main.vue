@@ -27,6 +27,8 @@ const tabs = [
 </template>
 
 <style scoped lang="scss">
+@use "pkg:@veltra/styles/functions" as fn;
+
 .resources-page {
   height: 100%;
   min-height: 0;
@@ -34,6 +36,13 @@ const tabs = [
   /* UTabs' single root slot is not wrapped in .u-tabs__content, so fill the remaining height ourselves */
   :deep(.u-scroll__content) {
     height: 100%;
+  }
+
+  /* The tabs' scroll container clips at the toolbar edge and cut the filter inputs' focus ring,
+     so reserve room for the ring inside it instead of letting it overflow the clip box. */
+  :deep(.u-tabs__content > .u-scroll__container > .u-scroll__content) {
+    box-sizing: border-box;
+    padding: fn.use-var(gap, small);
   }
 }
 
