@@ -4,7 +4,7 @@ import type { KanbanColumnItem } from "@veltra/desktop";
 
 import { Plus } from "@veltra/icons/normal";
 
-import { ref, watch } from "vue";
+import { onBeforeUnmount, ref, watch } from "vue";
 
 import type { KanbanBoard, ProjectIssue } from "@/api/types";
 import {
@@ -41,25 +41,34 @@ const emit = defineEmits<{
 // backend persistence, so local reorders are kept until the next reload.
 const columns = ref<KanbanColumnItem[]>([]);
 
-// UKanban reports a cross-column transfer as soon as the pointer enters the target
-// column (dragover), not on drop. Acting on that right away reloads the board
-// mid-drag and swaps every card object; the drop then writes the stale object next
-// to the fresh one, so the same issue id renders twice. Transfers are therefore
-// buffered for the whole drag and committed once it ends.
-const dragHandleClass = "u-kanban__card-handle";
-let dragging = false;
-let pointerDrag = false;
+/**
+ * UKanban emits `change` as soon as the pointer enters another column (dragover),
+ * not on drop. Reacting right away reloads the board mid-drag and swaps every card
+ * object, so the drop writes the stale object next to the fresh one and the same
+ * issue renders twice. Moves are buffered for the whole drag and committed once it ends.
+ */
+const DRAG_HANDLE_CLASS = "u-kanban__card-handle";
+let dragActive = false;
+/** Board prop changed while dragging; resync once the drag is over. */
+let boardStale = false;
+let pendingMoves: { card: ProjectIssue; status: string }[] = [];
+let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
 watch(
   () => props.board,
   (board) => {
-    // Never swap card objects under an in-flight drag; the ending commit reads the
-    // latest board prop anyway.
-    if (dragging) return;
+    if (dragActive) {
+      boardStale = true; // never swap card objects under an in-flight drag
+      return;
+    }
     columns.value = toColumns(board);
   },
   { immediate: true },
 );
+
+onBeforeUnmount(() => {
+  if (flushTimer !== undefined) clearTimeout(flushTimer);
+});
 
 function toColumns(board: KanbanBoard | null): KanbanColumnItem[] {
   return (board?.columns ?? []).map((column) => ({
@@ -76,6 +85,55 @@ function onCardClick(card: Record<string, any>) {
 
 function onQuickCreate(column: KanbanColumnItem) {
   emit("quick-create", String(column.key));
+}
+
+/** Native drags never deliver pointer events, touch drags never deliver drag events: cover both. */
+function onPointerDown(event: PointerEvent) {
+  const target = event.target as Element | null;
+  if (!target?.closest(`.${DRAG_HANDLE_CLASS}`)) return;
+  dragActive = true;
+  // A click on the handle without dragging has no dragend: release on the next pointerup.
+  window.addEventListener("pointerup", releasePointerDrag, { once: true });
+}
+
+function onDragStart() {
+  dragActive = true;
+}
+
+/**
+ * Deferred so the drop's own `change` (emitted in a microtask) lands before committing,
+ * and so a programmatic column reset does not race the drop's DOM update.
+ */
+function endDrag() {
+  window.removeEventListener("pointerup", releasePointerDrag);
+  dragActive = false;
+  if (flushTimer !== undefined) clearTimeout(flushTimer);
+  flushTimer = setTimeout(flushMoves, 0);
+}
+
+function releasePointerDrag() {
+  // Touch/synthetic drags finish on pointerup; mouse drags still end through drop/dragend.
+  dragActive = false;
+  if (pendingMoves.length) endDrag();
+  else if (boardStale) {
+    boardStale = false;
+    columns.value = toColumns(props.board);
+  }
+}
+
+function flushMoves() {
+  flushTimer = undefined;
+  if (boardStale) {
+    boardStale = false;
+    columns.value = toColumns(props.board);
+  }
+  if (!pendingMoves.length) return;
+  const moves = pendingMoves;
+  pendingMoves = [];
+  // Roll back to server state: the parent reloads the board on success, and a
+  // rejected transition must not leave the card in the wrong column.
+  columns.value = toColumns(props.board);
+  for (const { card, status } of moves) emit("transition", card, status);
 }
 
 function onChange(next: KanbanColumnItem[]) {
@@ -95,10 +153,8 @@ function onChange(next: KanbanColumnItem[]) {
   );
   if (!moved.length) return;
 
-  // Cross-column drops roll back to server state: the parent reloads the
-  // board after a successful transition, a failure keeps the original column.
-  columns.value = toColumns(props.board);
-  for (const { card, status } of moved) emit("transition", card, status);
+  pendingMoves = moved;
+  if (!dragActive) endDrag(); // non-drag change (e.g. programmatic) commits right away
 }
 
 function assigneeLabel(card: Record<string, any>): string {
@@ -112,7 +168,13 @@ function cardTags(tags: string | undefined): string | undefined {
 </script>
 
 <template>
-  <div class="kanban-board">
+  <div
+    class="kanban-board"
+    @pointerdown.capture="onPointerDown"
+    @dragstart.capture="onDragStart"
+    @dragend.capture="endDrag"
+    @drop.capture="endDrag"
+  >
     <u-empty v-if="!board?.columns.length" block :text="loading ? '看板加载中…' : '暂无看板数据'" />
     <UKanban
       v-else
