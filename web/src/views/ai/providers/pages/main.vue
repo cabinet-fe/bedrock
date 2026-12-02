@@ -119,7 +119,7 @@ function onModelSaved() {
     <ProTable ref="providerTable" url="/ai/providers" pagination :columns="providerColumns">
       <template #toolbar>
         <u-button
-          v-if="hasPermission('ai_providers:create')"
+          v-if="hasPermission('system_ai_providers:create')"
           type="primary"
           @click.prevent="openCreateProvider"
         >
@@ -143,13 +143,13 @@ function onModelSaved() {
         <u-action-group :max="3" :loading="busyKey === (rowData as AiProvider).id">
           <u-action @run="openModelsDrawer(rowData as AiProvider)"> 模型管理 </u-action>
           <u-action
-            v-if="hasPermission('ai_providers:update')"
+            v-if="hasPermission('system_ai_providers:update')"
             @run="openEditProvider(rowData as AiProvider)"
           >
             编辑
           </u-action>
           <u-action
-            v-if="hasPermission('ai_providers:delete')"
+            v-if="hasPermission('system_ai_providers:delete')"
             need-confirm
             type="danger"
             @run="removeProvider(rowData as AiProvider)"
@@ -192,7 +192,7 @@ function onModelSaved() {
           >
             <template #toolbar>
               <u-button
-                v-if="hasPermission('ai_providers:create')"
+                v-if="hasPermission('system_ai_providers:create')"
                 type="primary"
                 size="small"
                 @click.prevent="openCreateModel"
@@ -226,13 +226,13 @@ function onModelSaved() {
             <template #column:action="{ rowData }">
               <u-action-group :max="2" :loading="modelBusyKey === (rowData as AiModel).id">
                 <u-action
-                  v-if="hasPermission('ai_providers:update')"
+                  v-if="hasPermission('system_ai_providers:update')"
                   @run="openEditModel(rowData as AiModel)"
                 >
                   编辑
                 </u-action>
                 <u-action
-                  v-if="hasPermission('ai_providers:delete')"
+                  v-if="hasPermission('system_ai_providers:delete')"
                   need-confirm
                   type="danger"
                   @run="removeModel(rowData as AiModel)"

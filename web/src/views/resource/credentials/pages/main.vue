@@ -108,7 +108,7 @@ const remove = bind(async (row: Credential) => {
       </template>
       <template #toolbar>
         <u-button
-          v-if="hasPermission('resource_credentials:create')"
+          v-if="hasPermission('system_credentials:create')"
           type="primary"
           @click.prevent="openCreate"
         >
@@ -128,13 +128,13 @@ const remove = bind(async (row: Credential) => {
       <template #column:action="{ rowData }">
         <u-action-group :max="3" :loading="busyKey === (rowData as Credential).id">
           <u-action
-            v-if="hasPermission('resource_credentials:update')"
+            v-if="hasPermission('system_credentials:update')"
             @run="openEdit(rowData as Credential)"
           >
             编辑
           </u-action>
           <u-action
-            v-if="hasPermission('resource_credentials:delete')"
+            v-if="hasPermission('system_credentials:delete')"
             @run="remove(rowData as Credential)"
           >
             删除

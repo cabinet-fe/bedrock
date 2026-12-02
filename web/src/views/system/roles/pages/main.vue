@@ -32,6 +32,7 @@ import FormDialog from "@/components/form-dialog";
 import ProTable, { defineProTableColumns } from "@/components/pro-table";
 import { useBusy, useBusyKey } from "@/composables/use-busy";
 import { usePermission } from "@/composables/use-permission";
+import { WORKSPACE_LABELS, WORKSPACE_ORDER } from "@/lib/workspace";
 import { useAuthStore } from "@/stores/auth";
 
 const { hasPermission } = usePermission();
@@ -50,6 +51,17 @@ const form = reactive({
 });
 const catalog = ref<PermissionCatalogGroup[]>([]);
 const checked = ref<Set<string>>(new Set());
+
+/** Catalog split by workspace so授权树 follows the section grouping instead of one flat list. */
+const catalogSections = computed(() =>
+  WORKSPACE_ORDER.map((workspace) => ({
+    workspace,
+    label: WORKSPACE_LABELS[workspace],
+    groups: catalog.value.filter(
+      (group) => group.workspace === workspace && (group.menus?.length ?? 0) > 0,
+    ),
+  })).filter((section) => section.groups.length > 0),
+);
 
 const DATA_SCOPE_OPTIONS = [
   { label: "仅自己", value: "self" },
@@ -261,43 +273,46 @@ const remove = bind(async (row: Role) => {
       <u-input label="描述" field="description" />
     </FormDialog>
 
-    <u-dialog v-model="permOpen" title="角色权限" style="width: 880px">
+    <u-dialog v-model="permOpen" title="角色权限" style="width: 920px">
       <p v-if="editing && isSuperAdminRole(editing)" class="perm-hint">
         内置超级管理员拥有全部权限，不可修改绑定。
       </p>
       <template v-else>
         <p class="perm-hint">
-          勾选该角色可使用的功能权限；标注「仅超管」的功能不可绑定。保存后立即生效。
+          勾选该角色可使用的功能权限；按所属板块分组，标注「仅超管」的功能不可绑定。保存后立即生效。
         </p>
         <div class="perm-catalog">
-          <section v-for="group in catalog" :key="group.id" class="perm-group">
-            <h3 class="perm-group__title">{{ group.name }}</h3>
-            <div v-for="menu in group.menus" :key="menu.id" class="perm-menu">
-              <div class="perm-menu__head">
-                <u-checkbox
-                  :model-value="menuCheckState(menu) === true"
-                  :indeterminate="menuCheckState(menu) === 'indeterminate'"
-                  :disabled="!bindableFeatures(menu).length"
-                  @change="(on) => toggleMenu(menu, on)"
-                >
-                  <span class="perm-menu__title">{{ menu.title }}</span>
-                  <code class="perm-menu__code">{{ menu.code }}</code>
-                  <u-tag v-if="menu.hidden" size="small" type="info">隐藏</u-tag>
-                  <u-tag v-if="menu.super_admin_only" size="small" type="warning">仅超管</u-tag>
-                </u-checkbox>
-              </div>
-              <div class="perm-features">
-                <u-checkbox
-                  v-for="feat in menu.features"
-                  :key="feat.id"
-                  class="perm-check"
-                  :model-value="isChecked(feat.full_code)"
-                  :disabled="!isFeatureBindable(feat)"
-                  @change="(on) => toggleFeature(feat, on)"
-                >
-                  <span>{{ feat.title || feat.code }}</span>
-                  <u-tag v-if="feat.super_admin_only" size="small" type="warning">仅超管</u-tag>
-                </u-checkbox>
+          <section v-for="section in catalogSections" :key="section.workspace" class="perm-section">
+            <h2 class="perm-section__title">{{ section.label }}</h2>
+            <div v-for="group in section.groups" :key="group.id" class="perm-group">
+              <h3 class="perm-group__title">{{ group.name }}</h3>
+              <div v-for="menu in group.menus" :key="menu.id" class="perm-menu">
+                <div class="perm-menu__head">
+                  <u-checkbox
+                    :model-value="menuCheckState(menu) === true"
+                    :indeterminate="menuCheckState(menu) === 'indeterminate'"
+                    :disabled="!bindableFeatures(menu).length"
+                    @change="(on) => toggleMenu(menu, on)"
+                  >
+                    <span class="perm-menu__title">{{ menu.title }}</span>
+                    <code class="perm-menu__code">{{ menu.code }}</code>
+                    <u-tag v-if="menu.hidden" size="small" type="info">隐藏</u-tag>
+                    <u-tag v-if="menu.super_admin_only" size="small" type="warning">仅超管</u-tag>
+                  </u-checkbox>
+                </div>
+                <div class="perm-features">
+                  <u-checkbox
+                    v-for="feat in menu.features"
+                    :key="feat.id"
+                    class="perm-check"
+                    :model-value="isChecked(feat.full_code)"
+                    :disabled="!isFeatureBindable(feat)"
+                    @change="(on) => toggleFeature(feat, on)"
+                  >
+                    <span>{{ feat.title || feat.code }}</span>
+                    <u-tag v-if="feat.super_admin_only" size="small" type="warning">仅超管</u-tag>
+                  </u-checkbox>
+                </div>
               </div>
             </div>
           </section>
@@ -332,6 +347,25 @@ const remove = bind(async (row: Role) => {
   display: flex;
   flex-direction: column;
   gap: fn.use-var(gap, large);
+}
+
+/* Workspace layer: a quiet caption, then its groups */
+.perm-section + .perm-section {
+  padding-top: fn.use-var(gap, default);
+  border-top: fn.use-var(border);
+}
+
+.perm-section__title {
+  margin: 0 0 fn.use-var(gap, small);
+  font-size: fn.use-var(font-size-assist, small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: fn.use-var(text-color, assist);
+}
+
+.perm-group + .perm-group {
+  margin-top: fn.use-var(gap, small);
 }
 
 .perm-group__title {

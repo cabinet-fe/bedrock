@@ -438,7 +438,7 @@ onUnmounted(stopJobPolling);
         <div class="section-head">
           <h2 class="section-title">开发语言</h2>
           <u-button
-            v-if="hasPermission('ops_dev_environments:create')"
+            v-if="hasPermission('system_dev_environments:create')"
             type="primary"
             @click="openCreateEnv"
           >

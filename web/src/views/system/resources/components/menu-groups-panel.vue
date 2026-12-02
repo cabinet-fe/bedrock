@@ -8,16 +8,18 @@ import {
   UButton,
   UInput,
   UNumberInput,
+  USelect,
   USwitch,
   UTag,
 } from "@veltra/desktop";
 
 import { createMenuGroup, deleteMenuGroup, updateMenuGroup } from "@/api/system";
-import type { MenuGroup } from "@/api/types";
+import type { MenuGroup, MenuWorkspace } from "@/api/types";
 import FormDialog from "@/components/form-dialog";
 import ProTable, { defineProTableColumns } from "@/components/pro-table";
 import { useBusyKey } from "@/composables/use-busy";
 import { usePermission } from "@/composables/use-permission";
+import { WORKSPACE_LABELS, WORKSPACE_OPTIONS } from "@/lib/workspace";
 
 const { hasPermission } = usePermission();
 const { busyKey, bind } = useBusyKey();
@@ -27,6 +29,7 @@ const editing = ref<MenuGroup | null>(null);
 const form = reactive({
   name: "",
   code: "",
+  workspace: "system" as MenuWorkspace,
   route_prefix: "",
   sort_key: 0,
   enabled: true,
@@ -35,14 +38,27 @@ const form = reactive({
 const columns = defineProTableColumns([
   { key: "name", name: "名称" },
   { key: "code", name: "编码" },
+  { key: "workspace", name: "所属板块", width: 140, align: "center" },
   { key: "route_prefix", name: "路由前缀" },
   { key: "sort_key", name: "排序" },
   { key: "enabled", name: "状态", width: 90, align: "center" },
   { key: "action", name: "操作", width: 200, align: "center", fixed: "right" },
 ]);
 
+function workspaceLabel(workspace: MenuWorkspace | undefined): string {
+  return workspace ? (WORKSPACE_LABELS[workspace] ?? workspace) : "—";
+}
+
 function openCreate() {
   editing.value = null;
+  o(form).extend({
+    name: "",
+    code: "",
+    workspace: "system",
+    route_prefix: "",
+    sort_key: 0,
+    enabled: true,
+  });
   dialogOpen.value = true;
 }
 
@@ -91,6 +107,9 @@ const remove = bind(async (row: MenuGroup) => {
           新建分组
         </u-button>
       </template>
+      <template #column:workspace="{ rowData }">
+        {{ workspaceLabel((rowData as MenuGroup).workspace) }}
+      </template>
       <template #column:enabled="{ rowData }">
         <u-tag size="small" :type="(rowData as MenuGroup).enabled ? 'success' : 'warning'">
           {{ (rowData as MenuGroup).enabled ? "启用" : "禁用" }}
@@ -131,6 +150,13 @@ const remove = bind(async (row: MenuGroup) => {
         :disabled="!!editing"
         :rules="{ required: '必填' }"
         placeholder="如 system（不含 .）"
+      />
+      <u-select
+        label="所属板块"
+        field="workspace"
+        :options="WORKSPACE_OPTIONS"
+        :rules="{ required: '必填' }"
+        tips="决定分组内的菜单出现在哪个板块导航与授权树"
       />
       <u-input label="路由前缀" field="route_prefix" placeholder="/system" />
       <u-number-input label="排序" field="sort_key" />

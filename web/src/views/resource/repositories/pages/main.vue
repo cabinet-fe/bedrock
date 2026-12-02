@@ -91,7 +91,7 @@ onMounted(async () => {
     .catch(() => {
       /* Tag options fall back to empty */
     });
-  if (hasPermission("resource_credentials:view") || hasPermission("resource_credentials:use")) {
+  if (hasPermission("system_credentials:view") || hasPermission("system_credentials:use")) {
     try {
       const res = await listCredentials({ page: 1, page_size: 100 });
       credOptions.value = (res.items ?? []).map((c: Credential) => ({
@@ -215,14 +215,14 @@ async function onBatchSyncBranches() {
       </template>
       <template #toolbar>
         <u-button
-          v-if="hasPermission('resource_repositories:update')"
+          v-if="hasPermission('system_repositories:update')"
           :loading="batchBusy"
           @click.prevent="onBatchSyncBranches"
         >
           批量同步分支
         </u-button>
         <u-button
-          v-if="hasPermission('resource_repositories:create')"
+          v-if="hasPermission('system_repositories:create')"
           type="primary"
           @click.prevent="openCreate"
         >
@@ -256,25 +256,25 @@ async function onBatchSyncBranches() {
       <template #column:action="{ rowData }">
         <u-action-group :max="4" :loading="busyKey === (rowData as Repository).id">
           <u-action
-            v-if="hasPermission('resource_repositories:update')"
+            v-if="hasPermission('system_repositories:update')"
             @run="openEdit(rowData as Repository)"
           >
             编辑
           </u-action>
           <u-action
-            v-if="hasPermission('resource_repositories:update')"
+            v-if="hasPermission('system_repositories:update')"
             @run="onSyncBranches(rowData as Repository)"
           >
             同步分支
           </u-action>
           <u-action
-            v-if="hasPermission('resource_repositories:view')"
+            v-if="hasPermission('system_repositories:view')"
             @run="onTest(rowData as Repository)"
           >
             测试
           </u-action>
           <u-action
-            v-if="hasPermission('resource_repositories:delete')"
+            v-if="hasPermission('system_repositories:delete')"
             @run="remove(rowData as Repository)"
           >
             删除

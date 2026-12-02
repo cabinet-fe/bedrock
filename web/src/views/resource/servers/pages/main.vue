@@ -224,7 +224,7 @@ function authLabel(t: string) {
       </template>
       <template #toolbar>
         <u-button
-          v-if="hasPermission('resource_servers:create')"
+          v-if="hasPermission('system_servers:create')"
           type="primary"
           @click.prevent="openCreate"
         >
@@ -244,18 +244,15 @@ function authLabel(t: string) {
       <template #column:action="{ rowData }">
         <u-action-group :max="4" :loading="busyKey === (rowData as Server).id">
           <u-action
-            v-if="hasPermission('resource_servers:update')"
+            v-if="hasPermission('system_servers:update')"
             @run="openEdit(rowData as Server)"
           >
             编辑
           </u-action>
-          <u-action v-if="hasPermission('resource_servers:view')" @run="onTest(rowData as Server)">
+          <u-action v-if="hasPermission('system_servers:view')" @run="onTest(rowData as Server)">
             测试
           </u-action>
-          <u-action
-            v-if="hasPermission('resource_servers:delete')"
-            @run="remove(rowData as Server)"
-          >
+          <u-action v-if="hasPermission('system_servers:delete')" @run="remove(rowData as Server)">
             删除
           </u-action>
         </u-action-group>

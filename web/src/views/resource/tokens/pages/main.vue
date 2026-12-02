@@ -295,7 +295,7 @@ function onDialogClosed() {
     <ProTable ref="table" url="/resource/tokens" pagination :columns="columns">
       <template #toolbar>
         <u-button
-          v-if="hasPermission('resource_tokens:create')"
+          v-if="hasPermission('system_tokens:create')"
           type="primary"
           @click.prevent="openCreate"
         >
@@ -322,19 +322,19 @@ function onDialogClosed() {
       <template #column:action="{ rowData }">
         <u-action-group :max="3" :loading="busyKey === (rowData as PersonalAccessToken).id">
           <u-action
-            v-if="hasPermission('resource_tokens:view')"
+            v-if="hasPermission('system_tokens:view')"
             @run="copyRow(rowData as PersonalAccessToken)"
           >
             复制
           </u-action>
           <u-action
-            v-if="hasPermission('resource_tokens:update')"
+            v-if="hasPermission('system_tokens:update')"
             @run="openEdit(rowData as PersonalAccessToken)"
           >
             编辑
           </u-action>
           <u-action
-            v-if="hasPermission('resource_tokens:delete')"
+            v-if="hasPermission('system_tokens:delete')"
             need-confirm
             type="danger"
             @run="remove(rowData as PersonalAccessToken)"

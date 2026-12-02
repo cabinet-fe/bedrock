@@ -6,6 +6,21 @@ import type { MenuGroupNode, MenuWorkspace } from "@/api/types";
 /** Top-level console sections; `global` holds portal-only menus and is not switchable. */
 export type WorkspaceKey = Exclude<MenuWorkspace, "global">;
 
+/** Display order and labels for every workspace, reused by the group editor and the role tree. */
+export const WORKSPACE_ORDER: MenuWorkspace[] = ["global", "project", "cicd", "system"];
+
+export const WORKSPACE_LABELS: Record<MenuWorkspace, string> = {
+  global: "门户/全局",
+  project: "项目管理",
+  cicd: "CI/CD",
+  system: "系统管理（运维）",
+};
+
+export const WORKSPACE_OPTIONS = WORKSPACE_ORDER.map((value) => ({
+  label: WORKSPACE_LABELS[value],
+  value,
+}));
+
 export interface WorkspaceMeta {
   key: WorkspaceKey;
   title: string;

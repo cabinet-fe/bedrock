@@ -30,6 +30,7 @@ import { useBusyKey } from "@/composables/use-busy";
 import { usePermission } from "@/composables/use-permission";
 import { useAuthStore } from "@/stores/auth";
 import { tagType, type TagType } from "@/lib/tag";
+import { WORKSPACE_LABELS } from "@/lib/workspace";
 
 const TYPE_OPTIONS = [
   { label: "menu", value: "menu" },
@@ -92,8 +93,11 @@ const columns = defineProTableColumns([
   { key: "action", name: "操作", width: 280, align: "center", fixed: "right" },
 ]);
 
+const groupLabel = (g: MenuGroup) =>
+  `${g.name} (${g.code}) · ${WORKSPACE_LABELS[g.workspace] ?? g.workspace}`;
+
 const groupOptions = computed(() =>
-  groups.value.map((g) => ({ label: `${g.name} (${g.code})`, value: g.id })),
+  groups.value.map((g) => ({ label: groupLabel(g), value: g.id })),
 );
 
 const filterGroupOptions = computed(() => [
