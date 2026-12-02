@@ -38,6 +38,9 @@ MENUS="$(json_get "$ME" "len(o.get('data',{}).get('menus') or [])")"
 PERMS="$(json_get "$ME" "len(o.get('data',{}).get('permissions') or [])")"
 echo "auth/me menus=$MENUS permissions=$PERMS"
 [[ "$MENUS" != "0" ]] || { echo "expected non-empty menus from server" >&2; exit 1; }
+MENUS_OK="$(json_get "$ME" \
+  "all(g.get('code') and g.get('workspace') in ('global','project','cicd','system') for g in o['data']['menus'])")"
+[[ "$MENUS_OK" == "True" ]] || { echo "menus missing code/workspace: $ME" >&2; exit 1; }
 
 # Embed injects encryption key into index.html
 INDEX="$(curl -fsS "$BASE/")"

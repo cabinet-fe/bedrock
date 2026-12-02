@@ -46,6 +46,13 @@ AUTH=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
 echo "==> menus / RBAC"
 ME="$(curl -fsS "$BASE/api/v1/auth/me" "${AUTH[@]}")"
 json_get "$ME" "len(o['data']['menus'])" >/dev/null
+MENUS_OK="$(json_get "$ME" \
+  "all(g.get('code') and g.get('workspace') in ('global','project','cicd','system') for g in o['data']['menus'])")"
+[[ "$MENUS_OK" == "True" ]] || { echo "menus missing code/workspace: $ME" >&2; exit 1; }
+CATALOG="$(curl -fsS "$BASE/api/v1/roles/permission-catalog" "${AUTH[@]}")"
+CATALOG_OK="$(json_get "$CATALOG" \
+  "all(g.get('workspace') in ('global','project','cicd','system') for g in o['data']['items'])")"
+[[ "$CATALOG_OK" == "True" ]] || { echo "permission catalog missing workspace" >&2; exit 1; }
 
 echo "==> resource + CI/CD list surfaces"
 for path in \
@@ -89,6 +96,15 @@ curl -fsS -X PUT "$BASE/api/v1/projects/$PROJ_ID/docs/$NODE_ID" "${AUTH[@]}" \
   -d '{"name":"readme.md","kind":"doc","content":"# Smoke v2\n"}' >/dev/null
 DOCS_TREE="$(curl -fsS "$BASE/api/v1/projects/$PROJ_ID/docs" -H "Authorization: Bearer $TOKEN")"
 echo "doc tree ok: $(json_get "$DOCS_TREE" "len(o['data']) > 0")"
+
+echo "==> work-item deep link (notification jump)"
+ISSUE="$(curl -fsS -X POST "$BASE/api/v1/projects/$PROJ_ID/issues" "${AUTH[@]}" \
+  -d '{"type":"bug","title":"smoke deep link"}')"
+ISSUE_ID="$(json_get "$ISSUE" "o['data']['id']")"
+DEEP_ISSUE="$(curl -fsS "$BASE/api/v1/projects/issues/$ISSUE_ID" -H "Authorization: Bearer $TOKEN")"
+DEEP_OK="$(json_get "$DEEP_ISSUE" \
+  "o['data']['project_id'] == $PROJ_ID and o['data']['type'] == 'bug'")"
+[[ "$DEEP_OK" == "True" ]] || { echo "issue deep link mismatch: $DEEP_ISSUE" >&2; exit 1; }
 
 echo "==> AI / PAT surfaces"
 for path in /resource/clis /ai/agents /ai/runs /skills /resource/tokens; do
@@ -145,6 +161,20 @@ MARK_ALL="$(curl -sS -o /tmp/smoke-notif-read.json -w '%{http_code}' -X PUT \
 [[ "$MARK_ALL" == "200" ]] || { echo "mark-all-read failed $MARK_ALL $(cat /tmp/smoke-notif-read.json)" >&2; exit 1; }
 
 # --- harness full chain (fake opencode serve) ---
+
+echo "==> wait for harness serve"
+HARNESS_PASSWORD_FILE="$DATA_DIR/harness/server-password"
+HARNESS_READY=""
+for _ in {1..60}; do
+  if [[ -s "$HARNESS_PASSWORD_FILE" ]] && curl -fsS \
+    -u "opencode:$(cat "$HARNESS_PASSWORD_FILE")" \
+    "http://127.0.0.1:${HARNESS_PORT}/api/info" >/dev/null 2>&1; then
+    HARNESS_READY=1
+    break
+  fi
+  sleep 0.5
+done
+[[ "$HARNESS_READY" == "1" ]] || { echo "harness serve did not become ready" >&2; exit 1; }
 
 echo "==> harness catalogs (fake serve backend)"
 MODELS="$(curl -fsS "$BASE/api/v1/harness/models" "${AUTH[@]}")"

@@ -194,8 +194,8 @@ watch(
 
 function openExternalDocs() {
   if (!projectId.value) return;
-  const sub = docKind.value === "dev" ? "dev-docs" : "docs";
-  window.open(`/project/projects/${projectId.value}/${sub}`, "_blank");
+  const tab = docKind.value === "dev" ? "dev-docs" : "docs";
+  window.open(`/project/projects/${projectId.value}?tab=${tab}`, "_blank");
 }
 </script>
 

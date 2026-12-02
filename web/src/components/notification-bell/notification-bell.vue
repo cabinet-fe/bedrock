@@ -2,19 +2,22 @@
 import { computed, onMounted, onUnmounted, watch } from "vue";
 import type { Component } from "vue";
 import { useRouter } from "vue-router";
-import { Agent, Bell, Build } from "@veltra/icons/normal";
-import { UBadge, UButton, UDropdown, UEmpty, UIcon, UScroll } from "@veltra/desktop";
+import { Agent, Bell, Build, Checklist, Flag, Message, UserAdd } from "@veltra/icons/normal";
+import { message, UBadge, UButton, UDropdown, UEmpty, UIcon, UScroll } from "@veltra/desktop";
 
 import { getAccessToken } from "@/api/http";
+import { getIssueById } from "@/api/projects";
 import { notificationWsUrl } from "@/api/system";
 import type { NotificationItem } from "@/api/types";
 import { useBusy } from "@/composables/use-busy";
 import { formatDateTime } from "@/lib/datetime";
+import { useAiChatStore } from "@/stores/ai-chat";
 import { useAuthStore } from "@/stores/auth";
 import { useNotificationStore } from "@/stores/notification";
 
 const auth = useAuthStore();
 const store = useNotificationStore();
+const aiChat = useAiChatStore();
 const router = useRouter();
 const { busy: markAllBusy, run: runMarkAll } = useBusy();
 
@@ -73,6 +76,30 @@ function connectWs(): void {
   };
 }
 
+async function leaveAiMode(): Promise<void> {
+  if (aiChat.aiModeActive) await aiChat.toggleAiMode(false);
+}
+
+async function openIssue(issueID: number): Promise<void> {
+  try {
+    // The notification only carries the issue id; resolve its project and type first.
+    const issue = await getIssueById(issueID);
+    await leaveAiMode();
+    await router.push({
+      name: "project-detail",
+      params: { id: String(issue.project_id) },
+      query: {
+        tab: issue.type === "bug" ? "bugs" : "requirements",
+        issue_id: String(issue.id),
+      },
+    });
+  } catch (error) {
+    message.error(
+      error instanceof Error ? error.message : "无法打开该工作项，可能已被删除或当前账号无权访问",
+    );
+  }
+}
+
 async function onItemClick(n: NotificationItem): Promise<void> {
   if (!n.is_read) {
     try {
@@ -82,11 +109,17 @@ async function onItemClick(n: NotificationItem): Promise<void> {
     }
   }
   if (n.build_run_id) {
+    await leaveAiMode();
     await router.push({ name: "cicd-build-run-detail", params: { id: String(n.build_run_id) } });
     return;
   }
   if (n.agent_run_id) {
+    await leaveAiMode();
     await router.push({ name: "cicd-agent-run-detail", params: { id: String(n.agent_run_id) } });
+    return;
+  }
+  if (n.issue_id) {
+    await openIssue(n.issue_id);
   }
 }
 
@@ -100,10 +133,14 @@ async function onMarkAll(): Promise<void> {
   });
 }
 
-/** Type → icon: build / agent / other */
+/** Type → icon: build / agent / work-item event / other */
 function iconOf(n: NotificationItem): Component {
   if (n.type.startsWith("build_run_")) return Build;
   if (n.type.startsWith("agent_run_")) return Agent;
+  if (n.type === "issue_assigned") return UserAdd;
+  if (n.type === "issue_status") return Checklist;
+  if (n.type === "issue_comment") return Message;
+  if (n.type.startsWith("issue_")) return Flag;
   return Bell;
 }
 

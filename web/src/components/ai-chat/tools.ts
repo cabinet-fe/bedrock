@@ -139,7 +139,7 @@ export const aiChatTools: ChatTool[] = [
         auth_type: r.auth_type,
         repo_url: r.repo_url,
         branch: r.branches?.[0] || "—",
-        link: "/resource/repositories",
+        link: "/system/repositories",
       }));
 
       return JSON.stringify({
@@ -198,7 +198,7 @@ export const aiChatTools: ChatTool[] = [
         port: s.port,
         os_type: s.os_type || "linux",
         status: s.status,
-        link: "/resource/servers",
+        link: "/system/servers",
       }));
 
       return JSON.stringify({
@@ -255,7 +255,7 @@ export const aiChatTools: ChatTool[] = [
         type: c.type,
         description: c.description || "—",
         updated_at: c.updated_at ? c.updated_at.slice(0, 19).replace("T", " ") : "—",
-        link: "/resource/credentials",
+        link: "/system/credentials",
       }));
 
       return JSON.stringify({
@@ -632,7 +632,7 @@ export const aiChatTools: ChatTool[] = [
         name: a.name,
         description: a.description || "—",
         status: a.enabled ? "已启用" : "已禁用",
-        link: "/ai/agents",
+        link: "/cicd/agents",
       }));
 
       return JSON.stringify({
@@ -709,7 +709,7 @@ export const aiChatTools: ChatTool[] = [
         duration: formatDurationBetween(r.started_at, r.finished_at) || "—",
         created_at: formatDateTime(r.created_at) || "—",
         action: "查看详情",
-        link: `/ai/runs/${r.id}`,
+        link: `/cicd/agent-runs/${r.id}`,
       }));
 
       return JSON.stringify({
@@ -748,8 +748,8 @@ export const aiChatTools: ChatTool[] = [
         run_id: run.id,
         agent_id: run.agent_id,
         status: run.status,
-        link: `/ai/runs/${run.id}`,
-        message: `AI 智能体 #${run.agent_id} 运行任务已成功入队！运行 ID: #${run.id}，当前状态: ${run.status}，详情链接: [/ai/runs/${run.id}](/ai/runs/${run.id})`,
+        link: `/cicd/agent-runs/${run.id}`,
+        message: `AI 智能体 #${run.agent_id} 运行任务已成功入队！运行 ID: #${run.id}，当前状态: ${run.status}，详情链接: [/cicd/agent-runs/${run.id}](/cicd/agent-runs/${run.id})`,
       };
     },
   },
@@ -807,8 +807,8 @@ export const aiChatTools: ChatTool[] = [
       const summaryTree = formatTreeSummary(tree);
       const link =
         kind === "dev"
-          ? `/project/projects/${args.project_id}/dev-docs`
-          : `/project/projects/${args.project_id}/docs`;
+          ? `/project/projects/${args.project_id}?tab=dev-docs`
+          : `/project/projects/${args.project_id}?tab=docs`;
 
       return {
         project_id: args.project_id,

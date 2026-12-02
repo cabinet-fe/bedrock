@@ -5,6 +5,8 @@ import { UIcon, UScroll } from "@veltra/desktop";
 import type { ScrollExposed } from "@veltra/desktop";
 import { Clear, Enter, Search } from "@veltra/icons/normal";
 
+import { useAiChatStore } from "@/stores/ai-chat";
+
 import { highlightParts } from "./helper";
 import type { SearchMenuItem } from "./types";
 import { useMenuSearch } from "./use-menu-search";
@@ -13,6 +15,7 @@ const open = defineModel<boolean>("open", { required: true });
 
 const router = useRouter();
 const route = useRoute();
+const aiChat = useAiChatStore();
 
 const inputRef = ref<HTMLInputElement | null>(null);
 const scrollRef = ref<ScrollExposed | null>(null);
@@ -43,10 +46,12 @@ function closeModal() {
   resetSearch();
 }
 
-function handleSelect(item: SearchMenuItem) {
+async function handleSelect(item: SearchMenuItem) {
   closeModal();
+  // A hit may live in another section; leave AI mode before crossing over.
+  if (aiChat.aiModeActive) await aiChat.toggleAiMode(false);
   if (item.path && item.path !== route.path) {
-    void router.push(item.path);
+    await router.push(item.path);
   }
 }
 

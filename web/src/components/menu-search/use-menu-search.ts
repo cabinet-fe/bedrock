@@ -1,11 +1,18 @@
 import { computed, ref, watch } from "vue";
-import { House } from "@veltra/icons/normal";
+import { House, Setting } from "@veltra/icons/normal";
 
 import type { MenuGroupNode } from "@/api/types";
 import { resolveMenuIcon } from "@/lib/menu-nav";
+import { WORKSPACE_LABELS } from "@/lib/workspace";
 import { useAuthStore } from "@/stores/auth";
 import { MENU_KEYWORDS, calculateScore } from "./helper";
 import type { SearchMenuGroup, SearchMenuItem } from "./types";
+
+/** Group label with the owning section, so cross-section hits stay distinguishable. */
+function searchGroupTitle(group: MenuGroupNode): string {
+  const section = WORKSPACE_LABELS[group.workspace];
+  return group.title === section ? section : `${section} · ${group.title}`;
+}
 
 export function useMenuSearch() {
   const auth = useAuthStore();
@@ -17,17 +24,27 @@ export function useMenuSearch() {
   const allMenuItems = computed<SearchMenuItem[]>(() => {
     const items: SearchMenuItem[] = [];
     const registeredPaths = new Set<string>();
+    const portalGroup = `${WORKSPACE_LABELS.global} · 快捷导航`;
 
-    // Add Home
+    // Top-level pages that have no menu group of their own.
     items.push({
       id: "home",
       title: "首页",
       path: "/",
-      groupTitle: "快捷导航",
+      groupTitle: portalGroup,
       icon: House,
       keywords: MENU_KEYWORDS["/"] ?? [],
     });
+    items.push({
+      id: "profile",
+      title: "个人设置",
+      path: "/profile",
+      groupTitle: portalGroup,
+      icon: Setting,
+      keywords: MENU_KEYWORDS["/profile"] ?? [],
+    });
     registeredPaths.add("/");
+    registeredPaths.add("/profile");
 
     const groups: MenuGroupNode[] = auth.menus ?? [];
     for (const group of groups) {
@@ -39,7 +56,7 @@ export function useMenuSearch() {
           id: child.path,
           title: child.title,
           path: child.path,
-          groupTitle: group.title,
+          groupTitle: searchGroupTitle(group),
           icon: resolveMenuIcon(child.path, child.icon),
           keywords: MENU_KEYWORDS[child.path] ?? [],
         });

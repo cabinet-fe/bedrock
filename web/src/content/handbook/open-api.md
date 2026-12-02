@@ -19,17 +19,17 @@
 
 ## 2. 获取 PAT
 
-页面：资源管理 → 访问令牌 → 创建 / 编辑 / 列表复制。
+页面：系统管理 → 资源管理 → 访问令牌 → 创建 / 编辑 / 列表复制。
 
 也可通过 API 管理（登录 JWT 鉴权，适合自动化）：
 
-| 方法   | 路径                           | 权限                     | 说明                                                   |
-| ------ | ------------------------------ | ------------------------ | ------------------------------------------------------ |
-| GET    | `/resource/tokens`             | `resource_tokens:view`   | 列出本人令牌（分页元数据，含 `copyable`）              |
-| POST   | `/resource/tokens`             | `resource_tokens:create` | 创建，201；`data.token` 明文，`data.metadata` 为元数据 |
-| PUT    | `/resource/tokens/{id}`        | `resource_tokens:update` | 更新名称/scope/过期/吊销；不轮换明文；仅属主           |
-| GET    | `/resource/tokens/{id}/reveal` | `resource_tokens:view`   | 返回 AES-GCM 密文；客户端解密后复制；无密文时 422      |
-| DELETE | `/resource/tokens/{id}`        | `resource_tokens:delete` | 删除                                                   |
+| 方法   | 路径                           | 权限                   | 说明                                                   |
+| ------ | ------------------------------ | ---------------------- | ------------------------------------------------------ |
+| GET    | `/resource/tokens`             | `system_tokens:view`   | 列出本人令牌（分页元数据，含 `copyable`）              |
+| POST   | `/resource/tokens`             | `system_tokens:create` | 创建，201；`data.token` 明文，`data.metadata` 为元数据 |
+| PUT    | `/resource/tokens/{id}`        | `system_tokens:update` | 更新名称/scope/过期/吊销；不轮换明文；仅属主           |
+| GET    | `/resource/tokens/{id}/reveal` | `system_tokens:view`   | 返回 AES-GCM 密文；客户端解密后复制；无密文时 422      |
+| DELETE | `/resource/tokens/{id}`        | `system_tokens:delete` | 删除                                                   |
 
 ```bash
 # 登录换取 JWT（脚本调试可用明文 password；Web 端只发 password_cipher）
@@ -71,7 +71,7 @@ curl -fsS "$HOST/api/v1/resource/tokens/1/reveal" \
 
 缺陷接口的完整端点、查询参数（`assignee` 用户名或用户 ID、`exclude_closed` 未关闭口径）与响应结构以契约 `api/project.md`「缺陷」为准。
 
-以上接口也接受登录 JWT（此时校验 RBAC 权限而非 scope）：`api-runs` 需 `ai_agents:execute`，构建入队需 `cicd_build_jobs:execute`，流水线入队需 `cicd_pipelines:execute`，脚本入队需 `cicd_script_jobs:execute`，`package` 需 `ai_skills:download`，接口文档 `push` 需 `project_docs:create`，`pull` / `export` 需 `project_docs:view`；开发文档对应 `project_dev_docs:*`；项目文档接口另要求项目 ACL。CI/CD 写/执行仍受角色 `data_scope` 约束。缺陷读路径（列表 / 详情 / 活动 / 评论 / 附件）需 `project_bugs:view`，创建 / 评论需 `project_bugs:create`，流转 / 上传附件需 `project_bugs:update`，均另受项目 ACL 约束；项目列表 `GET /projects` JWT 需 `project_projects:view`。
+以上接口也接受登录 JWT（此时校验 RBAC 权限而非 scope）：`api-runs` 需 `cicd_agents:execute`，构建入队需 `cicd_build_jobs:execute`，流水线入队需 `cicd_pipelines:execute`，脚本入队需 `cicd_script_jobs:execute`，`package` 需 `cicd_skills:download`，接口文档 `push` 需 `project_docs:create`，`pull` / `export` 需 `project_docs:view`；开发文档对应 `project_dev_docs:*`；项目文档接口另要求项目 ACL。CI/CD 写/执行仍受角色 `data_scope` 约束。缺陷读路径（列表 / 详情 / 活动 / 评论 / 附件）需 `project_bugs:view`，创建 / 评论需 `project_bugs:create`，流转 / 上传附件需 `project_bugs:update`，均另受项目 ACL 约束；项目列表 `GET /projects` JWT 需 `project_projects:view`。
 
 ## 4. 通用约定
 
@@ -89,9 +89,9 @@ curl -fsS "$HOST/api/v1/resource/tokens/1/reveal" \
 
 - 响应 `202`：`data` 为 AgentRun（`id`、`agent_id`、`trigger_type`、`status`、`user_prompt` 等）。
 - 错误：`400` Agent 未启用或工作区非 `ready`；`401` PAT 无效；`403` scope 不足；`404` Agent 不存在。
-- 运行直接在 Agent 持久根工作区执行，环境注入 `BEDROCK_AGENT_WORKDIR` 与 `BEDROCK_AGENT_OUTPUT`（固定产出目录）；Run 无专属工作区目录。成功且产出非空时平台快照归档 zip，可通过 `GET /ai/runs/{id}/artifact`（需 `ai_runs:view`）下载。
+- 运行直接在 Agent 持久根工作区执行，环境注入 `BEDROCK_AGENT_WORKDIR` 与 `BEDROCK_AGENT_OUTPUT`（固定产出目录）；Run 无专属工作区目录。成功且产出非空时平台快照归档 zip，可通过 `GET /ai/runs/{id}/artifact`（需 `cicd_agent_runs:view`）下载。
 - `user_prompt` 与智能体配置中的 `system_prompt` 一并作为 CLI 提示词；未传时仅使用系统提示词与工作区约束说明。
-- 后续查询：`GET /ai/runs/{id}`（需 `ai_runs:view`）可取回状态、`output_text` 与可选 `artifact_path`。
+- 后续查询：`GET /ai/runs/{id}`（需 `cicd_agent_runs:view`）可取回状态、`output_text` 与可选 `artifact_path`。
 
 ```bash
 curl -fsS -X POST "$HOST/api/v1/ai/agents/1/api-runs" \
@@ -282,6 +282,6 @@ curl -fsS "$HOST/api/v1/projects/my-product/docs/export?api_dir=openapi" \
 RUN_ID=$(curl -fsS -X POST "$HOST/api/v1/ai/agents/1/api-runs" \
   -H "Authorization: Bearer $PAT" | sed -n 's/.*"id":\([0-9]*\).*/\1/p' | head -1)
 
-# 4. 轮询运行状态（需属主具备 ai_runs:view 权限）
+# 4. 轮询运行状态（需属主具备 cicd_agent_runs:view 权限）
 curl -fsS "$HOST/api/v1/ai/runs/$RUN_ID" -H "Authorization: Bearer $PAT"
 ```
