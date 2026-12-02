@@ -9,7 +9,7 @@ import {
   UActionGroup,
   UButton,
   UInput,
-  URadioGroup,
+  USegment,
   USelect,
   UTag,
 } from "@veltra/desktop";
@@ -328,9 +328,9 @@ onMounted(() => {
     </div>
 
     <div class="bugs-panel__toolbar">
-      <u-radio-group
+      <span class="bugs-panel__view-label">视图</span>
+      <u-segment
         v-model="viewMode"
-        type="button"
         size="small"
         :items="[
           { label: '看板', value: 'kanban' },
@@ -465,6 +465,7 @@ onMounted(() => {
 
 <style scoped lang="scss">
 @use "pkg:@veltra/styles/functions" as fn;
+@use "@/lib/surface";
 
 .bugs-panel {
   display: flex;
@@ -476,7 +477,12 @@ onMounted(() => {
 .bugs-panel__toolbar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
+}
+
+.bugs-panel__view-label {
+  font-size: 13px;
+  color: var(--u-text-color-second, #71717a);
 }
 
 .bugs-panel__kanban {
@@ -498,7 +504,7 @@ onMounted(() => {
   padding: 10px 14px;
   border: fn.use-var(border, muted);
   border-radius: fn.use-var(radius, default);
-  background: fn.use-var(bg-color, top);
+  @include surface.glass(top, 70%);
   color: inherit;
   cursor: pointer;
   text-align: left;

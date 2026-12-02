@@ -9,7 +9,7 @@ import {
   UActionGroup,
   UButton,
   UInput,
-  URadioGroup,
+  USegment,
   USelect,
   UTag,
 } from "@veltra/desktop";
@@ -181,15 +181,17 @@ function goToProject(projectId: number) {
 <template>
   <div class="project-bugs-main">
     <div class="bugs-toolbar">
-      <u-radio-group
-        v-model="viewMode"
-        type="button"
-        size="small"
-        :items="[
-          { label: '看板', value: 'kanban' },
-          { label: '表格', value: 'table' },
-        ]"
-      />
+      <div class="bugs-toolbar__view">
+        <span class="bugs-toolbar__view-label">视图</span>
+        <u-segment
+          v-model="viewMode"
+          size="small"
+          :items="[
+            { label: '看板', value: 'kanban' },
+            { label: '表格', value: 'table' },
+          ]"
+        />
+      </div>
       <u-select
         v-model="query.project_id"
         :options="projectOptions"
@@ -344,6 +346,17 @@ function goToProject(projectId: number) {
 
 .bugs-toolbar-spacer {
   flex: 1;
+}
+
+.bugs-toolbar__view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bugs-toolbar__view-label {
+  font-size: 13px;
+  color: fn.use-var(text-color, second);
 }
 
 .bugs-kanban {

@@ -10,8 +10,7 @@ import {
   UEmpty,
   UFilePicker,
   UInput,
-  UNumberInput,
-  URadioGroup,
+  USegment,
   USelect,
   UTag,
   UTextarea,
@@ -29,6 +28,7 @@ import {
   listRequirementAttachments,
   listRequirementComments,
   listRequirementStatuses,
+  listMembers,
   transitionProjectIssueStatus,
   updateRequirement,
   updateRequirementComment,
@@ -91,6 +91,7 @@ const commentText = ref("");
 const editingCommentID = ref<number>();
 const editingCommentText = ref("");
 const requirementStatuses = ref<RequirementStatusOption[]>([]);
+const memberOptions = ref<{ label: string; value: number }[]>([]);
 const form = reactive({
   title: "",
   description: "",
@@ -185,6 +186,18 @@ async function loadRequirementStatuses() {
   } catch (error) {
     requirementStatuses.value = [];
     message.error(error instanceof Error ? error.message : "需求状态加载失败");
+  }
+}
+
+async function loadMembers() {
+  try {
+    const items = await listMembers(props.project.id);
+    memberOptions.value = items.map((m) => ({
+      label: m.display_name ? `${m.display_name} (${m.username})` : m.username || `#${m.user_id}`,
+      value: m.user_id,
+    }));
+  } catch {
+    memberOptions.value = [];
   }
 }
 
@@ -379,6 +392,7 @@ watch(
 
 onMounted(() => {
   void loadRequirementStatuses();
+  void loadMembers();
   void loadBoard();
 });
 </script>
@@ -386,15 +400,17 @@ onMounted(() => {
 <template>
   <section class="panel">
     <div class="panel-toolbar">
-      <u-radio-group
-        v-model="viewMode"
-        type="button"
-        size="small"
-        :items="[
-          { label: '看板', value: 'kanban' },
-          { label: '表格', value: 'table' },
-        ]"
-      />
+      <div class="panel-toolbar__view">
+        <span class="panel-toolbar__view-label">视图</span>
+        <u-segment
+          v-model="viewMode"
+          size="small"
+          :items="[
+            { label: '看板', value: 'kanban' },
+            { label: '表格', value: 'table' },
+          ]"
+        />
+      </div>
       <div class="panel-toolbar-spacer" />
       <u-button v-if="canCreateRequirement" type="primary" @click.prevent="openCreate">
         新建需求
@@ -479,7 +495,7 @@ onMounted(() => {
       :model="form"
       :groups="formGroups"
       label-width="100px"
-      style="width: 640px"
+      style="width: 860px"
       @submit="save"
     >
       <template #group:meta>
@@ -495,7 +511,14 @@ onMounted(() => {
             { label: '紧急', value: 'urgent' },
           ]"
         />
-        <u-number-input label="负责人 ID" field="assignee_id" />
+        <u-select
+          label="负责人"
+          field="assignee_id"
+          :options="memberOptions"
+          clearable
+          filterable
+          placeholder="指派负责人 (可选)"
+        />
         <u-input label="标签" field="tags" />
       </template>
       <template #group:content>
@@ -503,7 +526,7 @@ onMounted(() => {
       </template>
     </FormDialog>
 
-    <u-dialog v-model="detailOpen" :title="selected?.title || '需求详情'" style="width: 760px">
+    <u-dialog v-model="detailOpen" :title="selected?.title || '需求详情'" style="width: 860px">
       <template v-if="selected">
         <p class="description">{{ selected.description || "暂无描述" }}</p>
         <section class="detail-section">
@@ -560,6 +583,15 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+.panel-toolbar__view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel-toolbar__view-label {
+  font-size: 13px;
+  color: var(--u-text-color-second, #71717a);
 }
 .panel-toolbar-spacer {
   flex: 1;
