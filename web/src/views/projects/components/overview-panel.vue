@@ -1,59 +1,32 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { Agent, Build, Books, Layers, Terminal } from "@veltra/icons/normal";
+import { Calendar, Checklist, TriangleAlert } from "@veltra/icons/normal";
 import { UEmpty, UIcon, UTag } from "@veltra/desktop";
 
-import { listRuns } from "@/api/ai";
 import {
-  listBuildJobs,
-  listBuildPipelines,
-  listBuildRuns,
-  listPipelineRuns,
-  listScriptJobs,
-  listScriptRuns,
-} from "@/api/cicd";
-import { listMembers, listRequirements } from "@/api/projects";
-import type { ProductProject, ProjectMember } from "@/api/types";
+  listProjectBugs,
+  listProjectIterations,
+  listMembers,
+  listRequirements,
+} from "@/api/projects";
+import type { ProductProject } from "@/api/types";
 import { usePermission } from "@/composables/use-permission";
-import { formatDateTime, formatDurationBetween, formatDurationMs } from "@/lib/datetime";
-import { JOB_STATUS_TAG, tagType } from "@/lib/tag";
+import { formatDateTime } from "@/lib/datetime";
 
-type StatKey = "build" | "script" | "pipeline" | "requirements";
+type StatKey = "requirements" | "bugs" | "iterations";
 
 type StatCard = {
   key: StatKey;
   label: string;
   total: number | null;
   error: boolean;
-  href?: string;
 };
 
-type TimelineItem = {
-  key: string;
-  type: "build" | "script" | "pipeline" | "ai";
-  name: string;
-  status: string;
-  duration: string;
-  triggeredBy: string;
-  createdAt: string;
-  href: string;
-};
-
-const TYPE_LABEL: Record<TimelineItem["type"], string> = {
-  build: "构建",
-  script: "脚本",
-  pipeline: "流水线",
-  ai: "智能体",
-};
-
-const TYPE_ICON = { build: Build, script: Terminal, pipeline: Layers, ai: Agent };
-
-const STAT_ICON: Record<StatKey, unknown> = {
-  build: Build,
-  script: Terminal,
-  pipeline: Layers,
-  requirements: Books,
+const STAT_ICON = {
+  requirements: Checklist,
+  bugs: TriangleAlert,
+  iterations: Calendar,
 };
 
 const VISIBILITY_LABEL: Record<ProductProject["status"] | string, string> = {
@@ -68,8 +41,6 @@ const { hasPermission } = usePermission();
 
 const loading = ref(true);
 const stats = ref<StatCard[]>([]);
-const timeline = ref<TimelineItem[]>([]);
-const timelineError = ref(false);
 const memberCount = ref<number | null>(null);
 
 const projectTags = computed(() =>
@@ -89,176 +60,49 @@ const headerMeta = computed(() => {
   return items;
 });
 
-function userLabel(u: { username?: string; display_name?: string }): string {
-  if (u.display_name && u.username) return `${u.display_name} (${u.username})`;
-  return u.display_name || u.username || "";
-}
-
 async function settleTotal(
   key: StatKey,
   label: string,
-  href: string,
-  loader: () => Promise<{ total: number }>,
+  loader: () => Promise<number>,
 ): Promise<StatCard> {
   try {
-    const res = await loader();
-    return { key, label, href, total: res.total, error: false };
+    return { key, label, total: await loader(), error: false };
   } catch {
-    return { key, label, href, total: null, error: true };
+    return { key, label, total: null, error: true };
   }
 }
 
 async function loadStats() {
   const tasks: Promise<StatCard>[] = [];
-  if (hasPermission("cicd_build_jobs:view")) {
-    tasks.push(
-      settleTotal("build", "构建任务", "/cicd/build-jobs", () =>
-        listBuildJobs({ project_id: props.project.id, page: 1, page_size: 1 }),
-      ),
-    );
-  }
-  if (hasPermission("cicd_script_jobs:view")) {
-    tasks.push(
-      settleTotal("script", "脚本任务", "/cicd/script-jobs", () =>
-        listScriptJobs({ project_id: props.project.id, page: 1, page_size: 1 }),
-      ),
-    );
-  }
-  if (hasPermission("cicd_pipelines:view")) {
-    tasks.push(
-      settleTotal("pipeline", "流水线", "/cicd/pipelines", () =>
-        listBuildPipelines({ project_id: props.project.id, page: 1, page_size: 1 }),
-      ),
-    );
-  }
   if (hasPermission("project_requirements:view")) {
     tasks.push(
-      settleTotal("requirements", "需求", "/project/requirements", () =>
-        listRequirements(props.project.id, { page: 1, page_size: 1 }),
+      settleTotal(
+        "requirements",
+        "需求",
+        async () =>
+          (await listRequirements(props.project.id, { page: 1, page_size: 1 })).total ?? 0,
+      ),
+    );
+  }
+  if (hasPermission("project_bugs:view")) {
+    tasks.push(
+      settleTotal(
+        "bugs",
+        "缺陷",
+        async () => (await listProjectBugs(props.project.id, { page: 1, page_size: 1 })).total ?? 0,
+      ),
+    );
+  }
+  if (hasPermission("project_projects:view")) {
+    tasks.push(
+      settleTotal(
+        "iterations",
+        "迭代",
+        async () => (await listProjectIterations(props.project.id)).length,
       ),
     );
   }
   stats.value = await Promise.all(tasks);
-}
-
-async function loadTimeline() {
-  const pid = props.project.id;
-  const chunks: TimelineItem[][] = [];
-  let anyOk = false;
-  let anyAttempt = false;
-
-  // Trigger id → username: member list carries username/display_name; falls back to #id on failure
-  const users = new Map<number, string>();
-  try {
-    const members: ProjectMember[] = await listMembers(pid);
-    for (const m of members) users.set(m.user_id, userLabel(m));
-  } catch {
-    /* Trigger falls back to #id when member loading fails */
-  }
-  const who = (id?: number) => (id ? (users.get(id) ?? `#${id}`) : "—");
-
-  async function settleBlock(block: () => Promise<TimelineItem[]>) {
-    anyAttempt = true;
-    try {
-      chunks.push(await block());
-      anyOk = true;
-    } catch {
-      /* Single-block fallback */
-    }
-  }
-
-  const blocks: Promise<void>[] = [];
-
-  if (hasPermission("cicd_build_jobs:view")) {
-    blocks.push(
-      settleBlock(async () => {
-        const [runs, jobs] = await Promise.all([
-          listBuildRuns({ project_id: pid, page: 1, page_size: 5 }),
-          listBuildJobs({ project_id: pid, page: 1, page_size: 100 }),
-        ]);
-        const names = new Map((jobs.items ?? []).map((j) => [j.id, j.name]));
-        return (runs.items ?? []).map((r) => ({
-          key: `build-${r.id}`,
-          type: "build" as const,
-          name: names.get(r.build_job_id) ?? `任务#${r.build_job_id}`,
-          status: r.status,
-          duration: formatDurationMs(r.duration_ms) || "—",
-          triggeredBy: who(r.triggered_by),
-          createdAt: r.created_at,
-          href: `/cicd/build-runs/${r.id}`,
-        }));
-      }),
-    );
-  }
-
-  if (hasPermission("cicd_script_jobs:view")) {
-    blocks.push(
-      settleBlock(async () => {
-        const [runs, jobs] = await Promise.all([
-          listScriptRuns({ project_id: pid, page: 1, page_size: 5 }),
-          listScriptJobs({ project_id: pid, page: 1, page_size: 100 }),
-        ]);
-        const names = new Map((jobs.items ?? []).map((j) => [j.id, j.name]));
-        return (runs.items ?? []).map((r) => ({
-          key: `script-${r.id}`,
-          type: "script" as const,
-          name: names.get(r.script_job_id) ?? `任务#${r.script_job_id}`,
-          status: r.status,
-          duration: formatDurationMs(r.duration_ms) || "—",
-          triggeredBy: who(r.triggered_by),
-          createdAt: r.created_at,
-          href: `/cicd/script-runs/${r.id}`,
-        }));
-      }),
-    );
-  }
-
-  if (hasPermission("cicd_pipelines:view")) {
-    blocks.push(
-      settleBlock(async () => {
-        const [runs, pipes] = await Promise.all([
-          listPipelineRuns({ project_id: pid, page: 1, page_size: 5 }),
-          listBuildPipelines({ project_id: pid, page: 1, page_size: 100 }),
-        ]);
-        const names = new Map((pipes.items ?? []).map((p) => [p.id, p.name]));
-        return (runs.items ?? []).map((r) => ({
-          key: `pipeline-${r.id}`,
-          type: "pipeline" as const,
-          name: names.get(r.build_pipeline_id) ?? `流水线#${r.build_pipeline_id}`,
-          status: r.status,
-          duration: formatDurationBetween(r.started_at, r.finished_at) || "—",
-          triggeredBy: who(r.triggered_by),
-          createdAt: r.created_at,
-          href: `/cicd/pipeline-runs/${r.id}`,
-        }));
-      }),
-    );
-  }
-
-  if (hasPermission("ai_runs:view")) {
-    blocks.push(
-      settleBlock(async () => {
-        // AgentRun.project_id is only written in explicit scenarios like docs_generate; agents themselves do not belong to a project
-        const runs = await listRuns({ project_id: pid, page: 1, page_size: 5 });
-        return (runs.items ?? []).map((r) => ({
-          key: `ai-${r.id}`,
-          type: "ai" as const,
-          name: `智能体#${r.agent_id}`,
-          status: r.status,
-          duration: formatDurationMs(r.duration_ms) || "—",
-          triggeredBy: "—",
-          createdAt: r.created_at,
-          href: `/ai/runs/${r.id}`,
-        }));
-      }),
-    );
-  }
-
-  await Promise.all(blocks);
-  timeline.value = chunks
-    .flat()
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0));
-  timelineError.value = anyAttempt && !anyOk;
 }
 
 async function loadMembers() {
@@ -273,17 +117,13 @@ async function loadMembers() {
 
 onMounted(async () => {
   loading.value = true;
-  await Promise.all([loadStats(), loadTimeline(), loadMembers()]);
+  await Promise.all([loadStats(), loadMembers()]);
   loading.value = false;
 });
 
-function openItem(item: TimelineItem) {
-  void router.push(item.href);
-}
-
+/** Stats open the matching view of this project, never a cross-module path. */
 function openStat(card: StatCard) {
-  if (!card.href) return;
-  void router.push({ path: card.href, query: { project_id: String(props.project.id) } });
+  void router.replace({ query: { tab: card.key } });
 }
 </script>
 
@@ -304,10 +144,10 @@ function openStat(card: StatCard) {
       </div>
     </header>
 
-    <!-- 资源摘要 -->
-    <section v-if="stats.length" class="overview-panel__section">
-      <h3 class="overview-panel__section-title">资源</h3>
-      <div class="overview-panel__stats">
+    <!-- 协作概览：项目自身的工作项统计 -->
+    <section class="overview-panel__section">
+      <h3 class="overview-panel__section-title">协作概览</h3>
+      <div v-if="stats.length" class="overview-panel__stats">
         <button
           v-for="card in stats"
           :key="card.key"
@@ -327,35 +167,9 @@ function openStat(card: StatCard) {
           </span>
         </button>
       </div>
-    </section>
-
-    <!-- 最近运行 -->
-    <section class="overview-panel__section overview-panel__timeline">
-      <h3 class="overview-panel__section-title">最近运行</h3>
-      <div v-if="timelineError" class="overview-panel__timeline-empty">
-        <u-empty text="最近运行加载失败" />
+      <div v-else class="overview-panel__empty">
+        <u-empty text="暂无可展示的工作项" />
       </div>
-      <div v-else-if="!loading && !timeline.length" class="overview-panel__timeline-empty">
-        <u-empty text="暂无运行记录" />
-      </div>
-      <button
-        v-for="item in timeline"
-        :key="item.key"
-        type="button"
-        class="overview-panel__row"
-        @click="openItem(item)"
-      >
-        <span class="overview-panel__type" aria-hidden="true">
-          <u-icon :size="14"><component :is="TYPE_ICON[item.type]" /></u-icon>
-        </span>
-        <span class="overview-panel__name">{{ item.name }}</span>
-        <u-tag size="small" :type="tagType(item.status, JOB_STATUS_TAG)">{{ item.status }}</u-tag>
-        <span class="overview-panel__meta">{{ item.duration }}</span>
-        <span class="overview-panel__meta overview-panel__who">{{ item.triggeredBy }}</span>
-        <span class="overview-panel__meta overview-panel__time">{{
-          formatDateTime(item.createdAt)
-        }}</span>
-      </button>
     </section>
   </div>
 </template>
@@ -492,74 +306,7 @@ function openStat(card: StatCard) {
   color: fn.use-var(text-color, title);
 }
 
-.overview-panel__timeline {
-  flex: 1;
-  min-height: 0;
-}
-
-.overview-panel__row {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto auto auto auto;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-bottom: fn.use-var(border, muted);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.15s ease;
-
-  &:hover {
-    background: fn.use-var(bg-color, hover);
-  }
-
-  &:last-child {
-    border-bottom: 0;
-  }
-}
-
-.overview-panel__type {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: fn.use-var(radius, small);
-  background: color-mix(in srgb, fn.use-var(color, primary) 12%, transparent);
-  color: fn.use-var(color, primary);
-}
-
-.overview-panel__name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-  color: fn.use-var(text-color, main);
-}
-
-.overview-panel__meta {
-  flex-shrink: 0;
-  font-size: 12px;
-  color: fn.use-var(text-color, assist);
-  font-variant-numeric: tabular-nums;
-}
-
-.overview-panel__who {
-  min-width: 0;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.overview-panel__time {
-  white-space: nowrap;
-}
-
-.overview-panel__timeline-empty {
+.overview-panel__empty {
   @include empty.center(120px);
 }
 </style>

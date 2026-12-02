@@ -26,7 +26,7 @@
 - 认证：JWT（access）+ 刷新 Cookie + PAT（Bearer）；RBAC 多角色权限判定
 - 配置：Viper，`BEDROCK_` 前缀环境变量覆盖；`encryption.key`（64 hex，AES-GCM）敏感字段加密
 - 日志：zap，请求带 `request_id`
-- 前端分层：路由顶层挂 `global-layout`（顶栏 + 全局 AI 模式），三大板块各挂 `project-layout` / `cicd-layout` / `system-layout` 薄壳，业务页面只负责自身内容；板块可见性与落地路径由 `web/src/lib/workspace.ts` 依 `auth.menus` 的 `workspace` 计算
+- 前端分层：路由顶层挂 `global-layout`（顶栏 + 全局 AI 模式），三大板块各挂独立布局（`project-layout` 双态空间 / `cicd-layout` 约 60px 窄图标栏 / `system-layout` 类系统设置分栏），业务页面只负责自身内容；`cicd-layout` 的窄栏与 `system-layout` 的左侧分类目录均直接由 `auth.menus` 中对应 `workspace` 的细分组驱动，无独立配置。板块可见性与落地路径由 `web/src/lib/workspace.ts` 依 `auth.menus` 的 `workspace` 计算，其 `WORKSPACE_LABELS` / `WORKSPACE_OPTIONS` 同时供菜单分组维护页（所属板块列与下拉）与角色授权树的板块分层复用
 
 ### 技术栈
 

@@ -34,8 +34,8 @@ bedrock
 │       ├── components/         # 跨页面可复用组件（含 project-select、repo-select）
 │       ├── composables/        # 组合式函数（权限、主题、仪表盘实时状态等）
 │       ├── content/            # 内置手册等 Markdown 内容
-│       ├── layouts/            # 布局分层：全局顶栏壳 + 三大板块布局（project / cicd / system）
-│       ├── lib/                # 纯工具与第三方薄封装（含 workspace 板块元信息与菜单导航映射）
+│       ├── layouts/            # 布局分层：全局顶栏壳 + 三大板块布局（project 双态 / cicd 窄栏 / system 设置分栏）
+│       ├── lib/                # 纯工具与第三方薄封装（含 workspace 板块元信息、板块标签与菜单导航映射）
 │       ├── pages/              # 入口页面：登录、门户首页
 │       ├── router/             # 路由定义（门户 + 三大板块嵌套路由）
 │       ├── stores/             # Pinia 状态
@@ -81,7 +81,7 @@ bedrock
 | ws | `internal/ws` | WebSocket 通道 | ws 包 |
 | pkg | `internal/pkg` | 跨域公共库：加密、分页、响应信封、排序 | `pkg/response.go`、`pkg/crypto.go` |
 | API 契约 | `api/` | HTTP 契约文档（按域拆分） | `api/README.md` |
-| Web 前端 | `web/` | Vue 3 前端（开发态 Vite，生产 embed）；壳层为统一全局顶栏 + 三大板块布局分层（`web/src/layouts/`） | `web/src/layouts/global-layout.vue`、`web/src/router/index.ts`、`web/src/api/http.ts` |
+| Web 前端 | `web/` | Vue 3 前端（开发态 Vite，生产 embed）；壳层为统一全局顶栏 + 三大板块布局分层（`web/src/layouts/`，其中 `cicd-layout.vue` 为按 `auth.menus` 分组渲染的 60px 窄图标栏，`system-layout.vue` 为按 `auth.menus` 细分组驱动的类系统设置分栏） | `web/src/layouts/global-layout.vue`、`web/src/layouts/cicd-layout.vue`、`web/src/layouts/system-layout.vue`、`web/src/router/index.ts`、`web/src/api/http.ts` |
 | 浏览器插件 | `extension/` | Chrome MV3 报单插件：弹窗报缺陷、截图附件、PAT 鉴权 | `extension/manifest.json` |
 | 工程脚本 | `scripts/` | 冒烟测试；`install.sh` 为 bedctl 引导脚本（下载 Go 安装器后转交，保留 v1.x 兼容标记） | `scripts/smoke/*`、`scripts/install.sh` |
 | 文档 | `.agents/docs/` | 产品与技术文档 | `PRD.md`、`DESIGN.md`、`ops-handbook.md`、`release-checklist.md` |

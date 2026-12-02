@@ -242,6 +242,13 @@ function handleIssueView(issue: ProjectIssue) {
   detailDialogOpen.value = true;
 }
 
+/** Work-item deep links: `?issue_id=` (notifications) or the legacy `?bug_id=`. */
+function parseQueryID(raw: unknown): number | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const id = typeof value === "number" ? value : Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+}
+
 async function onBoardTransition(issue: ProjectIssue, status: string) {
   try {
     await transitionProjectIssueStatus(props.project.id, issue.id, { status });
@@ -262,17 +269,22 @@ watch(
   },
 );
 
+function openFromQuery() {
+  const id = parseQueryID(route.query.issue_id) ?? parseQueryID(route.query.bug_id);
+  if (id == null) return;
+  // Same id already on screen: keep the open dialog untouched
+  if (detailDialogOpen.value && detailBugId.value === id) return;
+  detailBugId.value = id;
+  detailDialogOpen.value = true;
+}
+
+watch(() => [route.query.issue_id, route.query.bug_id] as const, openFromQuery);
+
 onMounted(() => {
   void loadBoard();
   void loadStats();
   void repoStore.load();
-  if (route.query.bug_id) {
-    const bId = Number(route.query.bug_id);
-    if (Number.isFinite(bId) && bId > 0) {
-      detailBugId.value = bId;
-      detailDialogOpen.value = true;
-    }
-  }
+  openFromQuery();
 });
 </script>
 

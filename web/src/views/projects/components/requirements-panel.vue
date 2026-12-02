@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import { o } from "@cat-kit/core";
+import { useRoute } from "vue-router";
 import {
   message,
   UAction,
@@ -76,6 +77,7 @@ const props = defineProps<{
 const { hasPermission } = usePermission();
 const { busyKey, bind } = useBusyKey();
 const auth = useAuthStore();
+const route = useRoute();
 const tableRef = useTemplateRef("table");
 const query = reactive({ keyword: "", status: "", priority: "" });
 const viewMode = ref<"kanban" | "table">("kanban");
@@ -371,6 +373,15 @@ function showIssueDetail(issue: ProjectIssue) {
   void showDetail({ id: issue.id } as Requirement);
 }
 
+/** Work-item deep links: `?issue_id=<id>` (notification jump) opens that requirement. */
+function openFromQuery() {
+  const raw = Array.isArray(route.query.issue_id) ? route.query.issue_id[0] : route.query.issue_id;
+  const id = Number(raw);
+  if (!Number.isSafeInteger(id) || id <= 0) return;
+  if (detailOpen.value && selected.value?.id === id) return;
+  void showDetail({ id } as Requirement);
+}
+
 async function onBoardTransition(issue: ProjectIssue, status: string) {
   try {
     await transitionProjectIssueStatus(props.project.id, issue.id, { status });
@@ -390,10 +401,13 @@ watch(
   },
 );
 
+watch(() => route.query.issue_id, openFromQuery);
+
 onMounted(() => {
   void loadRequirementStatuses();
   void loadMembers();
   void loadBoard();
+  openFromQuery();
 });
 </script>
 
