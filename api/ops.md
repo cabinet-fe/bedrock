@@ -1,6 +1,6 @@
 # 运维与仪表盘
 
-仪表盘卡片，以及进程 / 开发环境相关接口。开发环境页同时管理「开发语言」与「智能体 CLI」；CLI 的 HTTP 路径见 [resource.md](resource.md)（权限同为 `ops_dev_environments:*`）。
+仪表盘卡片，以及进程 / 开发环境相关接口。开发环境页同时管理「开发语言」与「智能体 CLI」；CLI 的 HTTP 路径见 [resource.md](resource.md)（权限同为 `system_dev_environments:*`）。
 
 通用约定（信封、分页、认证）见 [.agents/api.md](../.agents/api.md)。
 业务语义与权限模型见 [DESIGN.md](../.agents/docs/DESIGN.md)。
@@ -28,7 +28,7 @@
 
 ### GET /dashboard/agent-run-summary — 智能体运行摘要卡片数据
 
-权限：`ai_runs:view`
+权限：`cicd_agent_runs:view`
 响应 200：data = AgentRunSummary
 错误：403
 
@@ -83,7 +83,7 @@
 
 ### GET /ops/processes — 列出主机进程（仅超管）
 
-权限：`ops_processes:view`
+权限：`system_processes:view`
 查询参数：keyword: string, pid: integer, port: integer, sort: string
 响应 200：data = object
 错误：403
@@ -91,20 +91,20 @@
 
 ### POST /ops/processes/{pid}/kill — 按 PID 结束进程
 
-权限：`ops_processes:execute`
+权限：`system_processes:execute`
 路径参数：pid*: integer
 响应 200：Terminated
 错误：403
 
 ### GET /ops/dev-environments — 列出开发环境
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 响应 200：data = object
 错误：403
 
 ### POST /ops/dev-environments — 创建自定义开发环境
 
-权限：`ops_dev_environments:create`
+权限：`system_dev_environments:create`
 请求：{ name*, executable*, description, detect_script, install_script, upgrade_script, uninstall_script, versions_script, switch_script, default_version }
 响应 201
 错误：403
@@ -112,7 +112,7 @@
 
 ### PUT /ops/dev-environments/{id} — 更新自定义开发环境
 
-权限：`ops_dev_environments:update`
+权限：`system_dev_environments:update`
 路径参数：id*: integer
 请求：{ name*, executable*, description, detect_script, install_script, upgrade_script, uninstall_script, versions_script, switch_script, default_version }
 响应 200：data = DevEnvironment
@@ -120,21 +120,21 @@
 
 ### DELETE /ops/dev-environments/{id} — 删除自定义开发环境
 
-权限：`ops_dev_environments:delete`
+权限：`system_dev_environments:delete`
 路径参数：id*: integer
 响应 200
 错误：403
 
 ### POST /ops/dev-environments/{id}/detect — 检测开发环境
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：id*: integer
 响应 200：data = DevEnvironmentDetectResult
 错误：403
 
 ### GET /ops/dev-environments/{id}/versions — 列出可安装版本
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 路径参数：id*: integer
 响应 200：data = DevEnvironmentVersions
 错误：403
@@ -142,7 +142,7 @@
 
 ### POST /ops/dev-environments/{id}/install — 安装开发环境（异步）
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：id*: integer
 请求：{ version }
 响应 202：data = DevEnvJob
@@ -150,7 +150,7 @@
 
 ### POST /ops/dev-environments/{id}/upgrade — 升级开发环境（异步）
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：id*: integer
 请求：{ version }
 响应 202：data = DevEnvJob
@@ -158,7 +158,7 @@
 
 ### POST /ops/dev-environments/{id}/uninstall — 卸载开发环境（异步）
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：id*: integer
 请求：{ version }
 响应 202：data = DevEnvJob
@@ -166,7 +166,7 @@
 
 ### POST /ops/dev-environments/{id}/switch — 切换开发环境版本（异步）
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：id*: integer
 请求：{ version }
 响应 202：data = DevEnvJob
@@ -174,14 +174,14 @@
 
 ### GET /ops/dev-environments/{id}/sources — 列出安装源
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 路径参数：id*: integer
 响应 200：data = DevEnvInstallSourceList
 错误：403
 
 ### POST /ops/dev-environments/{id}/sources — 添加安装源
 
-权限：`ops_dev_environments:create`
+权限：`system_dev_environments:create`
 路径参数：id*: integer
 请求：{ name*, base_url*, priority*, enabled* }
 响应 201：data = DevEnvInstallSource
@@ -189,7 +189,7 @@
 
 ### PUT /ops/dev-environments/{id}/sources/{sourceId} — 更新安装源
 
-权限：`ops_dev_environments:update`
+权限：`system_dev_environments:update`
 路径参数：id*: integer, sourceId*: integer
 请求：{ name*, base_url*, priority*, enabled* }
 响应 200：data = DevEnvInstallSource
@@ -197,21 +197,21 @@
 
 ### DELETE /ops/dev-environments/{id}/sources/{sourceId} — 删除安装源
 
-权限：`ops_dev_environments:delete`
+权限：`system_dev_environments:delete`
 路径参数：id*: integer, sourceId*: integer
 响应 200
 错误：403
 
 ### POST /ops/dev-environments/{id}/sources/{sourceId}/ping — 探测安装源
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：id*: integer, sourceId*: integer
 响应 200：data = DevEnvInstallSourcePingResult
 错误：403
 
 ### GET /ops/dev-environments/{id}/jobs — 列出开发环境任务
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 路径参数：id*: integer
 查询参数：page: integer, page_size: integer, status: string
 响应 200：data = DevEnvJobPage
@@ -219,21 +219,21 @@
 
 ### GET /ops/dev-environments/{id}/jobs/{jobId} — 获取开发环境任务
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 路径参数：id*: integer, jobId*: integer
 响应 200：data = DevEnvJob
 错误：403
 
 ### GET /ops/dev-environments/{id}/jobs/{jobId}/logs — 获取开发环境任务日志
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 路径参数：id*: integer, jobId*: integer
 响应 200：data = text/plain
 错误：403
 
 ### POST /ops/dev-environments/{id}/jobs/{jobId}/retry — 重试开发环境任务
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：id*: integer, jobId*: integer
 响应 202：data = DevEnvJob
 错误：403

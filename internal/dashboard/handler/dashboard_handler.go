@@ -28,7 +28,7 @@ func (h *DashboardHandler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.Handle
 	g.GET("/layout", h.GetLayout)
 	g.PUT("/layout", h.PutLayout)
 	g.GET("/build-summary", rbacmw.RequirePermission(h.perm, "cicd_build_runs:view"), h.BuildSummary)
-	g.GET("/agent-run-summary", rbacmw.RequirePermission(h.perm, "ai_runs:view"), h.AgentRunSummary)
+	g.GET("/agent-run-summary", rbacmw.RequirePermission(h.perm, "cicd_agent_runs:view"), h.AgentRunSummary)
 	g.GET("/system-info", rbacmw.RequirePermission(h.perm, "dashboard:system_info"), h.SystemInfo)
 	g.GET("/system-status", rbacmw.RequirePermission(h.perm, "dashboard:system_status"), h.SystemStatus)
 	g.GET("/script-run-summary", rbacmw.RequirePermission(h.perm, "cicd_script_runs:view"), h.ScriptRunSummary)

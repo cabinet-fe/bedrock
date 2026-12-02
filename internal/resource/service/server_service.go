@@ -81,7 +81,7 @@ func (s *ServerService) buildServer(id uint, in CreateServerInput, canUseCredent
 	}
 	if in.AgentCredentialID != nil && *in.AgentCredentialID > 0 {
 		if !canUseCredential {
-			return nil, NewForbidden("绑定凭证需要 resource_credentials:use 权限")
+			return nil, NewForbidden("绑定凭证需要 system_credentials:use 权限")
 		}
 		if _, err := s.creds.Get(*in.AgentCredentialID); err != nil {
 			return nil, errorsNew("Agent 凭证不存在")
@@ -168,7 +168,7 @@ func (s *ServerService) Update(id uint, in UpdateServerInput, canUseCredential b
 		existing.AgentCredentialID = nil
 	} else if in.AgentCredentialID != nil {
 		if !credentialIDEqual(prevAgent, in.AgentCredentialID) && !canUseCredential {
-			return nil, NewForbidden("绑定/修改凭证需要 resource_credentials:use 权限")
+			return nil, NewForbidden("绑定/修改凭证需要 system_credentials:use 权限")
 		}
 		if *in.AgentCredentialID == 0 {
 			existing.AgentCredentialID = nil

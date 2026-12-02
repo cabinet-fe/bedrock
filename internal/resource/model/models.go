@@ -43,7 +43,7 @@ func (Repository) TableName() string { return "repositories" }
 // Server is a deploy host.
 // password: AES-GCM in PasswordCipher (API write-only password / has_password).
 // ssh_key: host SSH agent (SSH_AUTH_SOCK); no private key stored.
-// agent: AgentURL + optional AgentCredentialID (requires resource_credentials:use).
+// agent: AgentURL + optional AgentCredentialID (requires system_credentials:use).
 type Server struct {
 	ID                uint      `json:"id" gorm:"primaryKey"`
 	Name              string    `json:"name" gorm:"size:100;not null"`

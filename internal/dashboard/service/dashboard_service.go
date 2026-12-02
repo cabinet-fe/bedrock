@@ -358,7 +358,7 @@ func allowedCards(isSuperAdmin bool, permissions []string) map[string]struct{} {
 	if isSuperAdmin || hasPermission(permissions, "cicd_build_runs:view") {
 		allowed[CardBuildSummary] = struct{}{}
 	}
-	if isSuperAdmin || hasPermission(permissions, "ai_runs:view") {
+	if isSuperAdmin || hasPermission(permissions, "cicd_agent_runs:view") {
 		allowed[CardAgentRunSummary] = struct{}{}
 	}
 	if isSuperAdmin || hasPermission(permissions, "dashboard:system_info") {

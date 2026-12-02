@@ -162,7 +162,7 @@ func TestLayoutUpgradesLegacyJSONWithoutGeometry(t *testing.T) {
 	repo := newDashboardRepository(t)
 	svc := NewDashboardService(repo, "test", time.Now(), []string{"."})
 	permissions := []string{
-		"cicd_build_runs:view", "ai_runs:view",
+		"cicd_build_runs:view", "cicd_agent_runs:view",
 		"dashboard:system_info", "dashboard:system_status",
 	}
 	if err := repo.CreateLayout(&model.Layout{
@@ -231,7 +231,7 @@ func TestDefaultLayoutIncludesGeometry(t *testing.T) {
 	repo := newDashboardRepository(t)
 	svc := NewDashboardService(repo, "test", time.Now(), []string{"."})
 	permissions := []string{
-		"cicd_build_runs:view", "ai_runs:view",
+		"cicd_build_runs:view", "cicd_agent_runs:view",
 		"dashboard:system_info", "dashboard:system_status",
 	}
 	layout, err := svc.GetLayout(10, false, permissions)

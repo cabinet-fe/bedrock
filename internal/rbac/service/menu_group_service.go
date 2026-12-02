@@ -21,6 +21,7 @@ func NewMenuGroupService(groups *repository.MenuGroupRepository) *MenuGroupServi
 type CreateMenuGroupInput struct {
 	Name        string `json:"name"`
 	Code        string `json:"code"`
+	Workspace   string `json:"workspace"`
 	RoutePrefix string `json:"route_prefix"`
 	SortKey     int    `json:"sort_key"`
 	Enabled     *bool  `json:"enabled"`
@@ -35,12 +36,16 @@ func (s *MenuGroupService) Create(in CreateMenuGroupInput) (*model.MenuGroup, er
 	if !rbac.ValidCode(code) {
 		return nil, errors.New("code 不能包含 '.'")
 	}
+	workspace, err := normalizeWorkspace(in.Workspace)
+	if err != nil {
+		return nil, err
+	}
 	enabled := true
 	if in.Enabled != nil {
 		enabled = *in.Enabled
 	}
 	g := &model.MenuGroup{
-		Name: name, Code: code, RoutePrefix: strings.TrimSpace(in.RoutePrefix),
+		Name: name, Code: code, Workspace: workspace, RoutePrefix: strings.TrimSpace(in.RoutePrefix),
 		SortKey: in.SortKey, Enabled: enabled,
 	}
 	if err := s.groups.Create(g); err != nil {
@@ -60,6 +65,7 @@ func (s *MenuGroupService) List() ([]model.MenuGroup, error) {
 type UpdateMenuGroupInput struct {
 	Name        *string `json:"name"`
 	Code        *string `json:"code"`
+	Workspace   *string `json:"workspace"`
 	RoutePrefix *string `json:"route_prefix"`
 	SortKey     *int    `json:"sort_key"`
 	Enabled     *bool   `json:"enabled"`
@@ -87,6 +93,13 @@ func (s *MenuGroupService) Update(id uint, in UpdateMenuGroupInput) (*model.Menu
 		}
 		g.Code = code
 	}
+	if in.Workspace != nil {
+		workspace, err := normalizeWorkspace(*in.Workspace)
+		if err != nil {
+			return nil, err
+		}
+		g.Workspace = workspace
+	}
 	if in.RoutePrefix != nil {
 		g.RoutePrefix = strings.TrimSpace(*in.RoutePrefix)
 	}
@@ -111,4 +124,16 @@ func (s *MenuGroupService) Delete(id uint) error {
 		return errors.New("请先移除分组下的菜单")
 	}
 	return s.groups.Delete(id)
+}
+
+// normalizeWorkspace validates the console section; empty defaults to system.
+func normalizeWorkspace(workspace string) (string, error) {
+	workspace = strings.TrimSpace(workspace)
+	if workspace == "" {
+		return model.WorkspaceSystem, nil
+	}
+	if !model.IsValidWorkspace(workspace) {
+		return "", errors.New("workspace 仅支持 global / project / cicd / system")
+	}
+	return workspace, nil
 }

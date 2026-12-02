@@ -102,8 +102,7 @@ func issueDomain(issueType string) (permPrefix string, view, edit, admin aclCapa
 	return "project_requirements", capRequirementView, capRequirementEdit, capRequirementAdmin
 }
 
-// requireIssueProject verifies the issue exists, belongs to projectID, and
-// the actor holds the type-mapped permission + ACL capability.
+// requireIssueProject verifies the issue exists and belongs to projectID.
 func (s *IssueService) requireIssueProject(actor AccessContext, projectID, issueID uint, action string) (*model.ProjectIssue, *model.ProjectMember, error) {
 	issue, err := s.issueRepo.FindByID(issueID)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -115,6 +114,16 @@ func (s *IssueService) requireIssueProject(actor AccessContext, projectID, issue
 	if issue.ProjectID != projectID {
 		return nil, nil, NewNotFound("工作项不存在")
 	}
+	member, err := s.requireIssueAccess(actor, issue, action)
+	if err != nil {
+		return nil, nil, err
+	}
+	return issue, member, nil
+}
+
+// requireIssueAccess checks the type-mapped permission, the project ACL and
+// the collaborator read scope for an already loaded issue.
+func (s *IssueService) requireIssueAccess(actor AccessContext, issue *model.ProjectIssue, action string) (*model.ProjectMember, error) {
 	permPrefix, viewCap, editCap, adminCap := issueDomain(issue.Type)
 	capability := editCap
 	switch action {
@@ -123,19 +132,19 @@ func (s *IssueService) requireIssueProject(actor AccessContext, projectID, issue
 	case "delete":
 		capability = adminCap
 	}
-	member, err := s.acl.Require(projectID, actor, permPrefix+":"+action, capability)
+	member, err := s.acl.Require(issue.ProjectID, actor, permPrefix+":"+action, capability)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	// Collaborator read scope: member/readonly (and data-scope-self
 	// non-members) can only open issues they created or are assigned to.
 	if action == "view" {
 		if scope := issueReadScope(actor, member); scope != nil &&
 			!issueInvolvesUser(issue.CreatedBy, issue.AssigneeID, *scope) {
-			return nil, nil, NewNotFound("工作项不存在")
+			return nil, NewNotFound("工作项不存在")
 		}
 	}
-	return issue, member, nil
+	return member, nil
 }
 
 // ResolveAssigneeRef resolves an assignee query value (username or user ID).
@@ -313,7 +322,28 @@ func (s *IssueService) GetIssue(actor AccessContext, projectID, issueID uint) (*
 	if err != nil {
 		return nil, err
 	}
-	watching, err := s.issueRepo.IsWatching(issueID, actor.UserID)
+	return s.withWatching(issue, actor)
+}
+
+// GetIssueByID resolves an issue without knowing its project: the type-mapped
+// read permission, project ACL and collaborator read scope still apply. Used by
+// the in-app notification deep link (GET /projects/issues/{issueID}).
+func (s *IssueService) GetIssueByID(actor AccessContext, issueID uint) (*model.ProjectIssue, error) {
+	issue, err := s.issueRepo.FindByID(issueID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, NewNotFound("工作项不存在")
+	}
+	if err != nil {
+		return nil, err
+	}
+	if _, err := s.requireIssueAccess(actor, issue, "view"); err != nil {
+		return nil, err
+	}
+	return s.withWatching(issue, actor)
+}
+
+func (s *IssueService) withWatching(issue *model.ProjectIssue, actor AccessContext) (*model.ProjectIssue, error) {
+	watching, err := s.issueRepo.IsWatching(issue.ID, actor.UserID)
 	if err == nil {
 		issue.Watching = watching
 	}

@@ -64,38 +64,38 @@ func (h *Handler) SetChatCompletionsAuth(mw gin.HandlerFunc) {
 
 func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerFunc) {
 	ai := rg.Group("/ai", authMW)
-	ai.GET("/agents", rbacmw.RequirePermission(h.perm, "ai_agents:view"), h.ListAgents)
-	ai.POST("/agents", rbacmw.RequirePermission(h.perm, "ai_agents:create"), h.CreateAgent)
-	ai.GET("/agents/:id", rbacmw.RequirePermission(h.perm, "ai_agents:view"), h.GetAgent)
-	ai.PUT("/agents/:id", rbacmw.RequirePermission(h.perm, "ai_agents:update"), h.UpdateAgent)
-	ai.DELETE("/agents/:id", rbacmw.RequirePermission(h.perm, "ai_agents:delete"), h.DeleteAgent)
-	ai.GET("/agents/:id/triggers", rbacmw.RequirePermission(h.perm, "ai_agents:view"), h.ListTriggers)
-	ai.POST("/agents/:id/triggers", rbacmw.RequirePermission(h.perm, "ai_agents:update"), h.CreateTrigger)
-	ai.PUT("/agents/:id/triggers/:tid", rbacmw.RequirePermission(h.perm, "ai_agents:update"), h.UpdateTrigger)
-	ai.DELETE("/agents/:id/triggers/:tid", rbacmw.RequirePermission(h.perm, "ai_agents:update"), h.DeleteTrigger)
-	ai.POST("/agents/:id/runs", rbacmw.RequirePermission(h.perm, "ai_agents:execute"), h.ManualRun)
+	ai.GET("/agents", rbacmw.RequirePermission(h.perm, "cicd_agents:view"), h.ListAgents)
+	ai.POST("/agents", rbacmw.RequirePermission(h.perm, "cicd_agents:create"), h.CreateAgent)
+	ai.GET("/agents/:id", rbacmw.RequirePermission(h.perm, "cicd_agents:view"), h.GetAgent)
+	ai.PUT("/agents/:id", rbacmw.RequirePermission(h.perm, "cicd_agents:update"), h.UpdateAgent)
+	ai.DELETE("/agents/:id", rbacmw.RequirePermission(h.perm, "cicd_agents:delete"), h.DeleteAgent)
+	ai.GET("/agents/:id/triggers", rbacmw.RequirePermission(h.perm, "cicd_agents:view"), h.ListTriggers)
+	ai.POST("/agents/:id/triggers", rbacmw.RequirePermission(h.perm, "cicd_agents:update"), h.CreateTrigger)
+	ai.PUT("/agents/:id/triggers/:tid", rbacmw.RequirePermission(h.perm, "cicd_agents:update"), h.UpdateTrigger)
+	ai.DELETE("/agents/:id/triggers/:tid", rbacmw.RequirePermission(h.perm, "cicd_agents:update"), h.DeleteTrigger)
+	ai.POST("/agents/:id/runs", rbacmw.RequirePermission(h.perm, "cicd_agents:execute"), h.ManualRun)
 	// API trigger also accepts PAT scope agents:run (checked in middleware/handler).
 	ai.POST("/agents/:id/api-runs", h.APIRun)
 
-	ai.GET("/models", rbacmw.RequirePermission(h.perm, "ai_agents:view"), h.ListHarnessModels)
-	ai.GET("/agents-defs", rbacmw.RequirePermission(h.perm, "ai_agents:view"), h.ListHarnessAgentDefs)
+	ai.GET("/models", rbacmw.RequirePermission(h.perm, "cicd_agents:view"), h.ListHarnessModels)
+	ai.GET("/agents-defs", rbacmw.RequirePermission(h.perm, "cicd_agents:view"), h.ListHarnessAgentDefs)
 
-	ai.GET("/runs", rbacmw.RequirePermission(h.perm, "ai_runs:view"), h.ListRuns)
-	ai.GET("/runs/:id", rbacmw.RequirePermission(h.perm, "ai_runs:view"), h.GetRun)
-	ai.GET("/runs/:id/artifact", rbacmw.RequirePermission(h.perm, "ai_runs:view"), h.DownloadRunArtifact)
-	ai.POST("/runs/:id/cancel", rbacmw.RequirePermission(h.perm, "ai_agents:execute"), h.CancelRun)
+	ai.GET("/runs", rbacmw.RequirePermission(h.perm, "cicd_agent_runs:view"), h.ListRuns)
+	ai.GET("/runs/:id", rbacmw.RequirePermission(h.perm, "cicd_agent_runs:view"), h.GetRun)
+	ai.GET("/runs/:id/artifact", rbacmw.RequirePermission(h.perm, "cicd_agent_runs:view"), h.DownloadRunArtifact)
+	ai.POST("/runs/:id/cancel", rbacmw.RequirePermission(h.perm, "cicd_agents:execute"), h.CancelRun)
 
-	ai.GET("/providers", rbacmw.RequirePermission(h.perm, "ai_providers:view"), h.ListProviders)
-	ai.POST("/providers", rbacmw.RequirePermission(h.perm, "ai_providers:create"), h.CreateProvider)
-	ai.GET("/providers/:id", rbacmw.RequirePermission(h.perm, "ai_providers:view"), h.GetProvider)
-	ai.PUT("/providers/:id", rbacmw.RequirePermission(h.perm, "ai_providers:update"), h.UpdateProvider)
-	ai.DELETE("/providers/:id", rbacmw.RequirePermission(h.perm, "ai_providers:delete"), h.DeleteProvider)
+	ai.GET("/providers", rbacmw.RequirePermission(h.perm, "system_ai_providers:view"), h.ListProviders)
+	ai.POST("/providers", rbacmw.RequirePermission(h.perm, "system_ai_providers:create"), h.CreateProvider)
+	ai.GET("/providers/:id", rbacmw.RequirePermission(h.perm, "system_ai_providers:view"), h.GetProvider)
+	ai.PUT("/providers/:id", rbacmw.RequirePermission(h.perm, "system_ai_providers:update"), h.UpdateProvider)
+	ai.DELETE("/providers/:id", rbacmw.RequirePermission(h.perm, "system_ai_providers:delete"), h.DeleteProvider)
 
-	ai.GET("/providers/:id/models", rbacmw.RequirePermission(h.perm, "ai_providers:view"), h.ListModels)
-	ai.POST("/providers/:id/models", rbacmw.RequirePermission(h.perm, "ai_providers:create"), h.CreateModel)
-	ai.GET("/providers/:id/models/:mid", rbacmw.RequirePermission(h.perm, "ai_providers:view"), h.GetModel)
-	ai.PUT("/providers/:id/models/:mid", rbacmw.RequirePermission(h.perm, "ai_providers:update"), h.UpdateModel)
-	ai.DELETE("/providers/:id/models/:mid", rbacmw.RequirePermission(h.perm, "ai_providers:delete"), h.DeleteModel)
+	ai.GET("/providers/:id/models", rbacmw.RequirePermission(h.perm, "system_ai_providers:view"), h.ListModels)
+	ai.POST("/providers/:id/models", rbacmw.RequirePermission(h.perm, "system_ai_providers:create"), h.CreateModel)
+	ai.GET("/providers/:id/models/:mid", rbacmw.RequirePermission(h.perm, "system_ai_providers:view"), h.GetModel)
+	ai.PUT("/providers/:id/models/:mid", rbacmw.RequirePermission(h.perm, "system_ai_providers:update"), h.UpdateModel)
+	ai.DELETE("/providers/:id/models/:mid", rbacmw.RequirePermission(h.perm, "system_ai_providers:delete"), h.DeleteModel)
 
 	if h.chat != nil {
 		ai.GET("/chat/sessions", h.chat.ListSessions)
@@ -114,18 +114,18 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerFunc) {
 	}
 
 	skills := rg.Group("/skills", authMW)
-	skills.GET("", rbacmw.RequirePermission(h.perm, "ai_skills:view"), h.ListSkills)
-	skills.POST("", rbacmw.RequirePermission(h.perm, "ai_skills:create"), h.CreateSkill)
-	skills.GET("/:id", rbacmw.RequirePermission(h.perm, "ai_skills:view"), h.GetSkill)
-	skills.PUT("/:id", rbacmw.RequirePermission(h.perm, "ai_skills:update"), h.OverwriteSkill)
-	skills.DELETE("/:id", rbacmw.RequirePermission(h.perm, "ai_skills:delete"), h.DeleteSkill)
+	skills.GET("", rbacmw.RequirePermission(h.perm, "cicd_skills:view"), h.ListSkills)
+	skills.POST("", rbacmw.RequirePermission(h.perm, "cicd_skills:create"), h.CreateSkill)
+	skills.GET("/:id", rbacmw.RequirePermission(h.perm, "cicd_skills:view"), h.GetSkill)
+	skills.PUT("/:id", rbacmw.RequirePermission(h.perm, "cicd_skills:update"), h.OverwriteSkill)
+	skills.DELETE("/:id", rbacmw.RequirePermission(h.perm, "cicd_skills:delete"), h.DeleteSkill)
 	skills.GET("/:id/package", h.DownloadSkill)
-	skills.GET("/:id/files", rbacmw.RequirePermission(h.perm, "ai_skills:view"), h.ListSkillFiles)
-	skills.GET("/:id/files/content", rbacmw.RequirePermission(h.perm, "ai_skills:view"), h.ReadSkillFile)
-	skills.PUT("/:id/files/content", rbacmw.RequirePermission(h.perm, "ai_skills:update"), h.WriteSkillFile)
-	skills.POST("/:id/files", rbacmw.RequirePermission(h.perm, "ai_skills:update"), h.CreateSkillEntry)
-	skills.DELETE("/:id/files", rbacmw.RequirePermission(h.perm, "ai_skills:update"), h.DeleteSkillEntry)
-	skills.POST("/:id/files/rename", rbacmw.RequirePermission(h.perm, "ai_skills:update"), h.RenameSkillEntry)
+	skills.GET("/:id/files", rbacmw.RequirePermission(h.perm, "cicd_skills:view"), h.ListSkillFiles)
+	skills.GET("/:id/files/content", rbacmw.RequirePermission(h.perm, "cicd_skills:view"), h.ReadSkillFile)
+	skills.PUT("/:id/files/content", rbacmw.RequirePermission(h.perm, "cicd_skills:update"), h.WriteSkillFile)
+	skills.POST("/:id/files", rbacmw.RequirePermission(h.perm, "cicd_skills:update"), h.CreateSkillEntry)
+	skills.DELETE("/:id/files", rbacmw.RequirePermission(h.perm, "cicd_skills:update"), h.DeleteSkillEntry)
+	skills.POST("/:id/files/rename", rbacmw.RequirePermission(h.perm, "cicd_skills:update"), h.RenameSkillEntry)
 }
 
 // agentActor resolves the requesting user + data scope for agent-scoped endpoints.
@@ -301,13 +301,13 @@ func (h *Handler) ManualRun(c *gin.Context) {
 }
 
 func (h *Handler) APIRun(c *gin.Context) {
-	// JWT needs ai_agents:execute; PAT needs agents:run scope.
+	// JWT needs cicd_agents:execute; PAT needs agents:run scope.
 	if authmiddleware.IsPAT(c) {
 		if err := authmiddleware.RequirePATScope(c, "agents:run"); err != nil {
 			pkg.Error(c, http.StatusForbidden, "token scope insufficient")
 			return
 		}
-	} else if err := h.perm.CheckAccess(authmiddleware.GetUserID(c), authmiddleware.IsSuperAdmin(c), "ai_agents:execute"); err != nil {
+	} else if err := h.perm.CheckAccess(authmiddleware.GetUserID(c), authmiddleware.IsSuperAdmin(c), "cicd_agents:execute"); err != nil {
 		pkg.Error(c, http.StatusForbidden, "forbidden")
 		return
 	}
@@ -593,7 +593,7 @@ func (h *Handler) DownloadSkill(c *gin.Context) {
 			pkg.Error(c, http.StatusForbidden, "token scope insufficient")
 			return
 		}
-	} else if err := h.perm.CheckAccess(authmiddleware.GetUserID(c), authmiddleware.IsSuperAdmin(c), "ai_skills:download"); err != nil {
+	} else if err := h.perm.CheckAccess(authmiddleware.GetUserID(c), authmiddleware.IsSuperAdmin(c), "cicd_skills:download"); err != nil {
 		pkg.Error(c, http.StatusForbidden, "forbidden")
 		return
 	}

@@ -63,7 +63,7 @@ func setupTestRouter(t *testing.T) (*gin.Engine, *gorm.DB) {
 	}
 	roleSvc := rbacservice.NewRoleService(rbacrepo.NewRoleRepository(gdb), rbacrepo.NewResourceRepository(gdb))
 	providerRole, err := roleSvc.Create("服务商管理", "provider_admin", "", "",
-		[]string{"ai_providers:view", "ai_providers:create", "ai_providers:update", "ai_providers:delete"})
+		[]string{"system_ai_providers:view", "system_ai_providers:create", "system_ai_providers:update", "system_ai_providers:delete"})
 	if err != nil {
 		t.Fatalf("create provider role: %v", err)
 	}

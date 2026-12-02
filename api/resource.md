@@ -9,28 +9,28 @@
 
 ### GET /resource/repositories — 列出代码仓库
 
-权限：`resource_repositories:view`
+权限：`system_repositories:view`
 查询参数：page: integer, page_size: integer, keyword: string, tag: string
 响应 200：data = RepositoryPage
 错误：403
 
 ### POST /resource/repositories — 创建代码仓库
 
-权限：`resource_repositories:create`
+权限：`system_repositories:create`
 请求：{ name*, description, tags, repo_url*, auth_type, credential_id }
 响应 201：data = Repository
 错误：403
 
 ### GET /resource/repositories/{id} — 获取代码仓库
 
-权限：`resource_repositories:view`
+权限：`system_repositories:view`
 路径参数：id*: integer
 响应 200：data = Repository
 错误：404
 
 ### PUT /resource/repositories/{id} — 更新代码仓库
 
-权限：`resource_repositories:update`
+权限：`system_repositories:update`
 路径参数：id*: integer
 请求：{ name, description, tags, repo_url, auth_type, credential_id, clear_credential }
 响应 200：data = Repository
@@ -38,34 +38,34 @@
 
 ### DELETE /resource/repositories/{id} — 删除代码仓库
 
-权限：`resource_repositories:delete`
+权限：`system_repositories:delete`
 路径参数：id*: integer
 响应 200
 错误：409
 
 ### GET /resource/repositories/{id}/branches — 读取分支缓存
 
-权限：`resource_repositories:view`
+权限：`system_repositories:view`
 路径参数：id*: integer
 响应 200：data = `{ items: string[], synced_at: string|null }`
 说明：只读本地缓存；从未同步过则 `items=[]`、`synced_at=null`。不访问远程。
 
 ### POST /resource/repositories/{id}/sync-branches — 同步单仓分支缓存
 
-权限：`resource_repositories:update`
+权限：`system_repositories:update`
 路径参数：id*: integer
 响应 200：data = `{ items: string[], synced_at: string }`
 说明：远程列分支并写入 `branches` / `branches_synced_at` 缓存。
 
 ### POST /resource/repositories/sync-branches — 批量同步分支缓存
 
-权限：`resource_repositories:update`
+权限：`system_repositories:update`
 请求：`{ ids?: integer[] }`（前端勾选后提交；空列表返回空 `items`）
 响应 200：data = `{ items: { id, ok, branch_count?, error?, synced_at? }[] }`
 
 ### POST /resource/repositories/{id}/test — 测试拉取 / 列分支
 
-权限：`resource_repositories:view`
+权限：`system_repositories:view`
 路径参数：id*: integer
 响应 200
 说明：成功时一并刷新分支缓存。
@@ -74,32 +74,32 @@
 
 ### GET /resource/credentials — 列出凭证（仅元数据，不含明文）
 
-权限：`resource_credentials:view`
+权限：`system_credentials:view`
 查询参数：page: integer, page_size: integer, keyword: string
 响应 200：data = CredentialPage
 
 ### POST /resource/credentials — 创建凭证
 
-权限：`resource_credentials:create`
+权限：`system_credentials:create`
 请求：{ name*, type*, username, secret*, passphrase, description }
 响应 201：data = Credential
 
 ### GET /resource/credentials/{id} — 获取凭证元数据
 
-权限：`resource_credentials:view`
+权限：`system_credentials:view`
 路径参数：id*: integer
 响应 200：data = Credential
 
 ### PUT /resource/credentials/{id} — 更新凭证（secret 为空则保留原值）
 
-权限：`resource_credentials:update`
+权限：`system_credentials:update`
 路径参数：id*: integer
 请求：{ name, type, username, secret, passphrase, description }
 响应 200：data = Credential
 
 ### DELETE /resource/credentials/{id} — 删除凭证
 
-权限：`resource_credentials:delete`
+权限：`system_credentials:delete`
 路径参数：id*: integer
 响应 200
 错误：409
@@ -108,26 +108,26 @@
 
 ### GET /resource/servers — 列出服务器
 
-权限：`resource_servers:view`
+权限：`system_servers:view`
 查询参数：page: integer, page_size: integer, keyword: string, tag: string
 响应 200：data = ServerPage
 
 ### POST /resource/servers — 创建服务器
 
-权限：`resource_servers:create`
+权限：`system_servers:create`
 请求：{ name*, host, port, os_type, username, auth_type, password, agent_url, agent_credential_id, description, tags }
-说明：`auth_type` 为 `password` | `ssh_key` | `agent`（旧值 `key`/`ssh_agent` 归一为 `ssh_key`）。`password` 仅写入；`ssh_key` 不存私钥（本机 `SSH_AUTH_SOCK`）；`agent` 使用 `agent_url` + 可选 `agent_credential_id`（需 `resource_credentials:use`）。
+说明：`auth_type` 为 `password` | `ssh_key` | `agent`（旧值 `key`/`ssh_agent` 归一为 `ssh_key`）。`password` 仅写入；`ssh_key` 不存私钥（本机 `SSH_AUTH_SOCK`）；`agent` 使用 `agent_url` + 可选 `agent_credential_id`（需 `system_credentials:use`）。
 响应 201：data = Server
 
 ### GET /resource/servers/{id} — 获取服务器
 
-权限：`resource_servers:view`
+权限：`system_servers:view`
 路径参数：id*: integer
 响应 200：data = Server
 
 ### PUT /resource/servers/{id} — 更新服务器
 
-权限：`resource_servers:update`
+权限：`system_servers:update`
 路径参数：id*: integer
 请求：{ name, host, port, os_type, username, auth_type, password, clear_password, agent_url, agent_credential_id, clear_agent_credential, description, tags }
 说明：`password` 空或省略表示保留；`clear_password=true` 清空已存密码。
@@ -135,91 +135,91 @@
 
 ### DELETE /resource/servers/{id} — 删除服务器
 
-权限：`resource_servers:delete`
+权限：`system_servers:delete`
 路径参数：id*: integer
 响应 200
 错误：409
 
 ### POST /resource/servers/{id}/test — 测试 SSH / Agent 连通性
 
-权限：`resource_servers:view`
+权限：`system_servers:view`
 路径参数：id*: integer
 响应 200
 
 ## AI CLI
 
-运行时管理入口在运维「开发环境」页的「智能体 CLI」区块；无独立菜单。路径仍挂在 `/resource`（模型归属资源域），权限统一为 `ops_dev_environments:*`（仅超管）。
+运行时管理入口在运维「开发环境」页的「智能体 CLI」区块；无独立菜单。路径仍挂在 `/resource`（模型归属资源域），权限统一为 `system_dev_environments:*`（仅超管）。
 
 ### GET /resource/clis — 列出 AI CLI
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 响应 200：data = object
 说明：两套并行 CLI（OpenCode、Reasonix）。与 Bedrock 同 UID 执行，无 OS/容器沙箱。
 
 ### POST /resource/clis/{key}/detect — 检测 AI CLI
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：key*: string
 响应 200：data = CliDetectResult
 
 ### GET /resource/clis/{key}/versions — 列出 AI CLI 可安装版本
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 路径参数：key*: string
 响应 200：data = CliVersions
 说明：通过 `npm view <package> versions --json` 查询（按启用安装源传入 `--registry`）。失败时仍返回 200，`items` 为空并带 `error`，同时提供 npm 版本页 `catalog_url`。
 
 ### POST /resource/clis/{key}/check-update — 检查 AI CLI 更新
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：key*: string
 响应 200：data = CliCheckUpdateResult
 说明：通过 `npm view <package> version` 查询最新版本（按启用安装源传入 `--registry`）。与已安装版本比较后返回是否可更新。未安装时 `update_available` 为 false。
 
 ### POST /resource/clis/{key}/install — 安装 AI CLI
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：key*: string
 请求：{ version }
 响应 200：data = CliExecuteResult
 
 ### POST /resource/clis/{key}/upgrade — 升级 AI CLI
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：key*: string
 请求：{ version }
 响应 200：data = CliExecuteResult
 
 ### POST /resource/clis/{key}/uninstall — 卸载 AI CLI
 
-权限：`ops_dev_environments:execute`
+权限：`system_dev_environments:execute`
 路径参数：key*: string
 响应 200：data = CliExecuteResult
 
 ### GET /resource/cli-sources — 列出 CLI 安装源
 
-权限：`ops_dev_environments:view`
+权限：`system_dev_environments:view`
 查询参数：cli_key: string
 响应 200
 说明：安装源为可选 npm Registry。安装/升级时作为 `npm --registry`；未配置启用源时使用默认 Registry。
 
 ### POST /resource/cli-sources — 创建 CLI 安装源
 
-权限：`ops_dev_environments:create`
+权限：`system_dev_environments:create`
 请求：{ cli_key*, name*, base_url*, priority, enabled }
 响应 201
 说明：`base_url` 为 npm Registry 地址（如 `https://registry.npmjs.org`）。
 
 ### PUT /resource/cli-sources/{id} — 更新 CLI 安装源
 
-权限：`ops_dev_environments:update`
+权限：`system_dev_environments:update`
 路径参数：id*: integer
 请求：{ cli_key*, name*, base_url*, priority, enabled }
 响应 200
 
 ### DELETE /resource/cli-sources/{id} — 删除 CLI 安装源
 
-权限：`ops_dev_environments:delete`
+权限：`system_dev_environments:delete`
 路径参数：id*: integer
 响应 200
 
@@ -229,21 +229,21 @@ PAT 按 `user_id` 隔离：仅能列出/创建/更新/删除本人令牌。Beare
 
 ### GET /resource/tokens — 列出个人访问令牌（元数据）
 
-权限：`resource_tokens:view`
+权限：`system_tokens:view`
 查询：`page`、`page_size`（标准分页）
 响应 200：data = 分页信封（`items`、`total`、`page`、`page_size`、`total_pages`）
 说明：列表不返回明文；`copyable=true` 表示可通过 reveal 取密文并由客户端解密复制。历史仅哈希、无密文的令牌 `copyable=false`。
 
 ### POST /resource/tokens — 创建个人访问令牌
 
-权限：`resource_tokens:create`
+权限：`system_tokens:create`
 请求：{ name*, scopes*, expires_at?, expires_in_days? }
 响应 201：data = PATCreateResponse
 说明：创建响应含明文 `token`；服务端同时存 SHA-256 哈希（鉴权）与 AES-GCM 密文（属主 reveal 返回密文，由客户端解密复制）。明文前缀为 `br_`+hex（不兼容旧 `br_pat_`）。scopes 限于 `skills:read`、`agents:run`、`docs:read`、`docs:write`、`dev_docs:read`、`dev_docs:write`、`builds:run`、`pipelines:run`、`scripts:run`、`bugs:read`、`bugs:write`。过期三选一：都不传 = 永不过期；`expires_in_days` 仅允许 `30` / `90` / `180` / `365`（服务端换算为 UTC 绝对时间写入 `expires_at`）；`expires_at` 为自定义绝对时间且必须晚于当前 UTC。`expires_at` 与 `expires_in_days` 不可同时传。不能替代 HTTPS/TLS。
 
 ### PUT /resource/tokens/{id} — 更新个人访问令牌
 
-权限：`resource_tokens:update`（仅属主）
+权限：`system_tokens:update`（仅属主）
 路径参数：id*: integer
 请求：{ name*, scopes*, expires_at?, expires_in_days?, revoked? }
 响应 200：data = PersonalAccessToken
@@ -251,14 +251,14 @@ PAT 按 `user_id` 隔离：仅能列出/创建/更新/删除本人令牌。Beare
 
 ### GET /resource/tokens/{id}/reveal — 获取个人访问令牌密文
 
-权限：`resource_tokens:view`（仅属主）
+权限：`system_tokens:view`（仅属主）
 路径参数：id*: integer
 响应 200：data = PATRevealResponse
 说明：返回 AES-GCM 密文（`token_cipher`）；前端用与登录相同的 `encryption.key`（`window.__BEDROCK_ENCRYPTION_KEY__` / `VITE_BEDROCK_ENCRYPTION_KEY`）解密后再复制。格式与 `internal/pkg.Encrypt` 一致：`hex(nonce(12) || ciphertext||tag)`。服务端不解密、不返回明文。历史无密文令牌返回 422（无法复制，需删除后重建）。非属主按无效处理。密文/明文均不落审计详情。
 
 ### DELETE /resource/tokens/{id} — 删除个人访问令牌
 
-权限：`resource_tokens:delete`
+权限：`system_tokens:delete`
 路径参数：id*: integer
 响应 200
 

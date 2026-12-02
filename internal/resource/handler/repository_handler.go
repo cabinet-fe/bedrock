@@ -23,21 +23,21 @@ func NewRepositoryHandler(svc *service.RepositoryService, perm *rbacservice.Perm
 
 func (h *RepositoryHandler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerFunc) {
 	g := rg.Group("/resource/repositories", authMW)
-	g.GET("", rbacmw.RequirePermission(h.perm, "resource_repositories:view"), h.List)
-	g.POST("", rbacmw.RequirePermission(h.perm, "resource_repositories:create"), h.Create)
-	g.POST("/sync-branches", rbacmw.RequirePermission(h.perm, "resource_repositories:update"), h.SyncBranchesBatch)
-	g.GET("/:id", rbacmw.RequirePermission(h.perm, "resource_repositories:view"), h.Get)
-	g.PUT("/:id", rbacmw.RequirePermission(h.perm, "resource_repositories:update"), h.Update)
-	g.DELETE("/:id", rbacmw.RequirePermission(h.perm, "resource_repositories:delete"), h.Delete)
-	g.GET("/:id/branches", rbacmw.RequirePermission(h.perm, "resource_repositories:view"), h.Branches)
-	g.POST("/:id/sync-branches", rbacmw.RequirePermission(h.perm, "resource_repositories:update"), h.SyncBranches)
-	g.POST("/:id/test", rbacmw.RequirePermission(h.perm, "resource_repositories:view"), h.Test)
+	g.GET("", rbacmw.RequirePermission(h.perm, "system_repositories:view"), h.List)
+	g.POST("", rbacmw.RequirePermission(h.perm, "system_repositories:create"), h.Create)
+	g.POST("/sync-branches", rbacmw.RequirePermission(h.perm, "system_repositories:update"), h.SyncBranchesBatch)
+	g.GET("/:id", rbacmw.RequirePermission(h.perm, "system_repositories:view"), h.Get)
+	g.PUT("/:id", rbacmw.RequirePermission(h.perm, "system_repositories:update"), h.Update)
+	g.DELETE("/:id", rbacmw.RequirePermission(h.perm, "system_repositories:delete"), h.Delete)
+	g.GET("/:id/branches", rbacmw.RequirePermission(h.perm, "system_repositories:view"), h.Branches)
+	g.POST("/:id/sync-branches", rbacmw.RequirePermission(h.perm, "system_repositories:update"), h.SyncBranches)
+	g.POST("/:id/test", rbacmw.RequirePermission(h.perm, "system_repositories:view"), h.Test)
 }
 
 func (h *RepositoryHandler) canUseCredential(c *gin.Context) bool {
 	userID := authmiddleware.GetUserID(c)
 	isSuper := authmiddleware.IsSuperAdmin(c)
-	return h.perm.CheckAccess(userID, isSuper, "resource_credentials:use") == nil
+	return h.perm.CheckAccess(userID, isSuper, "system_credentials:use") == nil
 }
 
 func (h *RepositoryHandler) List(c *gin.Context) {

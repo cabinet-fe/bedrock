@@ -50,7 +50,7 @@ func (h *WSHandler) HandleAgentRunLogs(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired token"})
 		return
 	}
-	if err := h.perm.CheckAccess(claims.UserID, claims.IsSuperAdmin, "ai_runs:view"); err != nil {
+	if err := h.perm.CheckAccess(claims.UserID, claims.IsSuperAdmin, "cicd_agent_runs:view"); err != nil {
 		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
 		return
 	}

@@ -23,14 +23,14 @@ Agents、运行记录、Skills。
 
 ### GET /ai/agents — 列出 Agents
 
-权限：`ai_agents:view`
+权限：`cicd_agents:view`
 查询参数：page: integer, page_size: integer
 响应 200
 说明：`data_scope=self` 时仅返回自己创建的 Agent。
 
 ### POST /ai/agents — 创建 Agent
 
-权限：`ai_agents:create`
+权限：`cicd_agents:create`
 请求：{ name, description, enabled, system_prompt, skill_ids, repo_bindings, env_vars, output_dir, timeout_sec, model_provider, model_id, reasoning_effort, approval_mode }
 响应 201
 错误：400（含 `model_provider` 与 `model_id` 未同时提供、`reasoning_effort` 未配模型、`approval_mode` 非 `manual|auto`）
@@ -38,14 +38,14 @@ Agents、运行记录、Skills。
 
 ### GET /ai/agents/{id} — 获取 Agent
 
-权限：`ai_agents:view`
+权限：`cicd_agents:view`
 路径参数：id*: integer
 响应 200
 说明：含 `workspace_status`（`pending` | `ready` | `failed`）与 `workspace_error`；`env_vars` 为 `[{key, has_value}]`，不回显明文值。
 
 ### PUT /ai/agents/{id} — 更新 Agent
 
-权限：`ai_agents:update`
+权限：`cicd_agents:update`
 路径参数：id*: integer
 请求：{ name, description, enabled, system_prompt, skill_ids, repo_bindings, env_vars, output_dir, timeout_sec, model_provider, model_id, reasoning_effort, approval_mode }
 响应 200
@@ -53,20 +53,20 @@ Agents、运行记录、Skills。
 
 ### DELETE /ai/agents/{id} — 删除 Agent
 
-权限：`ai_agents:delete`
+权限：`cicd_agents:delete`
 路径参数：id*: integer
 响应 200
 说明：删除 Agent、其触发器与运行记录，并清理 `{workspace}/agents/agent-{id}/` 与 `{artifact_dir}/agent-{id}/`。
 
 ### GET /ai/agents/{id}/triggers — 列出触发器
 
-权限：`ai_agents:view`
+权限：`cicd_agents:view`
 路径参数：id*: integer
 响应 200
 
 ### POST /ai/agents/{id}/triggers — 创建触发器
 
-权限：`ai_agents:update`
+权限：`cicd_agents:update`
 路径参数：id*: integer
 请求：{ type*, enabled, cron_expression, cron_timezone, build_job_id, build_event }
 响应 201
@@ -74,20 +74,20 @@ Agents、运行记录、Skills。
 
 ### PUT /ai/agents/{id}/triggers/{tid} — 更新触发器
 
-权限：`ai_agents:update`
+权限：`cicd_agents:update`
 路径参数：id*: integer, tid*: integer
 请求：{ type*, enabled, cron_expression, cron_timezone, build_job_id, build_event }
 响应 200
 
 ### DELETE /ai/agents/{id}/triggers/{tid} — 删除触发器
 
-权限：`ai_agents:update`
+权限：`cicd_agents:update`
 路径参数：id*: integer, tid*: integer
 响应 200
 
 ### POST /ai/agents/{id}/runs — 手动触发 Agent 运行
 
-权限：`ai_agents:execute`
+权限：`cicd_agents:execute`
 路径参数：id*: integer
 请求：{ user_prompt? }（可空；触发时附加的用户提示词，与智能体 `system_prompt` 一并拼进会话提示词）
 响应 202
@@ -96,23 +96,23 @@ Agents、运行记录、Skills。
 
 ### POST /ai/agents/{id}/api-runs — API 触发 Agent 运行（需 PAT scope）
 
-权限：`ai_agents:execute`
+权限：`cicd_agents:execute`
 路径参数：id*: integer
 请求：{ user_prompt? }（可空；与手动触发相同）
 响应 202
 错误：401 / 403 / 400（工作区未就绪）/ 503（`harness.enabled=false`）
-说明：JWT with `ai_agents:execute` or PAT with scope `agents:run`。请求体可省略。审批模式继承 Agent 配置。
+说明：JWT with `cicd_agents:execute` or PAT with scope `agents:run`。请求体可省略。审批模式继承 Agent 配置。
 
 ### GET /ai/models — 列出 harness 模型目录
 
-权限：`ai_agents:view`
+权限：`cicd_agents:view`
 响应 200：`ModelInfo[]`
 错误：503（`harness.enabled=false` 或会话底座不可用）/ 502（其它上游错误）
 说明：透传 harness 会话底座的模型目录（`[{id, providerID, name?, family?, reasoning_efforts?}]`，按 provider 分组供 Agent 配置页模型选择器使用）。目录锚定在工作区根目录的 `opencode.json`：由启用的「服务商/模型」自动渲染为 `bedrock-p{providerID}` BYOK 提供商（详见 harness.md）；**仅返回 `bedrock-p*` 条目**，不含 opencode 内置或其它宿主机 provider。`model_provider`/`model_id` 保存校验须为 `bedrock-p*`；映射到平台模型的条目附带 `reasoning_efforts`（供 `reasoning_effort` 下拉）。
 
 ### GET /ai/agents-defs — 列出 harness agent 定义目录
 
-权限：`ai_agents:view`
+权限：`cicd_agents:view`
 查询参数：agent_id?: integer（指定 Agent 时透传其工作区目录，含编译产物 `bedrock-*`；缺省为全局目录）
 响应 200：`AgentInfo[]`
 错误：400（无效 agent_id）/ 404（agent 不存在）/ 503 / 502
@@ -120,20 +120,20 @@ Agents、运行记录、Skills。
 
 ### GET /ai/runs — 列出 Agent 运行记录
 
-权限：`ai_runs:view`
+权限：`cicd_agent_runs:view`
 查询参数：page: integer, page_size: integer, agent_id: integer, status: string, project_id: integer
 响应 200
 
 ### GET /ai/runs/{id} — 获取 Agent 运行记录
 
-权限：`ai_runs:view`
+权限：`cicd_agent_runs:view`
 路径参数：id*: integer
 响应 200
 说明：返回状态、日志/文本输出、`work_dir`；harness 执行的 Run 含 `harness_session_id`（可跳转 run 详情会话视图）、`harness_session_status` 与 `final_output`（`output_text` 同值镜像；存量旧 run 无 `harness_session_id`，详情页降级渲染 `output_text`）；成功且已归档时含 `artifact_path` / `artifact_kind`。
 
 ### GET /ai/runs/{id}/artifact — 下载 Agent 运行制品
 
-权限：`ai_runs:view`
+权限：`cicd_agent_runs:view`
 路径参数：id*: integer
 响应 200：文件附件（`Content-Disposition: attachment`）
 错误：404（无制品或文件缺失）
@@ -141,7 +141,7 @@ Agents、运行记录、Skills。
 
 ### POST /ai/runs/{id}/cancel — 取消 Agent 运行
 
-权限：`ai_agents:execute`
+权限：`cicd_agents:execute`
 路径参数：id*: integer
 响应 200：Cancelled
 
@@ -151,14 +151,14 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### GET /skills — 列出 Skills
 
-权限：`ai_skills:view`
+权限：`cicd_skills:view`
 查询参数：page: integer, page_size: integer
 响应 200
 说明：公开 Skill 需 view 权限可见；私有仅创建者可见。
 
 ### POST /skills — 创建 Skill
 
-权限：`ai_skills:create`
+权限：`cicd_skills:create`
 请求：multipart: { name, description, visibility, file* }
 响应 201
 错误：422
@@ -166,41 +166,41 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### GET /skills/{id} — 获取 Skill
 
-权限：`ai_skills:view`
+权限：`cicd_skills:view`
 路径参数：id*: integer
 响应 200
 
 ### PUT /skills/{id} — 覆盖更新 Skill
 
-权限：`ai_skills:update`
+权限：`cicd_skills:update`
 路径参数：id*: integer
 请求：multipart: { name, description, visibility, file* }
 响应 200：Updated
 
 ### DELETE /skills/{id} — 删除 Skill
 
-权限：`ai_skills:delete`
+权限：`cicd_skills:delete`
 路径参数：id*: integer
 响应 200
 
 ### GET /skills/{id}/package — 下载 Skill 包
 
-权限：`ai_skills:download`
+权限：`cicd_skills:download`
 路径参数：id*: integer
 响应 200：data = binary
 错误：401 / 403
-说明：JWT 需 `ai_skills:download`，或 PAT scope `skills:read`。
+说明：JWT 需 `cicd_skills:download`，或 PAT scope `skills:read`。
 
 ### GET /skills/{id}/files — 技能文件树
 
-权限：`ai_skills:view`
+权限：`cicd_skills:view`
 路径参数：id*: integer
 响应 200：`SkillFileNode[]`
 说明：返回工作副本目录树（目录优先、名称排序）。内置与上传技能均可读。首次访问时若工作副本缺失，会从 ZIP 解压到 `{storage.root}/skills/{id}/`。
 
 ### GET /skills/{id}/files/content — 读取技能文件
 
-权限：`ai_skills:view`
+权限：`cicd_skills:view`
 路径参数：id*: integer
 查询参数：path*: string（相对技能根，禁止 `..`）
 响应 200：`SkillFileContent`
@@ -209,7 +209,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### PUT /skills/{id}/files/content — 写入技能文件
 
-权限：`ai_skills:update`
+权限：`cicd_skills:update`
 路径参数：id*: integer
 请求：`{ path*, content }`
 响应 200：`SkillFileContent`
@@ -218,7 +218,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### POST /skills/{id}/files — 新建文件或目录
 
-权限：`ai_skills:update`
+权限：`cicd_skills:update`
 路径参数：id*: integer
 请求：`{ path*, kind*: 'file' | 'dir', content? }`
 响应 201：`SkillFileNode`
@@ -227,7 +227,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### DELETE /skills/{id}/files — 删除文件或目录
 
-权限：`ai_skills:update`
+权限：`cicd_skills:update`
 路径参数：id*: integer
 查询参数：path*: string
 响应 200：`{ deleted: true }`
@@ -236,7 +236,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### POST /skills/{id}/files/rename — 重命名/移动
 
-权限：`ai_skills:update`
+权限：`cicd_skills:update`
 路径参数：id*: integer
 请求：`{ from_path*, to_path* }`
 响应 200：`SkillFileNode`
@@ -249,14 +249,14 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### GET /ai/providers — 列出服务商
 
-权限：`ai_providers:view`
+权限：`system_ai_providers:view`
 查询参数：page: integer, page_size: integer
 响应 200
 说明：不回显明文 API Key，仅回显 `has_api_key`。
 
 ### POST /ai/providers — 创建服务商
 
-权限：`ai_providers:create`
+权限：`system_ai_providers:create`
 请求：{ name*, api_url*, api_key?, enabled?, notes? }
 响应 201
 错误：400
@@ -264,7 +264,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### GET /ai/providers/{id} — 获取服务商
 
-权限：`ai_providers:view`
+权限：`system_ai_providers:view`
 路径参数：id*: integer
 响应 200
 错误：404
@@ -272,7 +272,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### PUT /ai/providers/{id} — 更新服务商
 
-权限：`ai_providers:update`
+权限：`system_ai_providers:update`
 路径参数：id*: integer
 请求：{ name?, api_url?, api_key?, enabled?, notes? }
 响应 200
@@ -281,7 +281,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### DELETE /ai/providers/{id} — 删除服务商
 
-权限：`ai_providers:delete`
+权限：`system_ai_providers:delete`
 路径参数：id*: integer
 响应 200：`{ deleted: true }`
 错误：404
@@ -289,7 +289,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### GET /ai/providers/{id}/models — 列出服务商模型
 
-权限：`ai_providers:view`
+权限：`system_ai_providers:view`
 路径参数：id*: integer
 查询参数：page: integer, page_size: integer
 响应 200
@@ -297,7 +297,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### POST /ai/providers/{id}/models — 创建模型
 
-权限：`ai_providers:create`
+权限：`system_ai_providers:create`
 路径参数：id*: integer
 请求：{ name*, model_id*, enabled?, sort_order?, reasoning_efforts?, default_params?, notes? }
 响应 201
@@ -306,14 +306,14 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### GET /ai/providers/{id}/models/{mid} — 获取模型详情
 
-权限：`ai_providers:view`
+权限：`system_ai_providers:view`
 路径参数：id*: integer, mid*: integer
 响应 200
 错误：404
 
 ### PUT /ai/providers/{id}/models/{mid} — 更新模型
 
-权限：`ai_providers:update`
+权限：`system_ai_providers:update`
 路径参数：id*: integer, mid*: integer
 请求：{ name?, model_id?, enabled?, sort_order?, reasoning_efforts?, default_params?, notes? }
 响应 200
@@ -322,7 +322,7 @@ Skills 为跨项目复用的能力包，由 Agent 引用，**不**归属产品�
 
 ### DELETE /ai/providers/{id}/models/{mid} — 删除模型
 
-权限：`ai_providers:delete`
+权限：`system_ai_providers:delete`
 路径参数：id*: integer, mid*: integer
 响应 200：`{ deleted: true }`
 错误：404

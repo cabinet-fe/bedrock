@@ -11,6 +11,7 @@
 - **运维**：进程管理、开发环境（Go/Node/Java/Python 等）；写操作仅超级管理员
 - **系统管理**：用户、多角色 RBAC、字典、操作日志；仪表盘卡片与菜单受 RBAC 约束
 
+信息架构：控制台收敛为「门户首页 + 三大板块（项目管理 / CI/CD / 系统管理）」，跨板块的仪表盘、操作手册与全局 AI 对话归 `global`。RBAC 菜单分组带 `workspace`（`global` | `project` | `cicd` | `system`）标记所属板块，供前端按板块裁剪导航与授权树；权限 `full_code` 按板块前缀命名（`project_*` / `cicd_*` / `system_*`），跨板块的 `dashboard:*`、`handbook:*`、`harness_chat:*` 保留原前缀。
 
 ## 技术架构
 

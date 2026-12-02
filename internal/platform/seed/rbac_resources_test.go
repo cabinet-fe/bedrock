@@ -316,6 +316,68 @@ func TestEnsureRBACResources_HarnessChat(t *testing.T) {
 	}
 }
 
+func TestEnsureRBACResources_WorkspaceSections(t *testing.T) {
+	gdb, err := db.Open(&config.DatabaseConfig{
+		Driver: "sqlite",
+		Path:   filepath.Join(t.TempDir(), "seed_workspace.sqlite"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := migration.Up(context.Background(), gdb, migration.Driver("sqlite")); err != nil {
+		t.Fatal(err)
+	}
+	if err := seed.EnsureRBACResources(gdb); err != nil {
+		t.Fatal(err)
+	}
+
+	workspaces := map[string]string{}
+	var groups []rbacmodel.MenuGroup
+	if err := gdb.Order("sort_key ASC, id ASC").Find(&groups).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, group := range groups {
+		if !rbacmodel.IsValidWorkspace(group.Workspace) {
+			t.Fatalf("seeded group %s has invalid workspace %q", group.Code, group.Workspace)
+		}
+		workspaces[group.Code] = group.Workspace
+	}
+	for code, want := range map[string]string{
+		"overview":        rbacmodel.WorkspaceGlobal,
+		"project":         rbacmodel.WorkspaceProject,
+		"cicd_delivery":   rbacmodel.WorkspaceCicd,
+		"cicd_ai":         rbacmodel.WorkspaceCicd,
+		"system_ops":      rbacmodel.WorkspaceSystem,
+		"system_resource": rbacmodel.WorkspaceSystem,
+		"system_ai":       rbacmodel.WorkspaceSystem,
+		"system":          rbacmodel.WorkspaceSystem,
+	} {
+		if got := workspaces[code]; got != want {
+			t.Fatalf("group %s workspace = %q, want %q", code, got, want)
+		}
+	}
+
+	// Renamed menus land under their new section groups with new routes.
+	var menu rbacmodel.RbacResource
+	if err := gdb.Where("full_code = ? AND type = ?", "cicd_skills", rbacmodel.ResourceTypeMenu).First(&menu).Error; err != nil {
+		t.Fatalf("cicd_skills menu missing: %v", err)
+	}
+	if menu.Route != "/cicd/skills" || menu.Title != "技能库" {
+		t.Fatalf("cicd_skills route/title = %q/%q", menu.Route, menu.Title)
+	}
+	var aiConfig rbacmodel.MenuGroup
+	if err := gdb.Where("code = ?", "system_ai").First(&aiConfig).Error; err != nil {
+		t.Fatal(err)
+	}
+	var provider rbacmodel.RbacResource
+	if err := gdb.Where("full_code = ? AND type = ?", "system_ai_providers", rbacmodel.ResourceTypeMenu).First(&provider).Error; err != nil {
+		t.Fatalf("system_ai_providers menu missing: %v", err)
+	}
+	if provider.GroupID == nil || *provider.GroupID != aiConfig.ID {
+		t.Fatalf("system_ai_providers group = %v, want system_ai (%d)", provider.GroupID, aiConfig.ID)
+	}
+}
+
 func TestEnsureRBACResources_RetiredSiteLinksRemoved(t *testing.T) {
 	gdb, err := db.Open(&config.DatabaseConfig{
 		Driver: "sqlite",
@@ -342,7 +404,7 @@ func TestEnsureRBACResources_RetiredSiteLinksRemoved(t *testing.T) {
 		t.Fatal("site_links table should be dropped")
 	}
 
-	for _, code := range []string{"dashboard", "handbook", "ops_processes", "ops_dev_environments"} {
+	for _, code := range []string{"dashboard", "handbook", "system_processes", "system_dev_environments"} {
 		var res rbacmodel.RbacResource
 		if err := gdb.Where("full_code = ?", code).First(&res).Error; err != nil {
 			t.Fatal(err)

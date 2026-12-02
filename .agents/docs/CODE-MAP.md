@@ -9,7 +9,7 @@ bedrock
 │   ├── agent/                  # Deploy Agent（远端部署执行）
 │   └── bedctl/                 # 安装/更新器 CLI（逻辑在 internal/bedctl）
 ├── internal/                   # 后端业务与基础设施（Go）
-│   ├── platform/               # 配置、DB、migration、seed、健康检查
+│   ├── platform/               # 配置、DB、migration（含板块/权限重命名迁移）、seed、健康检查
 │   ├── middleware/             # Gin 中间件（CORS 等）
 │   ├── auth/                   # 登录、JWT / PAT、当前用户
 │   ├── rbac/                   # 角色与权限判定
@@ -65,14 +65,14 @@ bedrock
 | platform | `internal/platform` | 配置（Viper）、DB 连接、版本化 migration、seed、健康检查 | `platform/config`、`platform/db` |
 | middleware | `internal/middleware` | Gin 中间件（CORS 等） | `middleware/cors.go` |
 | auth | `internal/auth` | 登录、JWT / PAT、当前用户 | `auth/handler.RegisterRoutes` |
-| rbac | `internal/rbac` | 角色与权限判定 | `rbac/handler.RegisterRoutes` |
+| rbac | `internal/rbac` | 角色与权限判定；菜单分组（`menu_groups.workspace` 标记归属板块 global/project/cicd/system）驱动登录返回的两层导航与授权树 | `rbac/handler.RegisterRoutes` |
 | system | `internal/system` | 用户、角色、字典、操作日志、通知、权限资源、系统备份与恢复、邮件 SMTP 配置 | `system/handler.RegisterRoutes` |
 | resource | `internal/resource` | 仓库、服务器、凭证、访问令牌等资源 | resource handler |
 | cicd | `internal/cicd` | 构建任务/脚本任务/构建运行/流水线/Webhook API | `cicd/handler.RegisterRoutes` |
 | engine | `internal/engine` | 流水线执行引擎（调度、构建、分发） | `engine/pipeline_distribute.go` 等 |
 | deployer | `internal/deployer` | 部署传输（SSH / rsync / SFTP / local / agent） | deployer 包 |
-| ops | `internal/ops` | 进程管理、开发环境 | ops handler |
-| project | `internal/project` | 项目、成员、统一工作项（project_issues：需求/缺陷/任务，含评论/附件/字段级活动/关注者）、看板（终态默认不入板）、迭代与燃尽、文档；旧 `/bugs`、`/requirements` 路径为兼容别名（repository 层 type 固定 facade） | `project/handler.RegisterRoutes`、`issue_handler.RegisterRoutes` |
+| ops | `internal/ops` | 进程管理、开发环境（API 路径仍在 `/api/v1/ops/*`，权限码已归入 `system_*` 板块前缀） | ops handler |
+| project | `internal/project` | 项目、成员、统一工作项（project_issues：需求/缺陷/任务，含评论/附件/字段级活动/关注者）、看板（终态默认不入板）、迭代与燃尽、文档；旧 `/bugs`、`/requirements` 路径为兼容别名（repository 层 type 固定 facade）；`GET /projects/issues/{issueID}` 供通知跨板块跳转按工作项类型解析权限与项目 ACL | `project/handler.RegisterRoutes`、`issue_handler.RegisterRoutes` |
 | ai | `internal/ai` | AI Agent / Skill / Run / 服务商与模型 / 对话；Agent 运行经 harness 会话执行（run↔会话状态机 / interrupt / final_output / 模型与 agent 定义目录透传，`harness.enabled=false` 时执行类端点 503，不回退 CLI）；BYOK：启用的服务商/模型渲染为各会话目录 `opencode.json`（`HarnessConfigService`，提供商 id `bedrock-p*`，baseURL 指向本机 ChatProxy + loopback token，agent 默认推理强度写模型 settings，CRUD 后刷新根锚点） | `ai/handler.RegisterRoutes` |
 | harness | `internal/harness` | 会话底座：Provider 接口与统一帧模型、opencode 2.x 适配器（REST + SSE 总线，wire 契约按 2.x golden spec 锁定；探活 `/api/info`、wait 走 experimental 路由、question 映射 form 体系、归档走 archived-boolean PATCH）、serve 进程托管（127.0.0.1 / 随机密码持久化 / `OPENCODE_PASSWORD` 双写 + 禁用免费模型回退 / 启动预检清理残留与外来占用 / 探活重启 + 2.x 版本闸门 / 快速崩溃指数退避 / degraded）、会话服务（CRUD 透传 / 懒恢复 / 归档上限 / `CreateAgentSession` 内部入口 / 用户聊天会话入口 / 目录配置 prep + 默认模型防冷启动回退）、agent 定义编译（`bedrock-*.md` v2 frontmatter 原子写 + 对账清理）、BYOK 工作区配置渲染（`opencode.json` v2 schema 原子写 / 空目录清理）与技能注入（`.agents/skills/` 规范化同步）、流桥（单事件流去重 / 统一帧分发 / pending 审批提问 + TTL / auto 自动应答 / ring buffer 200 / execution.* 终态直落 idle·error + active 探测兜底合成 idle + 连接空闲快照）、REST `/api/v1/harness/*` + WS `/ws/harness/sessions/:id/events`（应答审计落库，`harness.enabled=false` 时 503） | `harness/process.go`、`harness/provider`、`harness/provider/oc`、`harness/service`、`harness/handler` |
 | dashboard | `internal/dashboard` | 仪表盘聚合数据 | `dashboard/handler.RegisterRoutes` |

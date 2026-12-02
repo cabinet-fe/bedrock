@@ -76,11 +76,11 @@ func TestResolvePermissionsRoleUnion(t *testing.T) {
 	}
 
 	roleA, err := roles.Create("A", "role_a", "", "",
-		[]string{"system_users:view", "resource_repositories:view"})
+		[]string{"system_users:view", "system_repositories:view"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	roleB, err := roles.Create("B", "role_b", "", "", []string{"resource_repositories:create"})
+	roleB, err := roles.Create("B", "role_b", "", "", []string{"system_repositories:create"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func TestResolvePermissionsRoleUnion(t *testing.T) {
 	}
 	set := rbac.ToSet(codes)
 	for _, want := range []string{
-		"system_users:view", "resource_repositories:view", "resource_repositories:create",
+		"system_users:view", "system_repositories:view", "system_repositories:create",
 	} {
 		if !rbac.HasPermission(set, want) {
 			t.Fatalf("missing %s in %v", want, codes)
@@ -245,7 +245,7 @@ func TestSuperAdminOnlyGate(t *testing.T) {
 	}
 
 	if _, err := roles.Create("Ops", "ops_role", "", "",
-		[]string{"ops_processes:view", "ops_dev_environments:execute"}); err != nil {
+		[]string{"system_processes:view", "system_dev_environments:execute"}); err != nil {
 		t.Fatal(err)
 	}
 	all, _, err := roles.List(pkg.ListQuery{Page: 1, PageSize: 10})
@@ -273,7 +273,7 @@ func TestSuperAdminOnlyGate(t *testing.T) {
 			t.Fatalf("ops permission leaked without binding: %s", c)
 		}
 	}
-	if err := perm.CheckAccess(u.ID, false, "ops_processes:view"); err == nil || !service.IsForbidden(err) {
+	if err := perm.CheckAccess(u.ID, false, "system_processes:view"); err == nil || !service.IsForbidden(err) {
 		t.Fatalf("expected 403 without binding, got %v", err)
 	}
 	if err := perm.CheckAccess(u.ID, false, "dashboard:system_info"); err == nil || !service.IsForbidden(err) {
@@ -283,10 +283,10 @@ func TestSuperAdminOnlyGate(t *testing.T) {
 	if err := roles.SetUserRoles(u.ID, []uint{opsRoleID}); err != nil {
 		t.Fatal(err)
 	}
-	if err := perm.CheckAccess(u.ID, false, "ops_processes:view"); err != nil {
+	if err := perm.CheckAccess(u.ID, false, "system_processes:view"); err != nil {
 		t.Fatalf("ops should pass via bound role: %v", err)
 	}
-	if err := perm.CheckAccess(1, true, "ops_processes:view"); err != nil {
+	if err := perm.CheckAccess(1, true, "system_processes:view"); err != nil {
 		t.Fatalf("super-admin should pass ops: %v", err)
 	}
 }
@@ -534,23 +534,23 @@ func TestBuiltinRoleMatrix(t *testing.T) {
 			code: model.RoleCodeDeveloper,
 			granted: []string{
 				"dashboard:view", "cicd_build_jobs:execute", "project_bugs:delete",
-				"ai_agents:execute", "resource_repositories:create", "project_requirements:delete",
+				"cicd_agents:execute", "system_repositories:create", "project_requirements:delete",
 			},
-			denied: []string{"system_users:view", "ops_processes:view", "project_projects:manage_all"},
+			denied: []string{"system_users:view", "system_processes:view", "project_projects:manage_all"},
 		},
 		{
 			code: model.RoleCodeTester,
 			granted: []string{
 				"project_bugs:delete", "cicd_build_jobs:execute", "cicd_pipelines:view",
-				"project_requirements:update", "ai_agents:execute",
+				"project_requirements:update", "cicd_agents:execute",
 			},
-			denied: []string{"cicd_build_jobs:create", "system_users:view", "ops_dev_environments:view", "project_projects:create"},
+			denied: []string{"cicd_build_jobs:create", "system_users:view", "system_dev_environments:view", "project_projects:create"},
 		},
 		{
 			code: model.RoleCodeOps,
 			granted: []string{
-				"ops_processes:execute", "ops_dev_environments:delete", "resource_servers:delete",
-				"resource_credentials:use", "system_backup:restore", "cicd_pipelines:execute",
+				"system_processes:execute", "system_dev_environments:delete", "system_servers:delete",
+				"system_credentials:use", "system_backup:restore", "cicd_pipelines:execute",
 			},
 			denied: []string{"system_users:view", "project_bugs:delete", "dashboard:agent_run_summary"},
 		},
@@ -558,7 +558,7 @@ func TestBuiltinRoleMatrix(t *testing.T) {
 			code: model.RoleCodeImplementer,
 			granted: []string{
 				"cicd_build_runs:view", "project_bugs:update", "project_dev_docs:update",
-				"resource_credentials:use",
+				"system_credentials:use",
 			},
 			denied: []string{"cicd_build_jobs:execute", "project_projects:create", "system_users:view"},
 		},
@@ -566,9 +566,9 @@ func TestBuiltinRoleMatrix(t *testing.T) {
 			code: model.RoleCodeProduct,
 			granted: []string{
 				"project_requirements:delete", "project_projects:create", "project_bugs:update",
-				"ai_agents:execute",
+				"cicd_agents:execute",
 			},
-			denied: []string{"cicd_build_jobs:view", "resource_servers:view", "system_roles:view", "project_projects:view_all"},
+			denied: []string{"cicd_build_jobs:view", "system_servers:view", "system_roles:view", "project_projects:view_all"},
 		},
 	}
 	for _, tc := range cases {
@@ -591,6 +591,128 @@ func TestBuiltinRoleMatrix(t *testing.T) {
 			if err := perm.CheckAccess(u.ID, false, p); err == nil || !service.IsForbidden(err) {
 				t.Fatalf("%s should deny %s, got %v", tc.code, p, err)
 			}
+		}
+	}
+}
+
+func TestMenuGroupWorkspaceValidation(t *testing.T) {
+	gdb, err := db.Open(&config.DatabaseConfig{
+		Driver: "sqlite",
+		Path:   filepath.Join(t.TempDir(), "menu_group_workspace.sqlite"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		sqlDB, _ := gdb.DB()
+		if sqlDB != nil {
+			_ = sqlDB.Close()
+		}
+	})
+	if err := migration.Up(context.Background(), gdb, "sqlite"); err != nil {
+		t.Fatal(err)
+	}
+	if err := seed.EnsureRBACResources(gdb); err != nil {
+		t.Fatal(err)
+	}
+
+	svc := service.NewMenuGroupService(rbacrepo.NewMenuGroupRepository(gdb))
+
+	// Empty workspace defaults to the system section.
+	created, err := svc.Create(service.CreateMenuGroupInput{Name: "临时", Code: "tmp_ws"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if created.Workspace != model.WorkspaceSystem {
+		t.Fatalf("default workspace = %q, want %q", created.Workspace, model.WorkspaceSystem)
+	}
+
+	if _, err := svc.Create(service.CreateMenuGroupInput{
+		Name: "坏板块", Code: "bad_ws", Workspace: "settings",
+	}); err == nil || !strings.Contains(err.Error(), "workspace") {
+		t.Fatalf("expected workspace enum reject on create, got %v", err)
+	}
+
+	workspace := "cicd"
+	updated, err := svc.Update(created.ID, service.UpdateMenuGroupInput{Workspace: &workspace})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if updated.Workspace != model.WorkspaceCicd {
+		t.Fatalf("workspace = %q, want cicd", updated.Workspace)
+	}
+
+	bogus := "ai"
+	if _, err := svc.Update(created.ID, service.UpdateMenuGroupInput{Workspace: &bogus}); err == nil {
+		t.Fatal("expected workspace enum reject on update")
+	}
+}
+
+// Seeded groups expose the three-section console shape and the renamed menus.
+func TestSeededMenuGroupsAndCodes(t *testing.T) {
+	perm, _, resources, _, _ := setupRBAC(t)
+
+	catalog, err := perm.PermissionCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	workspaceByCode := map[string]string{}
+	menuCodes := map[string]bool{}
+	for _, group := range catalog {
+		workspaceByCode[group.Code] = group.Workspace
+		for _, menu := range group.Menus {
+			menuCodes[menu.Code] = true
+		}
+	}
+	for code, want := range map[string]string{
+		"overview":        model.WorkspaceGlobal,
+		"project":         model.WorkspaceProject,
+		"cicd_delivery":   model.WorkspaceCicd,
+		"cicd_ai":         model.WorkspaceCicd,
+		"system_ops":      model.WorkspaceSystem,
+		"system_resource": model.WorkspaceSystem,
+		"system_ai":       model.WorkspaceSystem,
+		"system":          model.WorkspaceSystem,
+	} {
+		if got := workspaceByCode[code]; got != want {
+			t.Fatalf("catalog group %s workspace = %q, want %q", code, got, want)
+		}
+	}
+	for _, code := range []string{
+		"system_processes", "system_dev_environments", "system_repositories", "system_servers",
+		"system_credentials", "system_tokens", "system_ai_providers",
+		"cicd_agents", "cicd_agent_runs", "cicd_skills", "harness_chat",
+	} {
+		if !menuCodes[code] {
+			t.Fatalf("catalog missing seeded menu %s", code)
+		}
+	}
+	for _, retired := range []string{
+		"ops_processes", "ops_dev_environments", "resource_repositories", "resource_servers",
+		"resource_credentials", "resource_tokens", "ai_providers", "ai_agents", "ai_runs", "ai_skills",
+	} {
+		if menuCodes[retired] {
+			t.Fatalf("retired menu %s still seeded", retired)
+		}
+	}
+
+	tree, err := resources.ListTree(service.ListResourcesFilter{Type: model.ResourceTypeMenu})
+	if err != nil {
+		t.Fatal(err)
+	}
+	routes := map[string]string{}
+	for _, menu := range tree {
+		routes[menu.Code] = menu.Route
+	}
+	for code, want := range map[string]string{
+		"system_processes":    "/system/processes",
+		"system_repositories": "/system/repositories",
+		"system_ai_providers": "/system/ai-providers",
+		"cicd_agents":         "/cicd/agents",
+		"cicd_skills":         "/cicd/skills",
+	} {
+		if got := routes[code]; got != want {
+			t.Fatalf("menu %s route = %q, want %q", code, got, want)
 		}
 	}
 }

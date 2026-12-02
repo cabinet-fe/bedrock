@@ -211,8 +211,10 @@ func TestRegister_success(t *testing.T) {
 			} `json:"user"`
 			Permissions []string `json:"permissions"`
 			Menus       []struct {
-				Title    string `json:"title"`
-				Children []struct {
+				Code      string `json:"code"`
+				Title     string `json:"title"`
+				Workspace string `json:"workspace"`
+				Children  []struct {
 					Title string `json:"title"`
 					Path  string `json:"path"`
 				} `json:"children"`
@@ -236,7 +238,7 @@ func TestRegister_success(t *testing.T) {
 	for _, want := range []string{
 		"cicd_build_jobs:view", "cicd_script_jobs:view", "cicd_pipelines:view",
 		"project_projects:view", "project_bugs:view",
-		"ai_agents:view", "ai_skills:view",
+		"cicd_agents:view", "cicd_skills:view",
 	} {
 		if !perms[want] {
 			t.Fatalf("registered user missing permission %s: %v", want, resp.Data.Permissions)
@@ -251,17 +253,26 @@ func TestRegister_success(t *testing.T) {
 	}
 
 	paths := map[string]bool{}
+	workspacesByCode := map[string]string{}
 	for _, g := range resp.Data.Menus {
+		workspacesByCode[g.Code] = g.Workspace
 		for _, item := range g.Children {
 			paths[item.Path] = true
 		}
 	}
 	for _, want := range []string{
 		"/cicd/build-jobs", "/cicd/script-jobs", "/cicd/pipelines",
-		"/project/projects", "/project/bugs", "/ai/agents", "/ai/skills",
+		"/project/projects", "/project/bugs", "/cicd/agents", "/cicd/skills",
+		"/system/repositories", "/system/servers", "/system/tokens",
 	} {
 		if !paths[want] {
 			t.Fatalf("registered user missing menu %s: %v", want, paths)
+		}
+	}
+	// Menu groups carry their console section so the shell can split nav.
+	for code, want := range map[string]string{"overview": "global", "project": "project", "cicd_ai": "cicd"} {
+		if got := workspacesByCode[code]; got != want {
+			t.Fatalf("menu group %s workspace = %q, want %q", code, got, want)
 		}
 	}
 

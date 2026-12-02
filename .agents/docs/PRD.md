@@ -62,7 +62,7 @@
 | **AI 智能体（AI Agent）**       | 平台托管的智能体定义：提示词、CLI、Skill、触发器、上下文                                                   | 部署 Agent                            |
 | **智能体运行（Agent Run）**     | 一次智能体异步执行及交互记录；记录状态、日志与文本输出，不承载文件制品                                     | 构建执行                              |
 | **开放 Agent Skill**            | 符合 [Agent Skills](https://agentskills.io/specification) 规范的技能包（含 `SKILL.md`）                    | Cursor 私有专有格式（可兼容但不限定） |
-| **菜单分组（MenuGroup）**       | 侧栏分组（如系统管理、CI/CD）；含 `code`、`route_prefix`；**不参与**权限勾选                                 | 可授权功能                            |
+| **菜单分组（MenuGroup）**       | 分组（如系统管理、CI/CD）；含 `code`、`workspace`（所属板块）、`route_prefix`；**不参与**权限勾选                    | 可授权功能                            |
 | **权限资源（RBAC Resource）**   | 可授权对象：菜单（`type=menu`）或功能（`action`/`card`）；鉴权只认功能 `full_code`                          | CPU/磁盘等系统资源                    |
 | **菜单资源**                    | `type=menu` 的权限资源，对应侧栏叶子项；归属某 MenuGroup；可 `hidden`（仅挂功能、不进导航）                 | 分组 / 普通 API 功能                  |
 | **系统资源指标**                | CPU、内存、磁盘、进程占用等宿主机指标                                                                      | 权限资源                              |
@@ -180,21 +180,21 @@ database:
 | `dashboard:view`               | 查看/进入仪表盘                |
 | `dashboard:system_info`   | 查看系统信息卡片 |
 | `dashboard:system_status` | 查看系统状态卡片 |
-| `resource_repositories:view`   | 查看代码仓库页                 |
-| `resource_repositories:create` | 创建代码仓库                   |
+| `system_repositories:view`     | 查看代码仓库页                 |
+| `system_repositories:create`   | 创建代码仓库                   |
 | `cicd_build_runs:view`         | 查看构建执行 / 构建摘要卡片    |
-| `resource_credentials:view`    | 查看凭证元数据                 |
-| `resource_credentials:use`     | 在任务中引用/使用凭证          |
-| `ops_processes:view`           | 查看进程（运维角色）           |
-| `ops_processes:execute`        | 终止进程等执行类操作           |
-| `ops_dev_environments:execute` | 执行安装/升级/卸载/切版本      |
+| `system_credentials:view`      | 查看凭证元数据                 |
+| `system_credentials:use`       | 在任务中引用/使用凭证          |
+| `system_processes:view`        | 查看进程（运维角色）           |
+| `system_processes:execute`     | 终止进程等执行类操作           |
+| `system_dev_environments:execute` | 执行安装/升级/卸载/切版本   |
 | `project_projects:view`        | 查看产品项目（全员可读门槛）   |
 | `project_projects:view_all`    | 查看全部项目（保留兼容；读侧已由 `:view` 覆盖） |
 | `project_projects:manage_all`  | 管理全部项目（无需加入）       |
 | `project_requirements:create`  | 创建需求                       |
 | `project_docs:execute`         | 触发智能体生成文档             |
-| `ai_agents:execute`            | 手动触发智能体                 |
-| `ai_skills:download`           | 下载 Skill 包                  |
+| `cicd_agents:execute`          | 手动触发智能体                 |
+| `cicd_skills:download`         | 下载 Skill 包                  |
 | `system_roles:update`          | 编辑角色权限                   |
 | `system_resources:view`        | 查看权限资源 / 菜单分组        |
 | `system_resources:update`      | 维护权限资源（含菜单图标）     |
@@ -205,7 +205,7 @@ database:
 
 | 字段（概念）       | 说明                                                                 |
 | ------------------ | -------------------------------------------------------------------- |
-| MenuGroup.code     | 分组码，全局唯一、不含 `.`；另有 `name`、`route_prefix`、`sort_key` |
+| MenuGroup.code     | 分组码，全局唯一、不含 `.`；另有 `name`、`workspace`（所属板块 `global` / `project` / `cicd` / `system`）、`route_prefix`、`sort_key` |
 | menu.code / full_code | 菜单码；菜单 `full_code = code`                                   |
 | group_id           | 菜单必填，归属分组                                                   |
 | type               | `menu` \| `action` \| `card`                                         |
@@ -218,7 +218,7 @@ database:
 **规则：**
 
 1. 菜单图标以 Base64 内嵌随菜单数据存储与下发，不走独立静态 URL；超限 400。
-2. 登录 / `GET /auth/me` 返回**两层**菜单：`{ title, children: { title, path, icon? }[] }[]`，对齐侧栏 `u-group-nav`。
+2. 登录 / `GET /auth/me` 返回**两层**菜单：`{ code, title, workspace, children: { title, path, icon? }[] }[]`，对齐侧栏 `u-group-nav`。
 3. 过滤：`hidden=false`、enabled、非超管去掉 `super_admin_only`、需具备 `{menuCode}:view`；空分组不返回。
 4. 前端侧栏**只渲染**接口返回的分组菜单，不本地硬编码全量后再隐藏。
 5. 路由直达仍由服务端 403 兜底。
@@ -267,18 +267,21 @@ database:
 | 分组 code  | 标题示例 | 典型菜单 code                                                                                                      |
 | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
 | `overview` | 工作台   | `dashboard`（卡片：`build_summary` / `agent_run_summary` / `system_info` / `system_status`）、`handbook`（操作手册） |
-| `ops`      | 运维     | `ops_processes`、`ops_dev_environments`（均 `super_admin_only`）                                                   |
-| `resource` | 资源管理 | `resource_repositories`、`resource_servers`、`resource_credentials`、`resource_tokens`            |
-| `cicd`     | CI/CD    | `cicd_build_jobs`、`cicd_build_runs`                                                                               |
 | `project`  | 项目管理 | `project_projects`、`project_requirements`、`project_docs`                                                          |
-| `ai`       | AI       | `ai_agents`、`ai_runs`、`ai_skills`                                                                                |
-| `system`   | 系统管理 | `system_users`、`system_roles`、`system_resources`、`system_dictionaries`、`system_operation_logs`                  |
+| `cicd_delivery` | 交付 | `cicd_build_jobs`、`cicd_build_runs`、`cicd_script_jobs`、`cicd_pipelines`                                        |
+| `cicd_ai`  | AI 自动化 | `cicd_agents`、`cicd_agent_runs`、`cicd_skills`                                                                   |
+| `system_ops` | 宿主机运维 | `system_processes`、`system_dev_environments`                                                                   |
+| `system_resource` | 资源管理 | `system_repositories`、`system_servers`、`system_credentials`、`system_tokens`                              |
+| `system_ai` | AI 配置  | `system_ai_providers`                                                                                             |
+| `system`   | 系统与权限 | `system_users`、`system_roles`、`system_resources`、`system_dictionaries`、`system_operation_logs`                |
+
+分组 `workspace` 标记所属板块：`overview` 为 `global`，`project` 为 `project`，`cicd_delivery` / `cicd_ai` 为 `cicd`，`system_ops` / `system_resource` / `system_ai` / `system` 为 `system`。
 
 进入页所需权限：叶子菜单对应 `{menu_code}:view`；分组仅在有可见子菜单时出现。
 
 ### 5.2 登录后菜单下发
 
-1. `POST /auth/login` 与 `GET /auth/me` 的响应中包含：用户信息、功能 `full_code` 列表、**两层菜单**（分组 → 菜单项）。
+1. `POST /auth/login` 与 `GET /auth/me` 的响应中包含：用户信息、功能 `full_code` 列表、**两层菜单**（分组 → 菜单项，分组带 `code` 与 `workspace`）。
 2. 菜单项至少含：`title`、`path`（前端路由）、可选 `icon`（Base64）。
 3. 更换角色权限或菜单配置后，用户再次拉取 `/auth/me`（或重新登录）即看到新菜单。
 4. 因图标随菜单 JSON 下发，须严格执行单图标 ≤ 32KB，控制整体菜单载荷。
@@ -374,7 +377,7 @@ database:
 **智能体 CLI：**
 
 - OpenCode / Reasonix：检测、安装、升级、卸载、npm Registry 多源回退。
-- API 路径仍为 `/resource/clis`（模型归属资源域）；权限与菜单入口统一为运维 `ops_dev_environments:*`（仅超管），无独立 CLI 菜单。
+- API 路径仍为 `/resource/clis`（模型归属资源域）；权限与菜单入口统一为系统管理 `system_dev_environments:*`，无独立 CLI 菜单。
 
 **安装源：**
 

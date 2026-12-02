@@ -84,11 +84,13 @@
 
 ### MenuGroupNode
 
-侧边栏分组；`children` 映射为 GroupNav 子项（`path` ← 前端路由）。
+导航分组；`children` 映射为 GroupNav 子项（`path` ← 前端路由）。
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `code` | `string` |  | 分组编码 |
 | `title` | `string` |  | 分组标题 |
+| `workspace` | `'global' \| 'project' \| 'cicd' \| 'system'` |  | 所属板块 |
 | `children` | `MenuItemNode[]` |  |  |
 
 ### MenuItemNode

@@ -211,6 +211,14 @@
 响应 200：data = ProjectIssuePage
 说明：跨项目聚合，数据范围与 `GET /projects/bugs` 相同：协作人（member/readonly 角色）仅返回自己创建或被指派的工作项，跨项目视图对非全数据权限者一律按本人参与过滤；项目 owner/admin 及全数据权限（超管、`data_scope=all`、`manage_all`）返回全部。
 
+### GET /projects/issues/{issueID} — 按 ID 获取工作项（跨板块跳转）
+
+鉴权：JWT 需 `project_bugs:view` 或 `project_requirements:view` + 项目 ACL
+路径参数：issueID*: integer
+响应 200：data = ProjectIssue（含 `id`、`project_id`、`type`）
+错误：403（无对应类型读权限或项目 ACL 不足）/ 404（工作项不存在或已删除）
+说明：站内通知点击跳转用；按工作项类型解析所属域权限（缺陷 `project_bugs:view`，需求/任务 `project_requirements:view`），再经项目 ACL 与协作人读范围校验，与 `GET /projects/{id}/issues/{issueID}` 的读语义一致。
+
 ### GET /projects/{id}/issues — 列出项目工作项
 
 权限：对应类型域 `:view` + 项目 ACL

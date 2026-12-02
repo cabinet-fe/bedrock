@@ -156,8 +156,10 @@ func (s *PermissionService) TrimMenus(userID uint, isSuperAdmin bool) ([]model.M
 			})
 		}
 		out = append(out, model.MenuGroupNode{
-			Title:    g.Name,
-			Children: children,
+			Code:      g.Code,
+			Title:     g.Name,
+			Workspace: g.Workspace,
+			Children:  children,
 		})
 	}
 	return out, nil
@@ -225,7 +227,7 @@ func (s *PermissionService) PermissionCatalog() ([]model.PermissionCatalogGroup,
 			})
 		}
 		out = append(out, model.PermissionCatalogGroup{
-			ID: g.ID, Name: g.Name, Code: g.Code, Menus: catMenus,
+			ID: g.ID, Name: g.Name, Code: g.Code, Workspace: g.Workspace, Menus: catMenus,
 		})
 	}
 	return out, nil

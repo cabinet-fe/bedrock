@@ -33,6 +33,7 @@ func (h *IssueHandler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerFun
 	// (either project_bugs:view or project_requirements:view applies).
 	g.GET("/issues", h.ListAcrossProjects)
 	g.GET("/issues/kanban", h.KanbanAcrossProjects)
+	g.GET("/issues/:issueID", h.GetIssueByID)
 	g.GET("/meta/issue-statuses", h.ListIssueStatuses)
 
 	g.GET("/:id/issues", h.ListProjectIssues)
@@ -196,6 +197,25 @@ func (h *IssueHandler) GetIssue(c *gin.Context) {
 		return
 	}
 	issue, err := h.svc.GetIssue(actor, projectID, issueID)
+	if err != nil {
+		writeServiceError(c, err)
+		return
+	}
+	pkg.Success(c, issue)
+}
+
+// GetIssueByID serves the notification deep link: the issue's project and type
+// come from the row itself, so the client does not need to know the project.
+func (h *IssueHandler) GetIssueByID(c *gin.Context) {
+	issueID, ok := parseID(c, "issueID")
+	if !ok {
+		return
+	}
+	actor, ok := h.actor(c)
+	if !ok {
+		return
+	}
+	issue, err := h.svc.GetIssueByID(actor, issueID)
 	if err != nil {
 		writeServiceError(c, err)
 		return

@@ -26,19 +26,19 @@ func NewCLIHandler(svc *service.CLIService, perm *rbacservice.PermissionService)
 
 func (h *CLIHandler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerFunc) {
 	clis := rg.Group("/resource/clis", authMW)
-	clis.GET("", rbacmw.RequirePermission(h.perm, "ops_dev_environments:view"), h.List)
-	clis.GET("/:key/versions", rbacmw.RequirePermission(h.perm, "ops_dev_environments:view"), h.ListVersions)
-	clis.POST("/:key/detect", rbacmw.RequirePermission(h.perm, "ops_dev_environments:execute"), h.Detect)
-	clis.POST("/:key/check-update", rbacmw.RequirePermission(h.perm, "ops_dev_environments:execute"), h.CheckUpdate)
-	clis.POST("/:key/install", rbacmw.RequirePermission(h.perm, "ops_dev_environments:execute"), h.Install)
-	clis.POST("/:key/upgrade", rbacmw.RequirePermission(h.perm, "ops_dev_environments:execute"), h.Upgrade)
-	clis.POST("/:key/uninstall", rbacmw.RequirePermission(h.perm, "ops_dev_environments:execute"), h.Uninstall)
+	clis.GET("", rbacmw.RequirePermission(h.perm, "system_dev_environments:view"), h.List)
+	clis.GET("/:key/versions", rbacmw.RequirePermission(h.perm, "system_dev_environments:view"), h.ListVersions)
+	clis.POST("/:key/detect", rbacmw.RequirePermission(h.perm, "system_dev_environments:execute"), h.Detect)
+	clis.POST("/:key/check-update", rbacmw.RequirePermission(h.perm, "system_dev_environments:execute"), h.CheckUpdate)
+	clis.POST("/:key/install", rbacmw.RequirePermission(h.perm, "system_dev_environments:execute"), h.Install)
+	clis.POST("/:key/upgrade", rbacmw.RequirePermission(h.perm, "system_dev_environments:execute"), h.Upgrade)
+	clis.POST("/:key/uninstall", rbacmw.RequirePermission(h.perm, "system_dev_environments:execute"), h.Uninstall)
 
 	sources := rg.Group("/resource/cli-sources", authMW)
-	sources.GET("", rbacmw.RequirePermission(h.perm, "ops_dev_environments:view"), h.ListSources)
-	sources.POST("", rbacmw.RequirePermission(h.perm, "ops_dev_environments:create"), h.CreateSource)
-	sources.PUT("/:id", rbacmw.RequirePermission(h.perm, "ops_dev_environments:update"), h.UpdateSource)
-	sources.DELETE("/:id", rbacmw.RequirePermission(h.perm, "ops_dev_environments:delete"), h.DeleteSource)
+	sources.GET("", rbacmw.RequirePermission(h.perm, "system_dev_environments:view"), h.ListSources)
+	sources.POST("", rbacmw.RequirePermission(h.perm, "system_dev_environments:create"), h.CreateSource)
+	sources.PUT("/:id", rbacmw.RequirePermission(h.perm, "system_dev_environments:update"), h.UpdateSource)
+	sources.DELETE("/:id", rbacmw.RequirePermission(h.perm, "system_dev_environments:delete"), h.DeleteSource)
 }
 
 func (h *CLIHandler) List(c *gin.Context) {

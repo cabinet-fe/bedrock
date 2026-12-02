@@ -61,6 +61,9 @@ func TestContract_MigrationsAndCICDTables(t *testing.T) {
 					t.Fatalf("missing table %s on %s", table, driver)
 				}
 			}
+			if !gdb.Migrator().HasColumn("menu_groups", "workspace") {
+				t.Fatalf("menu_groups.workspace missing on %s", driver)
+			}
 
 			suffix := fmt.Sprintf("%s-%d", driver, time.Now().UnixNano())
 			credRepo := resourcerepo.NewCredentialRepository(gdb)

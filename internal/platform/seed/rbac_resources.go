@@ -14,6 +14,7 @@ import (
 type seedGroup struct {
 	Code        string
 	Name        string
+	Workspace   string
 	RoutePrefix string
 	SortKey     int
 	Menus       []seedMenu
@@ -44,7 +45,7 @@ var standardCRUD = []string{"view", "create", "update", "delete"}
 func EnsureRBACResources(db *gorm.DB) error {
 	tree := []seedGroup{
 		{
-			Code: "overview", Name: "工作台", RoutePrefix: "", SortKey: 10,
+			Code: "overview", Name: "工作台", Workspace: model.WorkspaceGlobal, RoutePrefix: "", SortKey: 10,
 			Menus: []seedMenu{
 				{
 					Code: "dashboard", Title: "仪表盘", Route: "/", SortKey: 10,
@@ -61,32 +62,31 @@ func EnsureRBACResources(db *gorm.DB) error {
 					},
 				},
 				{Code: "handbook", Title: "操作手册", Route: "/handbook", SortKey: 20, Actions: []string{"view"}},
+				// Hidden from nav: mounts the harness chat API permissions
+				// (api/harness.md). Global AI chat lives in the shell, so the
+				// menu has no dedicated page.
+				{Code: "harness_chat", Title: "智能体会话", Route: "/", SortKey: 30, Hidden: true, Actions: []string{"view", "send", "approve"}},
 			},
 		},
 		{
-			Code: "ops", Name: "运维", RoutePrefix: "/ops", SortKey: 20,
+			Code: "project", Name: "项目管理", Workspace: model.WorkspaceProject, RoutePrefix: "/project", SortKey: 10,
 			Menus: []seedMenu{
 				{
-					Code: "ops_processes", Title: "进程", Route: "/ops/processes", SortKey: 10,
-					Actions: []string{"view", "execute"},
+					Code: "project_projects", Title: "产品项目", Route: "/project/projects", SortKey: 10,
+					Actions: append(append([]string{}, standardCRUD...), "view_all", "manage_all"),
 				},
 				{
-					Code: "ops_dev_environments", Title: "开发环境", Route: "/ops/dev-environments", SortKey: 20,
-					Actions: []string{"view", "create", "update", "delete", "execute"},
+					Code: "project_bugs", Title: "缺陷", Route: "/project/bugs", SortKey: 15,
+					Actions: standardCRUD,
 				},
+				// Hidden from nav: still seeded so project-detail views / API permissions keep working.
+				{Code: "project_requirements", Title: "需求管理", Route: "/project/requirements", SortKey: 20, Hidden: true, Actions: standardCRUD},
+				{Code: "project_docs", Title: "接口文档", Route: "/project/docs", SortKey: 30, Hidden: true, Actions: append(append([]string{}, standardCRUD...), "execute")},
+				{Code: "project_dev_docs", Title: "开发文档", Route: "/project/dev-docs", SortKey: 40, Hidden: true, Actions: standardCRUD},
 			},
 		},
 		{
-			Code: "resource", Name: "资源管理", RoutePrefix: "/resource", SortKey: 25,
-			Menus: []seedMenu{
-				{Code: "resource_repositories", Title: "代码仓库", Route: "/resource/repositories", SortKey: 10, Actions: standardCRUD},
-				{Code: "resource_servers", Title: "服务器", Route: "/resource/servers", SortKey: 20, Actions: standardCRUD},
-				{Code: "resource_credentials", Title: "凭证", Route: "/resource/credentials", SortKey: 30, Actions: append(append([]string{}, standardCRUD...), "use")},
-				{Code: "resource_tokens", Title: "访问令牌", Route: "/resource/tokens", SortKey: 40, Actions: standardCRUD},
-			},
-		},
-		{
-			Code: "cicd", Name: "CI/CD", RoutePrefix: "/cicd", SortKey: 30,
+			Code: "cicd_delivery", Name: "交付", Workspace: model.WorkspaceCicd, RoutePrefix: "/cicd", SortKey: 10,
 			Menus: []seedMenu{
 				{Code: "cicd_build_jobs", Title: "构建任务", Route: "/cicd/build-jobs", SortKey: 10, Actions: append(append([]string{}, standardCRUD...), "execute")},
 				// Hidden from nav: per-task run history lives in the task
@@ -100,40 +100,46 @@ func EnsureRBACResources(db *gorm.DB) error {
 			},
 		},
 		{
-			Code: "project", Name: "项目管理", RoutePrefix: "/project", SortKey: 40,
+			Code: "cicd_ai", Name: "AI 自动化", Workspace: model.WorkspaceCicd, RoutePrefix: "/cicd", SortKey: 20,
 			Menus: []seedMenu{
-				{
-					Code: "project_projects", Title: "产品项目", Route: "/project/projects", SortKey: 10,
-					Actions: append(append([]string{}, standardCRUD...), "view_all", "manage_all"),
-				},
-				{
-					Code: "project_bugs", Title: "缺陷", Route: "/project/bugs", SortKey: 15,
-					Actions: standardCRUD,
-				},
-				// Hidden from nav: still seeded so project-detail tabs / API permissions keep working.
-				{Code: "project_requirements", Title: "需求管理", Route: "/project/requirements", SortKey: 20, Hidden: true, Actions: standardCRUD},
-				{Code: "project_docs", Title: "接口文档", Route: "/project/docs", SortKey: 30, Hidden: true, Actions: append(append([]string{}, standardCRUD...), "execute")},
-				{Code: "project_dev_docs", Title: "开发文档", Route: "/project/dev-docs", SortKey: 40, Hidden: true, Actions: standardCRUD},
-			},
-		},
-		{
-			Code: "ai", Name: "AI", RoutePrefix: "/ai", SortKey: 50,
-			Menus: []seedMenu{
-				{Code: "ai_agents", Title: "智能体", Route: "/ai/agents", SortKey: 10, Actions: append(append([]string{}, standardCRUD...), "execute")},
+				{Code: "cicd_agents", Title: "智能体", Route: "/cicd/agents", SortKey: 10, Actions: append(append([]string{}, standardCRUD...), "execute")},
 				// Hidden from nav: agent run history lives in the agent list
 				// dialog; the view permission stays for that dialog, project
 				// panels and dashboard summaries.
-				{Code: "ai_runs", Title: "运行记录", Route: "/ai/runs", SortKey: 20, Hidden: true, Actions: []string{"view"}},
-				// Hidden from nav: mounts the harness chat API permissions
-				// (api/harness.md) without a dedicated page. The menu code is
-				// the prefix the handlers enforce (harness_chat:view/send/approve).
-				{Code: "harness_chat", Title: "智能体会话", Route: "/ai/sessions", SortKey: 25, Hidden: true, Actions: []string{"view", "send", "approve"}},
-				{Code: "ai_skills", Title: "技能", Route: "/ai/skills", SortKey: 30, Actions: append(append([]string{}, standardCRUD...), "download")},
-				{Code: "ai_providers", Title: "服务商", Route: "/ai/providers", SortKey: 40, Actions: standardCRUD},
+				{Code: "cicd_agent_runs", Title: "运行记录", Route: "/cicd/agent-runs", SortKey: 20, Hidden: true, Actions: []string{"view"}},
+				{Code: "cicd_skills", Title: "技能库", Route: "/cicd/skills", SortKey: 30, Actions: append(append([]string{}, standardCRUD...), "download")},
 			},
 		},
 		{
-			Code: "system", Name: "系统管理", RoutePrefix: "/system", SortKey: 90,
+			Code: "system_ops", Name: "宿主机运维", Workspace: model.WorkspaceSystem, RoutePrefix: "/system", SortKey: 10,
+			Menus: []seedMenu{
+				{
+					Code: "system_processes", Title: "进程", Route: "/system/processes", SortKey: 10,
+					Actions: []string{"view", "execute"},
+				},
+				{
+					Code: "system_dev_environments", Title: "开发环境", Route: "/system/dev-environments", SortKey: 20,
+					Actions: []string{"view", "create", "update", "delete", "execute"},
+				},
+			},
+		},
+		{
+			Code: "system_resource", Name: "资源管理", Workspace: model.WorkspaceSystem, RoutePrefix: "/system", SortKey: 20,
+			Menus: []seedMenu{
+				{Code: "system_repositories", Title: "代码仓库", Route: "/system/repositories", SortKey: 10, Actions: standardCRUD},
+				{Code: "system_servers", Title: "服务器", Route: "/system/servers", SortKey: 20, Actions: standardCRUD},
+				{Code: "system_credentials", Title: "凭证", Route: "/system/credentials", SortKey: 30, Actions: append(append([]string{}, standardCRUD...), "use")},
+				{Code: "system_tokens", Title: "访问令牌", Route: "/system/tokens", SortKey: 40, Actions: standardCRUD},
+			},
+		},
+		{
+			Code: "system_ai", Name: "AI 配置", Workspace: model.WorkspaceSystem, RoutePrefix: "/system", SortKey: 30,
+			Menus: []seedMenu{
+				{Code: "system_ai_providers", Title: "服务商", Route: "/system/ai-providers", SortKey: 10, Actions: standardCRUD},
+			},
+		},
+		{
+			Code: "system", Name: "系统与权限", Workspace: model.WorkspaceSystem, RoutePrefix: "/system", SortKey: 40,
 			Menus: []seedMenu{
 				{Code: "system_users", Title: "用户", Route: "/system/users", SortKey: 10, Actions: standardCRUD},
 				{Code: "system_roles", Title: "角色", Route: "/system/roles", SortKey: 20, Actions: standardCRUD},
@@ -169,8 +175,8 @@ func EnsureRBACResources(db *gorm.DB) error {
 		if err := hideMenus(tx,
 			"project_requirements", "project_docs", "project_dev_docs", "harness_chat",
 			// Retired record-list menus: history moved into per-task dialogs
-			// (cicd_*_runs / ai_runs keep only their view permissions).
-			"cicd_build_runs", "cicd_script_runs", "cicd_pipeline_runs", "ai_runs",
+			// (cicd_*_runs / cicd_agent_runs keep only their view permissions).
+			"cicd_build_runs", "cicd_script_runs", "cicd_pipeline_runs", "cicd_agent_runs",
 		); err != nil {
 			return err
 		}
@@ -229,7 +235,7 @@ func ensureGroup(tx *gorm.DB, g seedGroup, now time.Time) error {
 	err := tx.Where("code = ?", g.Code).First(&group).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		group = model.MenuGroup{
-			Name: g.Name, Code: g.Code, RoutePrefix: g.RoutePrefix,
+			Name: g.Name, Code: g.Code, Workspace: g.Workspace, RoutePrefix: g.RoutePrefix,
 			SortKey: g.SortKey, Enabled: true, CreatedAt: now, UpdatedAt: now,
 		}
 		if err := tx.Create(&group).Error; err != nil {

@@ -34,7 +34,7 @@
 | --- | --- | --- |
 | D12 | 命令执行 | 构建与 AI CLI **同 Bedrock 进程 UID** 直接运行；**无 OS/容器沙箱**；产品不得声称沙箱安全 |
 | D13 | Web 会话 | 允许 HTTP；`access_token` 存 **Web Storage** + Bearer；`refresh_token` 仅服务端 **Set-Cookie**（HttpOnly，不设 Secure） |
-| D14 | 凭证授权时点 | **绑定/修改**时校验 `resource_credentials:use`；之后执行仅需任务 `execute` |
+| D14 | 凭证授权时点 | **绑定/修改**时校验 `system_credentials:use`；之后执行仅需任务 `execute` |
 | D15 | Webhook | 优先平台签名头 + delivery ID 去重；保留 URL secret 兼容；日志脱敏 |
 | D16 | Cron | 每任务 IANA 时区；禁止同任务重叠；停机错过的触发**跳过** |
 | D17 | PAT scope | 固定白名单：`skills:read`、`agents:run`、`docs:read`、`docs:write`、`dev_docs:read`、`dev_docs:write`、`builds:run`、`pipelines:run`、`scripts:run`、`bugs:read`、`bugs:write`；前缀 `br_`+hex（不兼容旧 `br_pat_`）；SHA-256 哈希鉴权 + AES-GCM 密文（属主 `GET .../reveal` 返回密文，前端用与登录相同的 `encryption.key` 解密后复制）、可过期/吊销；**不替代 HTTPS/TLS**；供 Skill 安装器、`agents:run`、构建/流水线/脚本执行、接口/开发文档与缺陷（浏览器插件 / bedrock 技能）读写开放 API 对接 |
@@ -173,11 +173,13 @@ web/                      # Vue 3 前端
 ### 4.3 菜单与资源真源
 
 ```text
-MenuGroup (name, code, route_prefix, sort_key, enabled)
+MenuGroup (name, code, workspace, route_prefix, sort_key, enabled)
 RbacResource
   menu  : code=full_code, group_id, title/route/icon_*, hidden, super_admin_only
   feature (action|card): full_code={menu.code}:{code}, parent_id→menu, super_admin_only
 ```
+
+`workspace` 标记分组所属板块（`global` | `project` | `cicd` | `system`），驱动前端按板块裁剪导航与授权树；分组本身不参与权限勾选。
 
 - 登录 / `GET /auth/me` 返回两层菜单（分组 → 菜单项），对齐侧栏 `u-group-nav`；过滤 `hidden`、未启用、非超管的 `super_admin_only`，且需具备 `{menuCode}:view`。
 - 前端**只渲染**下发菜单，不硬编码全量再隐藏。
@@ -226,7 +228,7 @@ RbacResource
 ### 4.5 凭证与服务器认证
 
 - 凭证密文 AES-GCM；API 永不回显明文。
-- 引用绑定（仓库认证、Deploy Agent 凭证、任务变量等）时校验操作者 `resource_credentials:use`。
+- 引用绑定（仓库认证、Deploy Agent 凭证、任务变量等）时校验操作者 `system_credentials:use`。
 - 服务器认证：`password` 表单直填，AES-GCM 存 `servers.password_cipher`（响应仅 `has_password`）；`ssh_key` 不入库私钥，使用运行 Bedrock 主机上的 `SSH_AUTH_SOCK` / ssh-agent；仅 `auth_type=agent` 绑定 `agent_credential_id`。
 - Cron/Webhook 执行使用绑定快照；不要求「触发者」现场具备 `use`。
 - 删除保护：仍被引用时拦截并提示。
@@ -329,7 +331,7 @@ Agent 工作区与记录规则：
 3. 每个 Agent 另有一个固定产出目录 `{agentRoot}/{output_dir}`（配置字段 `output_dir`，默认相对名 `output`）。CLI 注入 `BEDROCK_AGENT_WORKDIR`（根）与 `BEDROCK_AGENT_OUTPUT`（固定产出目录）。不创建 `runs/run-{id}/output` 或任何 per-run 输出子目录；后续 Run 复用同一产出目录且不清空既有内容（便于缓存与增量写入），由 Agent/CLI 自行覆盖需要更新的文件。
 4. Agent 环境变量 AES-GCM 加密存储（`env_vars_cipher`）；API 不回显明文。Sync/Run 时解密写入工作区 `.env` 并注入进程环境（`BEDROCK_AGENT_ENV_FILE` 指向该文件）；同 UID 下明文可见。
 4a. BYOK 提供商注入：启用的「AI 服务商/模型」渲染为各会话目录的 `opencode.json`（0600，提供商 id `bedrock-p{providerID}`）。每个 `bedrock-p*` 的 `options.baseURL` 指向本机 `http://127.0.0.1:{port}/api/v1/ai`（经 `ChatProxy` 按 model 转发上游），`options.apiKey` 为进程 loopback token（上游 Key 不落工作区）。模型目录与保存校验仅认 `bedrock-p*`。智能体默认推理强度（`ai_agents.reasoning_effort`）渲染为该目录内所选模型的 `options.reasoningEffort`。智能体字段 `inject_default_prompt`（默认 true）控制是否注入工作区/.env 默认提示词（编译进 `bedrock-*.md` 与 Run 提示词；仅中文）。
-5. AgentRun 成功时将 `{agentRoot}/{output_dir}` 快照归档为 `{artifact_dir}/agent-{id}/run-{runID}.zip`，写入 `artifact_path`（`artifact_kind=archive`）；产出目录无常规文件则跳过归档；归档失败只记日志，不改变 Run 成功态。`GET /ai/runs/:id/artifact`（`ai_runs:view`）以附件流式返回。删除 Agent 时级联删除其 Run 记录并清理对应归档目录。
+5. AgentRun 成功时将 `{agentRoot}/{output_dir}` 快照归档为 `{artifact_dir}/agent-{id}/run-{runID}.zip`，写入 `artifact_path`（`artifact_kind=archive`）；产出目录无常规文件则跳过归档；归档失败只记日志，不改变 Run 成功态。`GET /ai/runs/:id/artifact`（`cicd_agent_runs:view`）以附件流式返回。删除 Agent 时级联删除其 Run 记录并清理对应归档目录。
 6. 上述 AgentRun 快照归档与 CI/CD BuildRun 制品（§5.2）相互独立。
 7. 构建事件触发（`AgentTrigger.build_event` / `BuildJob.agent_ids`）与上述仓库绑定解耦，语义不变。
 

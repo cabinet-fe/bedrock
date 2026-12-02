@@ -131,10 +131,10 @@
 ### POST /menu-groups — 创建菜单分组
 
 权限：`system_resources:create`
-请求：{ name*, code*, route_prefix, sort_key, enabled }
+请求：{ name*, code*, workspace, route_prefix, sort_key, enabled }
 响应 201：data = MenuGroup
 错误：400 / 403
-说明：`code` 全局唯一且不含 `.`。
+说明：`code` 全局唯一且不含 `.`；`workspace` 仅接受 `global` / `project` / `cicd` / `system`，省略时默认 `system`。
 
 ### GET /menu-groups/{id} — 获取菜单分组
 
@@ -147,9 +147,10 @@
 
 权限：`system_resources:update`
 路径参数：id*: integer
-请求：{ name, code, route_prefix, sort_key, enabled }
+请求：{ name, code, workspace, route_prefix, sort_key, enabled }
 响应 200：data = MenuGroup
 错误：400
+说明：`workspace` 仅接受 `global` / `project` / `cicd` / `system`。
 
 ### DELETE /menu-groups/{id} — 删除菜单分组
 
@@ -486,6 +487,7 @@
 | `id` | `integer` |  |  |
 | `name` | `string` |  |  |
 | `code` | `string` |  | 不含 `.` |
+| `workspace` | `'global' \| 'project' \| 'cicd' \| 'system'` |  | 所属板块，默认 `system` |
 | `route_prefix` | `string` |  | 如 `/system` |
 | `sort_key` | `integer` |  |  |
 | `enabled` | `boolean` |  |  |
@@ -503,6 +505,7 @@
 | `message` | `string` |  |  |
 | `build_run_id` | `integer` |  |  |
 | `agent_run_id` | `integer` |  |  |
+| `issue_id` | `integer` |  | 工作项通知指向的工作项 ID |
 | `is_read` | `boolean` |  |  |
 | `created_at` | `string(date-time)` |  |  |
 
@@ -563,6 +566,7 @@
 | `id` | `integer` |  |  |
 | `name` | `string` |  |  |
 | `code` | `string` |  |  |
+| `workspace` | `'global' \| 'project' \| 'cicd' \| 'system'` |  | 所属板块，供授权树按板块分层 |
 | `menus` | `PermissionCatalogMenu[]` |  |  |
 
 ### PermissionCatalogMenu

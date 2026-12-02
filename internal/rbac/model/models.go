@@ -7,6 +7,12 @@ const (
 	ResourceTypeAction = "action"
 	ResourceTypeCard   = "card"
 
+	// Menu group workspaces (top-level console sections).
+	WorkspaceGlobal  = "global"
+	WorkspaceProject = "project"
+	WorkspaceCicd    = "cicd"
+	WorkspaceSystem  = "system"
+
 	RoleTypeBuiltin = "builtin"
 	RoleTypeCustom  = "custom"
 
@@ -44,10 +50,12 @@ func IsSelectableBuiltinRoleCode(code string) bool {
 }
 
 // MenuGroup organizes menus for navigation and resource admin (not permission-checked).
+// Workspace ties the group to one top-level console section.
 type MenuGroup struct {
 	ID          uint      `json:"id" gorm:"primaryKey"`
 	Name        string    `json:"name" gorm:"size:100;not null"`
 	Code        string    `json:"code" gorm:"size:100;uniqueIndex;not null"`
+	Workspace   string    `json:"workspace" gorm:"size:32;not null;default:system"`
 	RoutePrefix string    `json:"route_prefix" gorm:"size:200"`
 	SortKey     int       `json:"sort_key" gorm:"not null;default:0"`
 	Enabled     bool      `json:"enabled" gorm:"not null;default:true"`
@@ -56,6 +64,21 @@ type MenuGroup struct {
 }
 
 func (MenuGroup) TableName() string { return "menu_groups" }
+
+// Workspaces lists the valid menu group workspaces in console order.
+func Workspaces() []string {
+	return []string{WorkspaceGlobal, WorkspaceProject, WorkspaceCicd, WorkspaceSystem}
+}
+
+// IsValidWorkspace reports whether workspace is one of the console sections.
+func IsValidWorkspace(workspace string) bool {
+	for _, w := range Workspaces() {
+		if w == workspace {
+			return true
+		}
+	}
+	return false
+}
 
 // Role is a permission bundle. Builtin super_admin is synced 1:1 with is_super_admin.
 // Feature permissions are bound per role via RolePermission.
@@ -127,8 +150,10 @@ func (r RbacResource) IsFeature() bool {
 
 // MenuGroupNode is the two-level nav shape for login /auth/me (GroupNavGroup).
 type MenuGroupNode struct {
-	Title    string         `json:"title"`
-	Children []MenuItemNode `json:"children"`
+	Code      string         `json:"code"`
+	Title     string         `json:"title"`
+	Workspace string         `json:"workspace"`
+	Children  []MenuItemNode `json:"children"`
 }
 
 // MenuItemNode is a leaf nav item under a group.
@@ -140,10 +165,11 @@ type MenuItemNode struct {
 
 // PermissionCatalogGroup is the three-level catalog for role permission editors.
 type PermissionCatalogGroup struct {
-	ID    uint                    `json:"id"`
-	Name  string                  `json:"name"`
-	Code  string                  `json:"code"`
-	Menus []PermissionCatalogMenu `json:"menus"`
+	ID        uint                    `json:"id"`
+	Name      string                  `json:"name"`
+	Code      string                  `json:"code"`
+	Workspace string                  `json:"workspace"`
+	Menus     []PermissionCatalogMenu `json:"menus"`
 }
 
 type PermissionCatalogMenu struct {
