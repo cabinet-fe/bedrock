@@ -113,7 +113,7 @@ const remove = bind(async (row: SkillPackage) => {
     <ProTable ref="table" url="/skills" pagination :columns="columns">
       <template #toolbar>
         <u-button
-          v-if="hasPermission('ai_skills:create')"
+          v-if="hasPermission('cicd_skills:create')"
           type="primary"
           @click.prevent="openUpload"
         >
@@ -142,20 +142,20 @@ const remove = bind(async (row: SkillPackage) => {
             {{ (rowData as SkillPackage).editable ? "编辑" : "查看" }}
           </u-action>
           <u-action
-            v-if="hasPermission('ai_skills:download')"
+            v-if="hasPermission('cicd_skills:download')"
             @run="onDownload(rowData as SkillPackage)"
           >
             下载
           </u-action>
           <u-action
-            v-if="hasPermission('ai_skills:update') && (rowData as SkillPackage).editable"
+            v-if="hasPermission('cicd_skills:update') && (rowData as SkillPackage).editable"
             @run="openOverwrite(rowData as SkillPackage)"
           >
             覆盖
           </u-action>
           <u-action
             v-if="
-              hasPermission('ai_skills:delete') && (rowData as SkillPackage).source !== 'builtin'
+              hasPermission('cicd_skills:delete') && (rowData as SkillPackage).source !== 'builtin'
             "
             type="danger"
             @run="remove(rowData as SkillPackage)"

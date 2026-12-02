@@ -2,7 +2,15 @@
 defineOptions({ name: "CicdPipelineRunDetail" });
 
 import type { Edge, Node } from "@vue-flow/core";
-import { defineTableColumns, message, UAction, UButton, UTable, UTag } from "@veltra/desktop";
+import {
+  defineTableColumns,
+  message,
+  UAction,
+  UButton,
+  UScroll,
+  UTable,
+  UTag,
+} from "@veltra/desktop";
 import { computed, onMounted, onUnmounted, provide, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -198,104 +206,106 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="loading" class="muted">加载中…</div>
-  <div v-else-if="run" class="pipeline-run-detail">
-    <header class="pipeline-run-detail__bar">
-      <div>
-        <strong
-          >{{ pipelineName || `流水线 #${run.build_pipeline_id}` }} #{{ run.run_number }}</strong
-        >
-      </div>
-      <div class="pipeline-run-detail__tags">
-        <u-tag :type="tagType(run.status, JOB_STATUS_TAG)">{{ run.status }}</u-tag>
-        <u-tag :type="tagType(run.trigger_type, TRIGGER_TYPE_TAG)">{{ run.trigger_type }}</u-tag>
-        <u-button v-if="canCancel" plain type="danger" :disabled="acting" @click="onCancel">
-          取消
-        </u-button>
-      </div>
-    </header>
+  <u-scroll>
+    <div v-if="loading" class="muted">加载中…</div>
+    <div v-else-if="run" class="pipeline-run-detail">
+      <header class="pipeline-run-detail__bar">
+        <div>
+          <strong
+            >{{ pipelineName || `流水线 #${run.build_pipeline_id}` }} #{{ run.run_number }}</strong
+          >
+        </div>
+        <div class="pipeline-run-detail__tags">
+          <u-tag :type="tagType(run.status, JOB_STATUS_TAG)">{{ run.status }}</u-tag>
+          <u-tag :type="tagType(run.trigger_type, TRIGGER_TYPE_TAG)">{{ run.trigger_type }}</u-tag>
+          <u-button v-if="canCancel" plain type="danger" :disabled="acting" @click="onCancel">
+            取消
+          </u-button>
+        </div>
+      </header>
 
-    <section class="meta-grid">
-      <div class="meta-item">
-        <span class="meta-label">运行时间</span>
-        <span>{{ formatDurationBetween(run.started_at, run.finished_at) || "—" }}</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-label">创建</span>
-        <span>{{ formatDateTime(run.created_at) || "—" }}</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-label">开始</span>
-        <span>{{ formatDateTime(run.started_at) || "—" }}</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-label">结束</span>
-        <span>{{ formatDateTime(run.finished_at) || "—" }}</span>
-      </div>
-    </section>
-    <p v-if="run.error_message" class="error-msg">{{ run.error_message }}</p>
+      <section class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">运行时间</span>
+          <span>{{ formatDurationBetween(run.started_at, run.finished_at) || "—" }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">创建</span>
+          <span>{{ formatDateTime(run.created_at) || "—" }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">开始</span>
+          <span>{{ formatDateTime(run.started_at) || "—" }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">结束</span>
+          <span>{{ formatDateTime(run.finished_at) || "—" }}</span>
+        </div>
+      </section>
+      <p v-if="run.error_message" class="error-msg">{{ run.error_message }}</p>
 
-    <h3>节点状态</h3>
-    <div class="pipeline-run-detail__canvas">
-      <PipelineCanvas v-model:nodes="nodes" v-model:edges="edges" readonly />
-    </div>
+      <h3>节点状态</h3>
+      <div class="pipeline-run-detail__canvas">
+        <PipelineCanvas v-model:nodes="nodes" v-model:edges="edges" readonly />
+      </div>
 
-    <h3>Stage 列表</h3>
-    <u-table :columns="stageColumns" :data="orderedStages" row-key="id" border>
-      <template #column:node_type="{ rowData }">
-        <u-tag size="small" :type="STAGE_TYPE_TAG[stageNodeType(rowData as PipelineStageRun)]">
-          {{ NODE_TYPE_LABEL[stageNodeType(rowData as PipelineStageRun)] }}
-        </u-tag>
-      </template>
-      <template #column:node_id="{ rowData }">
-        {{
-          nodeLabels.get((rowData as PipelineStageRun).node_id) ||
-          (rowData as PipelineStageRun).node_id
-        }}
-      </template>
-      <template #column:build_job_id="{ rowData }">
-        <template v-if="(rowData as PipelineStageRun).build_job_id">
+      <h3>Stage 列表</h3>
+      <u-table :columns="stageColumns" :data="orderedStages" row-key="id" border>
+        <template #column:node_type="{ rowData }">
+          <u-tag size="small" :type="STAGE_TYPE_TAG[stageNodeType(rowData as PipelineStageRun)]">
+            {{ NODE_TYPE_LABEL[stageNodeType(rowData as PipelineStageRun)] }}
+          </u-tag>
+        </template>
+        <template #column:node_id="{ rowData }">
           {{
-            jobNames.get((rowData as PipelineStageRun).build_job_id) ||
-            (rowData as PipelineStageRun).build_job_id
+            nodeLabels.get((rowData as PipelineStageRun).node_id) ||
+            (rowData as PipelineStageRun).node_id
           }}
         </template>
-        <span v-else>—</span>
-      </template>
-      <template #column:status="{ rowData }">
-        <u-tag size="small" :type="tagType((rowData as PipelineStageRun).status, JOB_STATUS_TAG)">
-          {{ (rowData as PipelineStageRun).status }}
-        </u-tag>
-      </template>
-      <template #column:build_run_id="{ rowData }">
-        <u-action
-          v-if="(rowData as PipelineStageRun).build_run_id"
-          @run="openBuildRun(rowData as PipelineStageRun)"
-        >
-          #{{ (rowData as PipelineStageRun).build_run_id }}
-        </u-action>
-        <span v-else>—</span>
-      </template>
-      <template #column:script_run_id="{ rowData }">
-        <u-action
-          v-if="(rowData as PipelineStageRun).script_run_id"
-          @run="openScriptRun(rowData as PipelineStageRun)"
-        >
-          #{{ (rowData as PipelineStageRun).script_run_id }}
-        </u-action>
-        <span v-else>—</span>
-      </template>
-      <template #column:agent_run_id="{ rowData }">
-        <u-action
-          v-if="(rowData as PipelineStageRun).agent_run_id"
-          @run="openAgentRun(rowData as PipelineStageRun)"
-        >
-          #{{ (rowData as PipelineStageRun).agent_run_id }}
-        </u-action>
-        <span v-else>—</span>
-      </template>
-    </u-table>
-  </div>
+        <template #column:build_job_id="{ rowData }">
+          <template v-if="(rowData as PipelineStageRun).build_job_id">
+            {{
+              jobNames.get((rowData as PipelineStageRun).build_job_id) ||
+              (rowData as PipelineStageRun).build_job_id
+            }}
+          </template>
+          <span v-else>—</span>
+        </template>
+        <template #column:status="{ rowData }">
+          <u-tag size="small" :type="tagType((rowData as PipelineStageRun).status, JOB_STATUS_TAG)">
+            {{ (rowData as PipelineStageRun).status }}
+          </u-tag>
+        </template>
+        <template #column:build_run_id="{ rowData }">
+          <u-action
+            v-if="(rowData as PipelineStageRun).build_run_id"
+            @run="openBuildRun(rowData as PipelineStageRun)"
+          >
+            #{{ (rowData as PipelineStageRun).build_run_id }}
+          </u-action>
+          <span v-else>—</span>
+        </template>
+        <template #column:script_run_id="{ rowData }">
+          <u-action
+            v-if="(rowData as PipelineStageRun).script_run_id"
+            @run="openScriptRun(rowData as PipelineStageRun)"
+          >
+            #{{ (rowData as PipelineStageRun).script_run_id }}
+          </u-action>
+          <span v-else>—</span>
+        </template>
+        <template #column:agent_run_id="{ rowData }">
+          <u-action
+            v-if="(rowData as PipelineStageRun).agent_run_id"
+            @run="openAgentRun(rowData as PipelineStageRun)"
+          >
+            #{{ (rowData as PipelineStageRun).agent_run_id }}
+          </u-action>
+          <span v-else>—</span>
+        </template>
+      </u-table>
+    </div>
+  </u-scroll>
 </template>
 
 <style scoped lang="scss">

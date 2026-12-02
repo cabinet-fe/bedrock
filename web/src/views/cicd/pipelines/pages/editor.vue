@@ -204,11 +204,12 @@ onMounted(() => {
 </template>
 
 <style scoped lang="scss">
+/* Fills the section content area so the canvas gets the whole viewport height. */
 .pipeline-editor {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 120px);
-  min-height: 480px;
+  height: 100%;
+  min-height: 0;
 }
 
 .pipeline-editor__bar {

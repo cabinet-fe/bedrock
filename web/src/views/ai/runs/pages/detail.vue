@@ -29,7 +29,7 @@ function parseRouteId(raw: unknown): number | null {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
-const canExecute = computed(() => hasPermission("ai_agents:execute"));
+const canExecute = computed(() => hasPermission("cicd_agents:execute"));
 const canChat = computed(() => hasPermission("harness_chat:view"));
 const canSend = computed(() => hasPermission("harness_chat:send"));
 const runId = parseRouteId(route.params.id);

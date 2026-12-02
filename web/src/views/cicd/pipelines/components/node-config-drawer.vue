@@ -37,7 +37,7 @@ const drawerTitle = computed(() => `配置节点 · ${NODE_TYPE_LABEL[nodeType.v
 const form = reactive({ label: "", target_id: undefined as number | undefined });
 const envRows = ref<EnvRow[]>([]);
 const targetOptions = ref<{ label: string; value: number }[]>([]);
-/** Falls back to ID input when the agent list fails to load (e.g. no ai_agents:view permission) */
+/** Falls back to ID input when the agent list fails to load (e.g. no cicd_agents:view permission) */
 const agentListFailed = ref(false);
 
 let savedEnvVars: PipelineNodeEnvVar[] = [];

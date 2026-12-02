@@ -236,7 +236,7 @@ function openRunHistory(row: AiAgent) {
 
 onMounted(async () => {
   const tasks: Promise<void>[] = [];
-  if (hasPermission("ai_skills:view")) {
+  if (hasPermission("cicd_skills:view")) {
     tasks.push(
       listSkills({ page: 1, page_size: 200 })
         .then((res) => {
@@ -270,13 +270,13 @@ onMounted(async () => {
   await Promise.all(tasks);
 
   const editID = parsePositiveInt(route.query.id);
-  if (editID != null && hasPermission("ai_agents:update")) {
+  if (editID != null && hasPermission("cicd_agents:update")) {
     try {
       await openEdit(await getAgent(editID));
     } catch (err) {
       message.error(err instanceof Error ? err.message : "加载智能体失败");
     }
-  } else if (queryFlag(route.query.create) && hasPermission("ai_agents:create")) {
+  } else if (queryFlag(route.query.create) && hasPermission("cicd_agents:create")) {
     openCreate();
   }
 });
@@ -584,7 +584,7 @@ const remove = bind(async (row: AiAgent) => {
     <ProTable ref="table" url="/ai/agents" pagination :columns="columns">
       <template #toolbar>
         <u-button
-          v-if="hasPermission('ai_agents:create')"
+          v-if="hasPermission('cicd_agents:create')"
           type="primary"
           @click.prevent="openCreate()"
         >
@@ -614,22 +614,25 @@ const remove = bind(async (row: AiAgent) => {
       </template>
       <template #column:action="{ rowData }">
         <u-action-group :max="5" :loading="busyKey === (rowData as AiAgent).id">
-          <u-action v-if="hasPermission('ai_agents:update')" @run="openEdit(rowData as AiAgent)">
+          <u-action v-if="hasPermission('cicd_agents:update')" @run="openEdit(rowData as AiAgent)">
             编辑
           </u-action>
           <u-action
-            v-if="hasPermission('ai_agents:execute')"
+            v-if="hasPermission('cicd_agents:execute')"
             :disabled="!canRun(rowData as AiAgent)"
             :title="runDisabledTip(rowData as AiAgent)"
             @run="openRun(rowData as AiAgent)"
           >
             运行
           </u-action>
-          <u-action v-if="hasPermission('ai_runs:view')" @run="openRunHistory(rowData as AiAgent)">
+          <u-action
+            v-if="hasPermission('cicd_agent_runs:view')"
+            @run="openRunHistory(rowData as AiAgent)"
+          >
             运行历史
           </u-action>
           <u-action
-            v-if="hasPermission('ai_agents:delete')"
+            v-if="hasPermission('cicd_agents:delete')"
             type="danger"
             @run="remove(rowData as AiAgent)"
           >
