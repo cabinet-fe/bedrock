@@ -24,9 +24,6 @@ func TestBugModels_TableNames(t *testing.T) {
 	if (model.ProjectIssueWatcher{}).TableName() != "project_issue_watchers" {
 		t.Errorf("unexpected table name for ProjectIssueWatcher")
 	}
-	if (model.ProjectIteration{}).TableName() != "project_iterations" {
-		t.Errorf("unexpected table name for ProjectIteration")
-	}
 }
 
 func TestIssueHelpers(t *testing.T) {

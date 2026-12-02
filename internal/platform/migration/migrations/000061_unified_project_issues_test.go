@@ -27,7 +27,7 @@ func TestMigration000061_UnifiedProjectIssues(t *testing.T) {
 
 	for _, table := range []string{
 		"project_issues", "project_issue_comments", "project_issue_attachments",
-		"project_issue_activities", "project_issue_watchers", "project_iterations",
+		"project_issue_activities", "project_issue_watchers",
 	} {
 		if !gdb.Migrator().HasTable(table) {
 			t.Errorf("expected table %s to exist", table)

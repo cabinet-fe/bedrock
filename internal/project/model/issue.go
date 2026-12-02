@@ -58,7 +58,7 @@ func TerminalStatuses() []string {
 }
 
 // StatusDictCode maps an issue type to its status dictionary code; task reuses
-// the requirement dictionary (DESIGN D40).
+// the requirement dictionary.
 func StatusDictCode(issueType string) string {
 	if issueType == IssueTypeBug {
 		return "bug_status"
@@ -88,7 +88,6 @@ type ProjectIssue struct {
 	RepositoryID *uint          `json:"repository_id,omitempty" gorm:"index"`
 	Branch       string         `json:"branch,omitempty" gorm:"size:255"`
 	Tags         string         `json:"tags"`
-	IterationID  *uint          `json:"iteration_id,omitempty" gorm:"index"`
 	CreatedBy    uint           `json:"created_by" gorm:"index"`
 	UpdatedBy    uint           `json:"updated_by" gorm:"index"`
 	CreatedAt    time.Time      `json:"created_at"`
@@ -169,43 +168,6 @@ type ProjectIssueActivity struct {
 }
 
 func (ProjectIssueActivity) TableName() string { return "project_issue_activities" }
-
-// ProjectIteration is a sprint-like container for planning work items
-// (DESIGN D40). Issues without an iteration form the backlog.
-type ProjectIteration struct {
-	ID        uint           `json:"id" gorm:"primaryKey"`
-	ProjectID uint           `json:"project_id" gorm:"not null;index"`
-	Name      string         `json:"name" gorm:"size:200;not null"`
-	Goal      string         `json:"goal,omitempty" gorm:"type:text"`
-	StartDate string         `json:"start_date,omitempty" gorm:"size:10"`
-	EndDate   string         `json:"end_date,omitempty" gorm:"size:10"`
-	Status    string         `json:"status" gorm:"size:20;not null;default:planned;index"`
-	CreatedBy uint           `json:"created_by" gorm:"index"`
-	CreatedAt time.Time      `json:"created_at"`
-	UpdatedAt time.Time      `json:"updated_at"`
-	DeletedAt gorm.DeletedAt `json:"-" gorm:"index"`
-
-	// Non-persisted view fields
-	IssueCounts map[string]int64 `json:"issue_counts,omitempty" gorm:"-"`
-}
-
-func (ProjectIteration) TableName() string { return "project_iterations" }
-
-// Iteration status constants.
-const (
-	IterationStatusPlanned = "planned"
-	IterationStatusActive  = "active"
-	IterationStatusClosed  = "closed"
-)
-
-func IsValidIterationStatus(status string) bool {
-	switch status {
-	case IterationStatusPlanned, IterationStatusActive, IterationStatusClosed:
-		return true
-	default:
-		return false
-	}
-}
 
 // ProjectIssueWatcher records a user following an issue for notifications
 // (DESIGN D39).

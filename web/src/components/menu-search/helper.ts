@@ -11,7 +11,7 @@ export const MENU_KEYWORDS: Record<string, string[]> = {
   "/handbook": ["handbook", "manual", "shouce", "sc", "help", "docs", "帮助", "指南"],
   "/profile": ["profile", "setting", "account", "geren", "gr", "个人设置", "账号", "密码", "邮箱"],
   "/project/projects": ["project", "xiangmu", "xm", "app", "项目列表", "工程"],
-  "/project/requirements": ["requirement", "xuqiu", "xq", "issue", "demand", "需求", "迭代"],
+  "/project/requirements": ["requirement", "xuqiu", "xq", "issue", "demand", "需求"],
   "/project/bugs": ["bug", "bugs", "quexian", "qx", "issue", "defect", "缺陷", "缺陷管理", "问题"],
   "/project/docs": ["docs", "api", "swagger", "jiekou", "jk", "wendang", "wd", "接口文档"],
   "/project/dev-docs": ["docs", "dev", "kaifa", "kf", "wendang", "开发文档", "架构"],

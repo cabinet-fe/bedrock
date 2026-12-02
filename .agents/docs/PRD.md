@@ -423,7 +423,7 @@ database:
 
 需求与缺陷共用一张 `project_issues` 表，以 `type` 区分（`requirement` / `bug` / `task`），评论、附件、活动记录统一挂在工作项上。旧的 `/requirements`、`/bugs` REST 路径保留为兼容别名（内部走统一服务，响应为统一工作项 JSON 超集）。
 
-**字段（并集）：** 类型、标题、描述（富文本）、状态、优先级、严重程度（缺陷用）、经办人、代码仓库/分支（缺陷用）、标签、迭代（可空）、创建/更新时间。
+**字段（并集）：** 类型、标题、描述（富文本）、状态、优先级、严重程度（缺陷用）、经办人、代码仓库/分支（缺陷用）、标签、创建/更新时间。
 
 **状态字典化：** 需求用 `requirement_status`、缺陷用 `bug_status` 数据字典（种子为原有枚举值），看板列从字典读取；任务沿用 `requirement_status`。终态约定：`closed` / `rejected` / `done` / `cancelled` 为终态，**默认不入看板**，可用 `include_terminal` 显式查看。
 
@@ -454,13 +454,7 @@ database:
 
 规则：不通知操作者本人；创建、评论自动关注；详情页提供关注/取消关注。邮件通知预留挂点，默认关闭。
 
-### 8.5 迭代管理
-
-**字段：** 名称、目标、起止日期、状态（`planned` / `active` / `closed`）。
-
-**能力：** 项目内创建/启动/关闭迭代；工作项可分配到迭代（可空 = Backlog）；看板按迭代过滤；基于活动记录按日回算剩余量的燃尽图（自绘 SVG，不引图表库）。任务类型（`task`）随迭代开放。
-
-### 8.6 接口文档（Markdown 目录树）
+### 8.5 接口文档（Markdown 目录树）
 
 **形态：**
 
@@ -779,7 +773,6 @@ flowchart TB
 | OperationLog                                       | 运行      | 审计                                                                  |
 | ProductProject / ProjectMember                     | 配置      | 项目与成员                                                            |
 | ProjectIssue / IssueComment / IssueAttachment / IssueActivity / IssueWatcher | 混合 | 统一工作项协作（需求/缺陷/任务）、评论、附件、字段级活动、关注 |
-| ProjectIteration                                   | 配置      | 迭代（起止日期、状态）                                                |
 | ApiDocNode                                         | 配置/内容 | 目录或文档节点                                                        |
 | Repository                                         | 配置      | 代码仓库                                                              |
 | Credential                                         | 配置      | 凭证                                                                  |
@@ -903,7 +896,6 @@ flowchart TB
 | GET  | `/projects/:id/issues/kanban`              | 看板（列+卡片，默认排除终态） |
 | PUT  | `/projects/:id/issues/:iid/status`         | 状态流转       |
 | CRUD | `/projects/:id/issues/:iid/comments`       | 评论（含 @提及） |
-| CRUD | `/projects/:id/iterations`                 | 迭代           |
 | CRUD | `/projects/:id/requirements` / `bugs`      | 兼容别名（统一 JSON） |
 | CRUD | `/projects/:id/docs/nodes`                 | 文档树节点     |
 | POST | `/projects/:id/docs/upload`                | 上传           |
@@ -972,7 +964,7 @@ flowchart TB
 | 仪表盘 | 可排序显隐；权限过滤 | — |
 | 运维 | 进程查询终止；开发环境检测安装升级卸载切版本；每环境源优先级回退 | 自定义脚本仅超管；同 UID 风险提示 |
 | CI/CD | 一仓多任务多执行；部署失败不改构建成功；凭证 RBAC | `distribution_summary`；禁止流水线内同步 Agent |
-| 项目 | 成员角色；统一工作项 CRUD+字段级活动；看板（终态默认不入板）；通知闭环；迭代与燃尽；文档树上传；智能体生成 | 文档单态 `content`；开放 push/pull |
+| 项目 | 成员角色；统一工作项 CRUD+字段级活动；看板（终态默认不入板）；通知闭环；文档树上传；智能体生成 | 文档单态 `content`；开放 push/pull |
 | AI | 独立运行；手动/API/定时/构建事件；上下文=提示词+仓库；每 Agent 持久根工作区 + 固定产出目录跨 Run 复用；记录输入输出日志，不提供 Agent 文件制品 | AgentRun 独立状态机；失败不改 BuildRun；BuildRun 制品不受影响 |
 | Skills | 开放规范 ZIP；公私；覆盖更新；PAT 下载 | 无私有对象 ACL 外的非项目 ACL |
 | 系统 | 用户角色资源字典操作日志 | — |

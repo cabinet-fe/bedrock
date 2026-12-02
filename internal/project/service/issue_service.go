@@ -55,7 +55,6 @@ type CreateIssueInput struct {
 	RepositoryID *uint  `json:"repository_id"`
 	Branch       string `json:"branch"`
 	Tags         string `json:"tags"`
-	IterationID  *uint  `json:"iteration_id"`
 }
 
 type UpdateIssueInput struct {
@@ -68,7 +67,6 @@ type UpdateIssueInput struct {
 	RepositoryID *uint   `json:"repository_id"`
 	Branch       *string `json:"branch"`
 	Tags         *string `json:"tags"`
-	IterationID  *uint   `json:"iteration_id"`
 }
 
 type TransitionIssueStatusInput struct {
@@ -298,7 +296,6 @@ func (s *IssueService) CreateIssue(actor AccessContext, projectID uint, input Cr
 		RepositoryID: normalizeNullableID(input.RepositoryID),
 		Branch:       strings.TrimSpace(input.Branch),
 		Tags:         strings.TrimSpace(input.Tags),
-		IterationID:  normalizeNullableID(input.IterationID),
 		CreatedBy:    actor.UserID,
 		UpdatedBy:    actor.UserID,
 	}
@@ -422,9 +419,6 @@ func (s *IssueService) UpdateIssue(actor AccessContext, projectID, issueID uint,
 		tags := strings.TrimSpace(*input.Tags)
 		record("tags", issue.Tags, tags)
 		issue.Tags = tags
-	}
-	if input.IterationID != nil {
-		issue.IterationID = normalizeNullableID(input.IterationID)
 	}
 	issue.UpdatedBy = actor.UserID
 

@@ -54,7 +54,7 @@ func TestContract_MigrationsAndCICDTables(t *testing.T) {
 				"dev_environments", "dev_env_install_sources", "dev_env_jobs", "schema_migrations",
 				"storage_objects", "product_projects", "project_members",
 				"project_issues", "project_issue_comments", "project_issue_attachments", "project_issue_activities",
-				"project_issue_watchers", "project_iterations", "api_doc_nodes", "dev_doc_nodes",
+				"project_issue_watchers", "api_doc_nodes", "dev_doc_nodes",
 				"menu_groups", "rbac_resources", "roles",
 			} {
 				if !gdb.Migrator().HasTable(table) {
@@ -63,6 +63,9 @@ func TestContract_MigrationsAndCICDTables(t *testing.T) {
 			}
 			if !gdb.Migrator().HasColumn("menu_groups", "workspace") {
 				t.Fatalf("menu_groups.workspace missing on %s", driver)
+			}
+			if gdb.Migrator().HasColumn("project_issues", "iteration_id") {
+				t.Fatalf("project_issues.iteration_id should be dropped on %s", driver)
 			}
 
 			suffix := fmt.Sprintf("%s-%d", driver, time.Now().UnixNano())

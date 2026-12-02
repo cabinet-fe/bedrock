@@ -64,7 +64,6 @@ func setupIssueHandlerTest(t *testing.T) (*gin.Engine, *gorm.DB) {
 	)
 
 	issueSvc := projectservice.NewIssueService(issueRepo, projectRepo, storage)
-	iterationSvc := projectservice.NewIterationService(issueRepo, projectRepo)
 
 	userRepo := authrepo.NewUserRepository(gdb)
 	for uid := uint(1); uid <= 3; uid++ {
@@ -110,7 +109,7 @@ func setupIssueHandlerTest(t *testing.T) (*gin.Engine, *gorm.DB) {
 		c.Next()
 	}
 	api := r.Group("/api/v1")
-	NewIssueHandler(issueSvc, iterationSvc, permSvc).RegisterRoutes(api, authMW)
+	NewIssueHandler(issueSvc, permSvc).RegisterRoutes(api, authMW)
 	return r, gdb
 }
 

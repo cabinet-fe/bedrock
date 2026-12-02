@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { Calendar, Checklist, TriangleAlert } from "@veltra/icons/normal";
+import { Checklist, TriangleAlert } from "@veltra/icons/normal";
 import { UEmpty, UIcon, UTag } from "@veltra/desktop";
 
-import {
-  listProjectBugs,
-  listProjectIterations,
-  listMembers,
-  listRequirements,
-} from "@/api/projects";
+import { listProjectBugs, listMembers, listRequirements } from "@/api/projects";
 import type { ProductProject } from "@/api/types";
 import { usePermission } from "@/composables/use-permission";
 import { formatDateTime } from "@/lib/datetime";
 
-type StatKey = "requirements" | "bugs" | "iterations";
+type StatKey = "requirements" | "bugs";
 
 type StatCard = {
   key: StatKey;
@@ -26,7 +21,6 @@ type StatCard = {
 const STAT_ICON = {
   requirements: Checklist,
   bugs: TriangleAlert,
-  iterations: Calendar,
 };
 
 const VISIBILITY_LABEL: Record<ProductProject["status"] | string, string> = {
@@ -90,15 +84,6 @@ async function loadStats() {
         "bugs",
         "缺陷",
         async () => (await listProjectBugs(props.project.id, { page: 1, page_size: 1 })).total ?? 0,
-      ),
-    );
-  }
-  if (hasPermission("project_projects:view")) {
-    tasks.push(
-      settleTotal(
-        "iterations",
-        "迭代",
-        async () => (await listProjectIterations(props.project.id)).length,
       ),
     );
   }

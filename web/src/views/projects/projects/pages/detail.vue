@@ -12,7 +12,6 @@ import { projectTabsFor, resolveProjectTabKey } from "../../composables/project-
 
 import BugsPanel from "../../components/bugs-panel.vue";
 import DocsPanel from "../../components/docs-panel.vue";
-import IterationsPanel from "../../components/iterations-panel.vue";
 import OverviewPanel from "../../components/overview-panel.vue";
 import RequirementsPanel from "../../components/requirements-panel.vue";
 
@@ -65,13 +64,6 @@ onMounted(() => {
       />
       <BugsPanel
         v-else-if="tab === 'bugs'"
-        class="project-detail__panel"
-        :project="project"
-        :project-role="projectRole"
-        :manage-all="canManageAll"
-      />
-      <IterationsPanel
-        v-else-if="tab === 'iterations'"
         class="project-detail__panel"
         :project="project"
         :project-role="projectRole"

@@ -10,20 +10,18 @@ import (
 	"bedrock/internal/pkg"
 	"bedrock/internal/project/repository"
 	projectservice "bedrock/internal/project/service"
-	rbacmw "bedrock/internal/rbac/middleware"
 	rbacservice "bedrock/internal/rbac/service"
 )
 
 // IssueHandler exposes the unified work-item API: /issues CRUD + kanban +
-// watchers + iterations (api/project.md work items / kanban / iterations).
+// watchers (api/project.md work items / kanban).
 type IssueHandler struct {
-	svc       *projectservice.IssueService
-	iteration *projectservice.IterationService
-	perm      *rbacservice.PermissionService
+	svc  *projectservice.IssueService
+	perm *rbacservice.PermissionService
 }
 
-func NewIssueHandler(svc *projectservice.IssueService, iteration *projectservice.IterationService, perm *rbacservice.PermissionService) *IssueHandler {
-	return &IssueHandler{svc: svc, iteration: iteration, perm: perm}
+func NewIssueHandler(svc *projectservice.IssueService, perm *rbacservice.PermissionService) *IssueHandler {
+	return &IssueHandler{svc: svc, perm: perm}
 }
 
 func (h *IssueHandler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerFunc) {
@@ -56,12 +54,6 @@ func (h *IssueHandler) RegisterRoutes(rg *gin.RouterGroup, authMW gin.HandlerFun
 	g.POST("/:id/issues/:issueID/watchers", h.Watch)
 	g.DELETE("/:id/issues/:issueID/watchers", h.Unwatch)
 	g.GET("/:id/issues/:issueID/watchers", h.Watching)
-
-	g.GET("/:id/iterations", rbacmw.RequirePermission(h.perm, "project_projects:view"), h.ListIterations)
-	g.POST("/:id/iterations", rbacmw.RequirePermission(h.perm, "project_projects:update"), h.CreateIteration)
-	g.PUT("/:id/iterations/:iterationID", rbacmw.RequirePermission(h.perm, "project_projects:update"), h.UpdateIteration)
-	g.DELETE("/:id/iterations/:iterationID", rbacmw.RequirePermission(h.perm, "project_projects:update"), h.DeleteIteration)
-	g.GET("/:id/iterations/:iterationID/burndown", rbacmw.RequirePermission(h.perm, "project_projects:view"), h.Burndown)
 }
 
 func (h *IssueHandler) actor(c *gin.Context) (projectservice.AccessContext, bool) {
@@ -91,13 +83,11 @@ type issueListQuery struct {
 	AssigneeID    *uint  `form:"assignee_id"`
 	Assignee      string `form:"assignee"`
 	ExcludeClosed bool   `form:"exclude_closed"`
-	IterationID   *uint  `form:"iteration_id"`
 }
 
 type kanbanQuery struct {
 	Type            string `form:"type"`
 	IncludeTerminal bool   `form:"include_terminal"`
-	IterationID     *uint  `form:"iteration_id"`
 	ProjectID       *uint  `form:"project_id"`
 	Keyword         string `form:"keyword"`
 }
@@ -107,7 +97,6 @@ func (h *IssueHandler) issueFilterFromQuery(query issueListQuery) repository.Iss
 		Keyword: query.Keyword, ProjectID: query.ProjectID, Type: query.Type,
 		Status: query.Status, Severity: query.Severity, Priority: query.Priority,
 		AssigneeID: query.AssigneeID, ExcludeClosed: query.ExcludeClosed,
-		IterationID: query.IterationID,
 	}
 }
 
@@ -516,7 +505,7 @@ func (h *IssueHandler) KanbanProjectIssues(c *gin.Context) {
 		pkg.Error(c, http.StatusBadRequest, "无效参数")
 		return
 	}
-	filter := repository.IssueFilter{Keyword: query.Keyword, IterationID: query.IterationID}
+	filter := repository.IssueFilter{Keyword: query.Keyword}
 	board, err := h.svc.Kanban(actor, &projectID, query.Type, query.IncludeTerminal, filter)
 	if err != nil {
 		writeServiceError(c, err)
@@ -555,104 +544,4 @@ func (h *IssueHandler) ListIssueStatuses(c *gin.Context) {
 		return
 	}
 	pkg.Success(c, gin.H{"items": statuses})
-}
-
-// Iterations -------------------------------------------------------------------
-
-func (h *IssueHandler) iterationActor(c *gin.Context) (uint, uint, projectservice.AccessContext, bool) {
-	projectID, ok := parseID(c, "id")
-	if !ok {
-		return 0, 0, projectservice.AccessContext{}, false
-	}
-	iterationID, ok := parseID(c, "iterationID")
-	if !ok {
-		return 0, 0, projectservice.AccessContext{}, false
-	}
-	actor, ok := h.actor(c)
-	if !ok {
-		return 0, 0, projectservice.AccessContext{}, false
-	}
-	return projectID, iterationID, actor, true
-}
-
-func (h *IssueHandler) ListIterations(c *gin.Context) {
-	projectID, ok := parseID(c, "id")
-	if !ok {
-		return
-	}
-	actor, ok := h.actor(c)
-	if !ok {
-		return
-	}
-	iterations, err := h.iteration.ListIterations(actor, projectID)
-	if err != nil {
-		writeServiceError(c, err)
-		return
-	}
-	pkg.Success(c, gin.H{"items": iterations})
-}
-
-func (h *IssueHandler) CreateIteration(c *gin.Context) {
-	projectID, ok := parseID(c, "id")
-	if !ok {
-		return
-	}
-	actor, ok := h.actor(c)
-	if !ok {
-		return
-	}
-	var input projectservice.IterationInput
-	if err := c.ShouldBindJSON(&input); err != nil {
-		pkg.Error(c, http.StatusBadRequest, "无效参数")
-		return
-	}
-	iteration, err := h.iteration.CreateIteration(actor, projectID, input)
-	if err != nil {
-		writeServiceError(c, err)
-		return
-	}
-	pkg.Created(c, iteration)
-}
-
-func (h *IssueHandler) UpdateIteration(c *gin.Context) {
-	projectID, iterationID, actor, ok := h.iterationActor(c)
-	if !ok {
-		return
-	}
-	var input projectservice.IterationInput
-	if err := c.ShouldBindJSON(&input); err != nil {
-		pkg.Error(c, http.StatusBadRequest, "无效参数")
-		return
-	}
-	iteration, err := h.iteration.UpdateIteration(actor, projectID, iterationID, input)
-	if err != nil {
-		writeServiceError(c, err)
-		return
-	}
-	pkg.Success(c, iteration)
-}
-
-func (h *IssueHandler) DeleteIteration(c *gin.Context) {
-	projectID, iterationID, actor, ok := h.iterationActor(c)
-	if !ok {
-		return
-	}
-	if err := h.iteration.DeleteIteration(actor, projectID, iterationID); err != nil {
-		writeServiceError(c, err)
-		return
-	}
-	pkg.Success(c, gin.H{"id": iterationID})
-}
-
-func (h *IssueHandler) Burndown(c *gin.Context) {
-	projectID, iterationID, actor, ok := h.iterationActor(c)
-	if !ok {
-		return
-	}
-	chart, err := h.iteration.Burndown(actor, projectID, iterationID)
-	if err != nil {
-		writeServiceError(c, err)
-		return
-	}
-	pkg.Success(c, chart)
 }

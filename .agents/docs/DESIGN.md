@@ -65,7 +65,6 @@
 | D37 | 统一工作项 | `requirements` 与 `project_bugs` 合并为 `project_issues`（`type` = requirement/bug/task），评论/附件/活动统一为 `project_issue_*` 三张表；迁移 000061 数据搬迁（子表经 oldID→newID 映射重挂，原表删除）；旧 REST 路径保留为兼容别名，响应为统一 JSON 超集（Chrome 插件与 PAT `bugs:*` 不受影响）；缺陷状态从硬编码枚举改为 `bug_status` 字典（种子=原 5 值），与 `requirement_status` 同机制 |
 | D38 | 看板与终态 | 看板列来自类型对应状态字典（按 sort_order）；终态集合按约定值 `closed/rejected/done/cancelled` 判定（自定义字典状态默认非终态），**终态默认不入看板**（`include_terminal` 显式开启）；拖拽即状态流转（走统一流转端点与活动记录）；看板直接复用 `@veltra/desktop` 的 `UKanban`（拖拽、列内虚拟滚动、计数徽标均由组件承担，不另写 DnD），燃尽图自绘 SVG（**不另引 DnD/图表库**） |
 | D39 | 工作项通知 | 事件（指派/流转/评论/@提及）→ 站内信，复用 WS 通道 `notifications:{userId}`；`Notification` 增加 `issue_id` 关联（与 BuildRunID/AgentRunID 并列，不做通用 ResourceType 泛化）；不通知操作者本人；创建/评论自动关注（`project_issue_watchers`）；@提及由前端从评论内容提取 `mention_user_ids` 随请求携带；邮件预留挂点默认关闭 |
-| D40 | 迭代 | `project_iterations`（planned/active/closed）+ `project_issues.iteration_id`（可空=Backlog）；燃尽图基于活动记录按日回算，不建每日快照表；任务类型 `task` 复用统一模型与 `requirement_status` 字典 |
 
 ### 1.4 已接受风险（必须对外声明）
 
@@ -357,7 +356,7 @@ DevDocNode:
 - `private`：仅创建者（及后续若扩展的显式授权——首期不做对象 ACL）可见。
 - 更新覆盖当前包，不保留历史版本；Run 快照保存 package digest。
 
-### 5.6 统一工作项（D37–D40）
+### 5.6 统一工作项（D37–D39）
 
 ```text
 ProjectIssue:
@@ -365,7 +364,7 @@ ProjectIssue:
   status          # 来自类型对应状态字典（requirement_status / bug_status；task 复用 requirement_status）
   severity        # 仅 bug 使用，其余为空串
   branch          # 仅 bug 使用
-  tags / priority / assignee_id / repository_id / iteration_id(可空)
+  tags / priority / assignee_id / repository_id
 ProjectIssueActivity:
   action          # create | comment | status_change | update
   field           # update 类：assignee/priority/severity/tags/title/description

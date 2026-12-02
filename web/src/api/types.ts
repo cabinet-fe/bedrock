@@ -723,7 +723,6 @@ export interface ProjectIssue {
   repository_id?: number | null;
   branch?: string;
   tags?: string;
-  iteration_id?: number | null;
   created_by: number;
   updated_by: number;
   created_at: string;
@@ -791,32 +790,6 @@ export interface KanbanColumn {
 export interface KanbanBoard {
   columns: KanbanColumn[];
   total: number;
-}
-
-export interface ProjectIteration {
-  id: number;
-  project_id: number;
-  name: string;
-  goal?: string;
-  start_date?: string;
-  end_date?: string;
-  status: "planned" | "active" | "closed";
-  issue_counts?: Record<string, number>;
-  created_by: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface BurndownPoint {
-  date: string;
-  remaining: number;
-}
-
-export interface BurndownChart {
-  start_date: string;
-  end_date: string;
-  total: number;
-  points: BurndownPoint[];
 }
 
 export interface ProjectBug {

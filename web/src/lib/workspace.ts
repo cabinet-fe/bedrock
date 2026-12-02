@@ -37,7 +37,7 @@ export const WORKSPACES: WorkspaceMeta[] = [
   {
     key: "project",
     title: "项目管理",
-    description: "产品项目、需求、缺陷、迭代与文档",
+    description: "产品项目、需求、缺陷与文档",
     base: "/project",
     icon: Folder,
     accent: "var(--u-color-primary)",

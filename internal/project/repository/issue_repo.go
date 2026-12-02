@@ -19,14 +19,13 @@ func NewIssueRepository(db *gorm.DB) *IssueRepository {
 
 // IssueFilter encapsulates query parameters for issue searches.
 type IssueFilter struct {
-	Keyword     string
-	ProjectID   *uint
-	Type        string
-	Status      string
-	Severity    string
-	Priority    string
-	AssigneeID  *uint
-	IterationID *uint
+	Keyword    string
+	ProjectID  *uint
+	Type       string
+	Status     string
+	Severity   string
+	Priority   string
+	AssigneeID *uint
 	// ParticipantID limits reads to issues the user created or is assigned
 	// to (collaborator data scope); nil means no restriction.
 	ParticipantID *uint
@@ -98,9 +97,6 @@ func applyIssueFilter(db *gorm.DB, filter IssueFilter) *gorm.DB {
 	}
 	if filter.AssigneeID != nil {
 		db = db.Where("project_issues.assignee_id = ?", *filter.AssigneeID)
-	}
-	if filter.IterationID != nil {
-		db = db.Where("project_issues.iteration_id = ?", *filter.IterationID)
 	}
 	if filter.ParticipantID != nil {
 		db = db.Where(
@@ -219,26 +215,6 @@ func (r *IssueRepository) CountByStatus(projectID uint, issueType string, partic
 	}
 	var results []statusCount
 	if err := db.Group("status").Scan(&results).Error; err != nil {
-		return nil, err
-	}
-	counts := make(map[string]int64)
-	for _, sc := range results {
-		counts[sc.Status] = sc.Count
-	}
-	return counts, nil
-}
-
-// CountByStatusAndIteration returns per-status issue counts for an iteration.
-func (r *IssueRepository) CountByStatusAndIteration(iterationID uint) (map[string]int64, error) {
-	type statusCount struct {
-		Status string
-		Count  int64
-	}
-	var results []statusCount
-	if err := r.db.Model(&model.ProjectIssue{}).
-		Select("status, count(*) as count").
-		Where("iteration_id = ?", iterationID).
-		Group("status").Scan(&results).Error; err != nil {
 		return nil, err
 	}
 	counts := make(map[string]int64)
@@ -430,20 +406,6 @@ func (r *IssueRepository) ListAttachmentsByProject(projectID uint) ([]model.Proj
 		Where("project_issues.project_id = ?", projectID).
 		Find(&atts).Error
 	return atts, err
-}
-
-// ListByIteration returns all issues assigned to an iteration.
-func (r *IssueRepository) ListByIteration(iterationID uint) ([]model.ProjectIssue, error) {
-	var issues []model.ProjectIssue
-	if err := r.db.Where("iteration_id = ?", iterationID).Find(&issues).Error; err != nil {
-		return nil, err
-	}
-	return issues, nil
-}
-
-// ClearIteration unassigns all issues from an iteration (back to the backlog).
-func (r *IssueRepository) ClearIteration(iterationID uint) error {
-	return r.db.Model(&model.ProjectIssue{}).Where("iteration_id = ?", iterationID).Update("iteration_id", nil).Error
 }
 
 // Watchers ------------------------------------------------------------------

@@ -156,7 +156,6 @@ func AllProjectModels() []any {
 		&ProjectIssueComment{},
 		&ProjectIssueAttachment{},
 		&ProjectIssueActivity{},
-		&ProjectIteration{},
 		&ProjectIssueWatcher{},
 	}
 }

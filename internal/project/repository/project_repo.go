@@ -112,9 +112,6 @@ func (r *ProjectRepository) DeleteProject(id uint) error {
 		if err := tx.Where("project_id = ?", id).Delete(&model.ProjectIssue{}).Error; err != nil {
 			return err
 		}
-		if err := tx.Where("project_id = ?", id).Delete(&model.ProjectIteration{}).Error; err != nil {
-			return err
-		}
 		if err := tx.Where("project_id = ?", id).Delete(&model.ApiDocNode{}).Error; err != nil {
 			return err
 		}
@@ -487,34 +484,6 @@ func (r *ProjectRepository) ListBugAttachmentsByProject(projectID uint) ([]model
 
 func (r *ProjectRepository) DeleteAttachment(id uint) error {
 	return r.issues.DeleteAttachment(id)
-}
-
-// Iterations -----------------------------------------------------------------
-
-func (r *ProjectRepository) CreateIteration(iteration *model.ProjectIteration) error {
-	return r.db.Create(iteration).Error
-}
-
-func (r *ProjectRepository) FindIteration(id uint) (*model.ProjectIteration, error) {
-	var iteration model.ProjectIteration
-	if err := r.db.First(&iteration, id).Error; err != nil {
-		return nil, err
-	}
-	return &iteration, nil
-}
-
-func (r *ProjectRepository) ListIterations(projectID uint) ([]model.ProjectIteration, error) {
-	var iterations []model.ProjectIteration
-	err := r.db.Where("project_id = ?", projectID).Order("created_at DESC, id DESC").Find(&iterations).Error
-	return iterations, err
-}
-
-func (r *ProjectRepository) UpdateIteration(iteration *model.ProjectIteration) error {
-	return r.db.Save(iteration).Error
-}
-
-func (r *ProjectRepository) DeleteIteration(id uint) error {
-	return r.db.Delete(&model.ProjectIteration{}, id).Error
 }
 
 func (r *ProjectRepository) CreateDocNode(node *model.ApiDocNode) error {

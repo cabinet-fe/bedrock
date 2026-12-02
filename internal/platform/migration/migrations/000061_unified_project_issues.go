@@ -27,7 +27,6 @@ func upUnifiedProjectIssues(ctx context.Context, db *gorm.DB, driver migration.D
 		&issueAttachmentMigrationModel{},
 		&issueActivityMigrationModel{},
 		&issueWatcherMigrationModel{},
-		&iterationMigrationModel{},
 	}
 	for _, m := range tables {
 		if db.Migrator().HasTable(m) {
@@ -63,7 +62,6 @@ type issueMigrationModel struct {
 	RepositoryID *uint          `gorm:"index"`
 	Branch       string         `gorm:"size:255"`
 	Tags         string         `gorm:""`
-	IterationID  *uint          `gorm:"index"`
 	CreatedBy    uint           `gorm:"index"`
 	UpdatedBy    uint           `gorm:"index"`
 	CreatedAt    time.Time      `gorm:""`
@@ -122,22 +120,6 @@ type issueWatcherMigrationModel struct {
 }
 
 func (issueWatcherMigrationModel) TableName() string { return "project_issue_watchers" }
-
-type iterationMigrationModel struct {
-	ID        uint           `gorm:"primaryKey"`
-	ProjectID uint           `gorm:"not null;index"`
-	Name      string         `gorm:"size:200;not null"`
-	Goal      string         `gorm:"type:text"`
-	StartDate string         `gorm:"size:10"`
-	EndDate   string         `gorm:"size:10"`
-	Status    string         `gorm:"size:20;not null;default:planned;index"`
-	CreatedBy uint           `gorm:"index"`
-	CreatedAt time.Time      `gorm:""`
-	UpdatedAt time.Time      `gorm:""`
-	DeletedAt gorm.DeletedAt `gorm:"index"`
-}
-
-func (iterationMigrationModel) TableName() string { return "project_iterations" }
 
 func seedBugStatuses(db *gorm.DB) error {
 	dictionary := requirementStatusDictionaryMigrationModel{

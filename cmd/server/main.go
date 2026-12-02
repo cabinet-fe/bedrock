@@ -227,8 +227,7 @@ func main() {
 	bugSvc := projectservice.NewBugService(bugRepo, projectRepo, storageSvc)
 	bugHandler := projecthandler.NewBugHandler(bugSvc, permSvc)
 	issueSvc := projectservice.NewIssueService(projectRepo.IssueRepo(), projectRepo, storageSvc)
-	iterationSvc := projectservice.NewIterationService(projectRepo.IssueRepo(), projectRepo)
-	issueHandler := projecthandler.NewIssueHandler(issueSvc, iterationSvc, permSvc)
+	issueHandler := projecthandler.NewIssueHandler(issueSvc, permSvc)
 	projectHandler := projecthandler.NewProjectHandler(projectSvc, permSvc)
 	projectHandler.SetBugHandler(bugHandler)
 

@@ -207,7 +207,7 @@
 ### GET /projects/issues — 列出跨项目工作项
 
 鉴权：JWT 需 `project_bugs:view` 或 `project_requirements:view`
-查询参数：page, page_size, keyword, type, project_id, status, severity, priority, assignee_id, assignee, exclude_closed, iteration_id, sort
+查询参数：page, page_size, keyword, type, project_id, status, severity, priority, assignee_id, assignee, exclude_closed, sort
 响应 200：data = ProjectIssuePage
 说明：跨项目聚合，数据范围与 `GET /projects/bugs` 相同：协作人（member/readonly 角色）仅返回自己创建或被指派的工作项，跨项目视图对非全数据权限者一律按本人参与过滤；项目 owner/admin 及全数据权限（超管、`data_scope=all`、`manage_all`）返回全部。
 
@@ -223,7 +223,7 @@
 
 权限：对应类型域 `:view` + 项目 ACL
 路径参数：id*: integer
-查询参数：page, page_size, keyword, type, status, severity, priority, assignee_id, assignee, exclude_closed, iteration_id, sort
+查询参数：page, page_size, keyword, type, status, severity, priority, assignee_id, assignee, exclude_closed, sort
 响应 200：data = ProjectIssuePage
 说明：数据范围：项目协作人（member/readonly 角色）仅返回自己创建或被指派的工作项；项目 owner/admin 及全数据权限返回全部。
 
@@ -351,7 +351,7 @@
 
 权限：对应类型域 `:view` + 项目 ACL
 路径参数：id*: integer
-查询参数：type*: 'requirement' | 'bug' | 'task', include_terminal: boolean, iteration_id: integer, assignee_id: integer, keyword: string
+查询参数：type*: 'requirement' | 'bug' | 'task', include_terminal: boolean, assignee_id: integer, keyword: string
 响应 200：data = KanbanBoard
 说明：列来自类型状态字典（按 sort_order）；**终态（closed/rejected/done/cancelled）默认不入看板**，`include_terminal=true` 时以折叠列附后。卡片按 `priority`、`updated_at` 排序。数据范围：协作人（member/readonly 角色）的卡片仅含自己创建或被指派的工作项；owner/admin 及全数据权限含全部。
 
@@ -361,41 +361,6 @@
 查询参数：type*: 'requirement' | 'bug' | 'task', project_id: integer, include_terminal: boolean, keyword: string
 响应 200：data = KanbanBoard
 说明：数据范围同跨项目列表（非全数据权限者按本人参与过滤卡片）；卡片附加 `project_name`。
-
-## 迭代
-
-### GET /projects/{id}/iterations — 列出迭代
-
-权限：`project_projects:view`
-路径参数：id*: integer
-响应 200：data = ProjectIteration[]
-
-### POST /projects/{id}/iterations — 创建迭代
-
-权限：`project_projects:update` + 项目 ACL（管理员）
-路径参数：id*: integer
-请求：{ name*, goal, start_date, end_date }
-响应 201：data = ProjectIteration
-
-### PUT /projects/{id}/iterations/{iterationID} — 更新迭代（含启动/关闭）
-
-权限：`project_projects:update` + 项目 ACL（管理员）
-路径参数：id*: integer, iterationID*: integer
-请求：{ name, goal, start_date, end_date, status: 'planned' | 'active' | 'closed' }
-响应 200：data = ProjectIteration
-
-### DELETE /projects/{id}/iterations/{iterationID} — 删除迭代（须无关联工作项）
-
-权限：`project_projects:update` + 项目 ACL（管理员）
-路径参数：id*: integer, iterationID*: integer
-响应 200
-
-### GET /projects/{id}/iterations/{iterationID}/burndown — 燃尽图数据
-
-权限：`project_projects:view`
-路径参数：id*: integer, iterationID*: integer
-响应 200：data = BurndownChart
-说明：基于活动记录按日回算剩余工作项数。
 
 ## 缺陷（兼容别名）
 
@@ -1063,7 +1028,6 @@
 | `repository_id` | `integer` |  | 关联代码仓库 ID |
 | `branch` | `string` |  | 仅 bug：关联分支名 |
 | `tags` | `string` |  | 标签 |
-| `iteration_id` | `integer` |  | 所属迭代 ID，空 = Backlog |
 | `created_by` | `integer` | 是 |  |
 | `updated_by` | `integer` | 是 |  |
 | `created_at` | `string(date-time)` | 是 |  |
@@ -1092,7 +1056,6 @@
 | `repository_id` | `integer` |  |  |
 | `branch` | `string` |  | 仅 bug |
 | `tags` | `string` |  |  |
-| `iteration_id` | `integer` |  |  |
 
 ### ProjectIssueUpdateRequest
 
@@ -1105,7 +1068,7 @@
 | `id` | `integer` | 是 |  |
 | `issue_id` | `integer` | 是 |  |
 | `action` | `'create' \| 'comment' \| 'status_change' \| 'update'` | 是 |  |
-| `field` | `string` |  | update：assignee/priority/severity/tags/title/description/iteration |
+| `field` | `string` |  | update：assignee/priority/severity/tags/title/description |
 | `old_value` / `new_value` | `string` |  | update：变更前后值 |
 | `from_status` / `to_status` | `string` |  | status_change：前后状态 |
 | `comment` | `string` |  | 备注 |
@@ -1154,32 +1117,3 @@
 | `label` | `string` | 是 | 状态显示名 |
 | `terminal` | `boolean` | 是 | 是否终态 |
 | `cards` | `ProjectIssue[]` | 是 | 卡片（统一形状） |
-
-### ProjectIteration
-
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `id` | `integer` | 是 |  |
-| `project_id` | `integer` | 是 |  |
-| `name` | `string` | 是 |  |
-| `goal` | `string` |  | 迭代目标 |
-| `start_date` / `end_date` | `string(date)` |  | 起止日期 |
-| `status` | `'planned' \| 'active' \| 'closed'` | 是 |  |
-| `issue_counts` | `object` |  | 各状态工作项计数，响应附加 |
-| `created_by` | `integer` | 是 |  |
-| `created_at` / `updated_at` | `string(date-time)` | 是 |  |
-
-### BurndownChart
-
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `start_date` / `end_date` | `string(date)` | 是 | 迭代起止 |
-| `total` | `integer` | 是 | 迭代内工作项总数 |
-| `points` | `BurndownPoint[]` | 是 | 每日剩余 |
-
-### BurndownPoint
-
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `date` | `string(date)` | 是 |  |
-| `remaining` | `integer` | 是 | 当日终了剩余（非终态）工作项数 |

@@ -7,7 +7,6 @@ import type {
   BugAttachment,
   BugComment,
   BugStatusTransitionInput,
-  BurndownChart,
   DevDocNode,
   IssueActivity,
   IssueAttachment,
@@ -18,7 +17,6 @@ import type {
   ProjectBug,
   ProjectBugCreateInput,
   ProjectBugUpdateInput,
-  ProjectIteration,
   ProjectIssue,
   ProjectMember,
   ProjectRole,
@@ -577,7 +575,6 @@ export type IssueCreateInput = {
   repository_id?: number | null;
   branch?: string;
   tags?: string;
-  iteration_id?: number | null;
 };
 
 export type IssueUpdateInput = Partial<Omit<IssueCreateInput, "type">>;
@@ -779,7 +776,6 @@ export async function getProjectKanban(params: {
   projectID: number;
   type: "requirement" | "bug" | "task";
   includeTerminal?: boolean;
-  iterationId?: number | null;
   keyword?: string;
 }): Promise<KanbanBoard> {
   const { projectID, ...query } = params;
@@ -787,7 +783,6 @@ export async function getProjectKanban(params: {
     query: toQuery({
       type: query.type,
       include_terminal: query.includeTerminal ?? false,
-      iteration_id: query.iterationId ?? undefined,
       keyword: query.keyword || undefined,
     }),
   });
@@ -819,60 +814,4 @@ export async function listIssueStatuses(
     { query: { type: issueType } },
   );
   return body.items;
-}
-
-// ---------------------------------------------------------------------------
-// Iterations
-// ---------------------------------------------------------------------------
-
-export type IterationInput = {
-  name?: string;
-  goal?: string;
-  start_date?: string;
-  end_date?: string;
-  status?: "planned" | "active" | "closed";
-};
-
-export async function listProjectIterations(projectID: number): Promise<ProjectIteration[]> {
-  const { body } = await http.get<{ items: ProjectIteration[] }>(
-    `/projects/${projectID}/iterations`,
-  );
-  return body.items ?? [];
-}
-
-export async function createProjectIteration(
-  projectID: number,
-  input: IterationInput,
-): Promise<ProjectIteration> {
-  const { body } = await http.post<ProjectIteration>(`/projects/${projectID}/iterations`, input);
-  return body;
-}
-
-export async function updateProjectIteration(
-  projectID: number,
-  iterationID: number,
-  input: IterationInput,
-): Promise<ProjectIteration> {
-  const { body } = await http.put<ProjectIteration>(
-    `/projects/${projectID}/iterations/${iterationID}`,
-    input,
-  );
-  return body;
-}
-
-export async function deleteProjectIteration(
-  projectID: number,
-  iterationID: number,
-): Promise<void> {
-  await http.delete(`/projects/${projectID}/iterations/${iterationID}`);
-}
-
-export async function getIterationBurndown(
-  projectID: number,
-  iterationID: number,
-): Promise<BurndownChart> {
-  const { body } = await http.get<BurndownChart>(
-    `/projects/${projectID}/iterations/${iterationID}/burndown`,
-  );
-  return body;
 }
